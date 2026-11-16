@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Motors 3D</title>
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --ink:#1b2430; --muted:#5b6777; --line:#d9dee5;
+  --accent:#0b6bcb; --accent-ink:#ffffff; --chip:#eaeef3; --north:#d94a4a; --south:#3b6fd9;
+  --copper:#b9692a; --stage:#151a21; --code:#eef1f5;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1318; --panel:#171c23; --ink:#e6eaf0; --muted:#9aa6b5; --line:#2a323d;
+    --accent:#58a6ff; --accent-ink:#0b1420; --chip:#222a34; --stage:#0a0d11; --code:#1e252e; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:1400px;margin:0 auto}
+h1{font-size:1.6rem;margin:0 0 6px;line-height:1.25}
+header p{margin:0;color:var(--muted);max-width:75ch}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;max-width:1400px;margin:0 auto;scrollbar-width:thin}
+.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  padding:8px 14px;border-radius:999px;font:inherit;font-size:.92rem;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:0 16px 40px;max-width:1400px;margin:0 auto}
+.left{position:sticky;top:8px;align-self:start;display:flex;flex-direction:column;gap:10px}
+.stage{position:relative;background:var(--stage);border-radius:12px;overflow:hidden;height:min(56vh,560px);min-height:300px;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-50%);background:rgba(10,13,17,.78);color:#f1f4f8;
+  font-size:11.5px;line-height:1.2;padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+.hint{position:absolute;left:10px;bottom:8px;color:#aab4c0;font-size:12px;pointer-events:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.left .card h3{margin:0 0 8px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 16px}
+.ctl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--muted);gap:8px}
+.ctl label b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.ctl select,.ctl button{width:100%;font:inherit;font-size:.9rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
+.ctl.check label{justify-content:flex-start;color:var(--ink)}
+#readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;font-size:.88rem}
+#readout div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:2px 0}
+#readout span{color:var(--muted)} #readout b{font-variant-numeric:tabular-nums;text-align:right}
+#scope{width:100%;height:110px;display:block;background:var(--stage);border-radius:8px}
+#scopeLegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted);margin-top:6px}
+#scopeLegend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.doc{display:none} .doc.on{display:block}
+.doc h2{font-size:1.3rem;margin:4px 0 6px;line-height:1.3}
+.doc h3{font-size:1.02rem;margin:22px 0 6px}
+.doc p,.doc li{max-width:68ch}
+.doc ol,.doc ul{padding-left:22px;margin:6px 0}
+.doc li{margin:5px 0}
+.lede{color:var(--muted);margin-top:0}
+dl{margin:6px 0} dt{font-weight:650;margin-top:10px} dd{margin:2px 0 0;color:var(--ink)}
+code,.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--code);padding:1px 5px;border-radius:5px}
+.tw{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.82rem}
+.n{color:var(--north);font-weight:700}.s{color:var(--south);font-weight:700}.cu{color:var(--copper);font-weight:700}
+.try{border-left:3px solid var(--accent);background:var(--chip);padding:8px 12px;border-radius:0 8px 8px 0;margin:12px 0;max-width:68ch}
+.src{font-size:.85rem;color:var(--muted)} a{color:var(--accent)}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .left{position:static}
+  .stage{height:52vh}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>How robot motors work: an interactive 3D guide</h1>
+  <p>Five motor types cover almost every robot you will meet. Pick one, drag the 3D model to rotate it, move the sliders, and read the step-by-step explanation next to it. <span class="n">Red</span> means a magnetic north pole, <span class="s">blue</span> means a south pole, and <span class="cu">copper</span> is a winding.</p>
+</header>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+<main>
+  <div class="left">
+    <div class="stage" id="stage"><div id="labels"></div><div class="hint">Drag: rotate · Scroll or pinch: zoom · Right-drag: pan</div></div>
+    <div class="card"><h3>Controls</h3><div id="controls"></div></div>
+    <div class="card"><h3>Live values</h3><div id="readout"></div></div>
+    <div class="card"><h3>Signals over time</h3><canvas id="scope"></canvas><div id="scopeLegend"></div></div>
+  </div>
+  <div class="right card" id="docs">
+<section class="doc" data-m="dc">
+<h2>1 · Brushed DC motor</h2>
+<p class="lede">The simplest motor. You connect two wires to a DC voltage and it spins. A mechanical switch inside the motor, called the commutator, keeps it spinning.</p>
+<h3>How it works, step by step</h3>
+<ol>
+<li><b>A fixed magnetic field.</b> Two permanent magnets sit in the housing (the <i>stator</i>). The field <span class="f">B</span> goes from the <span class="n">north</span> magnet to the <span class="s">south</span> magnet, left to right in the model.</li>
+<li><b>Current in a wire inside this field feels a force.</b> This is the Lorentz force, <span class="f">F = I · L × B</span>. <span class="f">I</span> is the current, <span class="f">L</span> is the wire length, and "×" is the cross product, so the force is perpendicular to both the wire and the field. The green arrows show this force.</li>
+<li><b>Two forces make a torque.</b> The rotating coil (the <i>armature</i>) has two long sides. Current flows toward you in one side and away from you in the other, so one side is pushed up and the other down. This pair of forces turns the rotor.</li>
+<li><b>The problem at half a turn.</b> When the coil has turned 180°, the same forces would now turn it backward. The motor would only rock back and forth.</li>
+<li><b>The commutator solves it.</b> The coil ends connect to a ring cut into two halves (the <i>split-ring commutator</i>). Two fixed carbon blocks (the <i>brushes</i>) slide on it. Every half turn each brush touches the other half-ring, so the coil current reverses and the torque keeps the same direction. Watch the coil sides change colour at the top and bottom positions.</li>
+</ol>
+<h3>The four equations you need</h3>
+<dl>
+<dt>Torque constant: <span class="f">T = k · I</span></dt><dd>Torque is proportional to current. In this model <span class="f">k = 0.02 N·m/A</span>.</dd>
+<dt>Back-EMF: <span class="f">E = k · ω</span></dt><dd>A spinning motor is also a generator. It produces a voltage <span class="f">E</span> (electromotive force) that opposes the supply. <span class="f">ω</span> is the speed in rad/s. In SI units the same <span class="f">k</span> appears in both equations.</dd>
+<dt>Circuit: <span class="f">V = I · R + E</span></dt><dd><span class="f">R</span> is the winding resistance (2 Ω here). So <span class="f">I = (V − k·ω) / R</span>. As speed rises, back-EMF rises, and current falls.</dd>
+<dt>Two limits</dt><dd><b>Stall</b> (ω = 0): current is <span class="f">V/R</span>, the maximum. At 12 V this is 6 A and 120 mN·m. <b>No-load speed</b>: current is almost zero and <span class="f">ω = V/k</span>. At 12 V this is 600 rad/s, which is 5730 rpm.</dd>
+</dl>
+<div class="try"><b>Try this.</b> Set 6 V and raise the load to 65 mN·m. Stall torque at 6 V is only 60 mN·m, so the motor stops and the current stays at 3 A. All input power becomes heat. This is how small motors burn out. Then set a negative voltage: the motor reverses.</div>
+<h3>Key terms</h3>
+<dl>
+<dt>Stator / rotor</dt><dd>The stator is the part that does not move. The rotor is the part that turns.</dd>
+<dt>H-bridge</dt><dd>A circuit with four transistors that can connect the motor to the supply in either polarity. It gives you forward, reverse, and brake. Common chips: DRV8833, TB6612FNG, L298N.</dd>
+<dt>PWM (pulse-width modulation)</dt><dd>The H-bridge switches the full voltage on and off thousands of times per second. A 50 % on-time (the <i>duty cycle</i>) acts like half the voltage. This is how a microcontroller sets speed.</dd>
+</dl>
+<h3>Strengths and weaknesses</h3>
+<ul>
+<li><b>Good:</b> cheap, and the drive electronics are very simple.</li>
+<li><b>Bad:</b> brushes wear out and make sparks and electrical noise. Heat is produced in the rotor, where it is hard to remove. Real motors use 3 or more coils so the torque ripple you see in the green trace becomes small.</li>
+<li><b>In robots:</b> small wheeled robots (N20 and "TT" gear motors), toys, and inside every cheap hobby servo.</li>
+</ul>
+</section>
+
+<section class="doc" data-m="bldc">
+<h2>2 · Brushless DC motor (BLDC)</h2>
+<p class="lede">Turn the brushed motor inside out. The magnets go on the rotor and the coils stay fixed on the stator. Electronics replace the commutator. This is the motor in drones, robot arms, legged robots, and humanoids.</p>
+<h3>How it works, step by step</h3>
+<ol>
+<li><b>Three windings, called phases A, B, C.</b> Each is wound around an iron tooth of the stator. Current in a winding makes its tooth an electromagnet. A tooth glows <span class="s">blue</span> when it acts as a south pole and <span class="n">red</span> when it acts as a north pole.</li>
+<li><b>The rotor is a permanent magnet.</b> Its north pole is pulled toward a south tooth and pushed away from a north tooth.</li>
+<li><b>The controller must know the rotor angle.</b> Three <i>Hall sensors</i> detect which rotor pole is in front of them. Their 3-bit code tells the controller which 60° sector the rotor is in.</li>
+<li><b>The controller energises the phases that pull the rotor forward.</b> The yellow arrow is the total stator field. The controller always places it about 90° ahead of the rotor's north pole, because the torque is proportional to <span class="f">sin(angle between the two fields)</span> and sin is maximum at 90°.</li>
+<li><b>The rotor moves, the sensors change, and the controller switches to the next phase pair.</b> This repeated switching is <i>electronic commutation</i>. The field rotates and the rotor follows it at the same speed, so this is a <i>synchronous</i> motor.</li>
+</ol>
+<h3>Two commutation methods</h3>
+<dl>
+<dt>Six-step (trapezoidal)</dt><dd>Only two phases carry current at one time, and there are six combinations per electrical turn: A+B−, A+C−, B+C−, B+A−, C+A−, C+B−. The field jumps in 60° steps, so the lead angle swings between 60° and 120°. Torque therefore drops to sin 60° = 87 % at each switch. Look at the yellow trace: this is <i>torque ripple</i>.</dd>
+<dt>FOC (field-oriented control)</dt><dd>All three phases carry sine-wave currents, 120° apart. The field rotates smoothly and stays exactly 90° ahead, so torque is constant. FOC needs a precise angle sensor (an <i>encoder</i>) and current sensors. The math transforms the three currents into two numbers in a frame that rotates with the rotor: <span class="f">Iq</span> produces torque, and <span class="f">Id</span> is normally held at zero.</dd>
+</dl>
+<div class="try"><b>Try this.</b> Switch between the two methods and compare the torque trace and the three current traces. Then set a negative throttle: the controller places the field 90° <i>behind</i> the rotor and the motor reverses.</div>
+<h3>Key terms</h3>
+<dl>
+<dt>Inverter (three half-bridges)</dt><dd>Six MOSFET transistors, two per phase. Each phase can be connected to plus, to minus, or left open. A drone "ESC" (electronic speed controller) is this circuit plus a microcontroller.</dd>
+<dt>Pole pairs and electrical angle</dt><dd>This model has 1 pole pair (one N, one S). Real motors have more, for example 7 or 21. <span class="f">Electrical angle = pole pairs × mechanical angle</span>. With 7 pole pairs, the six-step sequence repeats 7 times per turn.</dd>
+<dt>KV rating</dt><dd>No-load speed per volt, in rpm/V. It is the inverse of the torque constant: <span class="f">kT ≈ 9.55 / KV</span> in N·m/A. A low-KV motor gives more torque per amp. Robots use low KV (about 50 to 150). Drones use high KV (about 900 to 2500).</dd>
+<dt>Inrunner / outrunner</dt><dd>Inrunner: rotor inside, as in this model. Outrunner: rotor is a bell outside the stator. The magnets sit at a larger radius, which gives more torque. Robot joints use flat "pancake" outrunners.</dd>
+<dt>PMSM</dt><dd>Permanent-magnet synchronous motor. It is physically the same kind of machine as a BLDC. The name is used when the motor is designed for sine-wave drive.</dd>
+</dl>
+<h3>Strengths and weaknesses</h3>
+<ul>
+<li><b>Good:</b> no brushes to wear. Heat is produced in the stator, which touches the housing, so cooling is easy. Highest torque and power per kilogram.</li>
+<li><b>Bad:</b> needs a controller with six transistors, a position sensor, and software.</li>
+<li><b>In robots:</b> almost every serious robot joint, drone propellers, and wheel hubs.</li>
+</ul>
+</section>
+<section class="doc" data-m="stepper">
+<h2>3 · Stepper motor</h2>
+<p class="lede">A brushless motor built to move in small, fixed angle steps. The controller does not measure the rotor angle. It only counts the steps it has commanded. This is called <i>open-loop</i> control.</p>
+<h3>How it works, step by step</h3>
+<ol>
+<li><b>Two phases, four stator poles.</b> Phase A drives poles A and A′, wound in opposite directions, so one becomes north when the other becomes south. Phase B drives B and B′ in the same way.</li>
+<li><b>A rotor with many magnetic poles.</b> This model has 6 magnets, which is 3 pole pairs. A real hybrid stepper has 50 small teeth on the rotor.</li>
+<li><b>Energise phase A.</b> The nearest rotor magnets line up with poles A and A′. The rotor is now held in a stable position. The torque that resists you when you try to twist it away is the <i>holding torque</i>.</li>
+<li><b>Switch off A and energise B.</b> The stable position moves by one <i>step angle</i>, and the rotor jumps to it. In this model one full step is <span class="f">90° / 3 pole pairs = 30°</span>. In a real motor it is <span class="f">90° / 50 = 1.8°</span>, which gives 200 steps per turn.</li>
+<li><b>Repeat A+, B+, A−, B−.</b> Each change moves the rotor one step. The step rate sets the speed, and the step count sets the angle.</li>
+</ol>
+<h3>Drive modes</h3>
+<dl>
+<dt>Wave drive</dt><dd>One phase on at a time. Simple, but the lowest torque.</dd>
+<dt>Full step</dt><dd>Two phases on at the same time. The rotor rests between two poles. Torque is √2 = 1.41 times higher, because the two phase torques add as perpendicular vectors.</dd>
+<dt>Half step</dt><dd>Alternates one phase and two phases. The step is half as large, so there are twice as many positions.</dd>
+<dt>Microstepping</dt><dd>The driver sets phase A current to <span class="f">cos</span> and phase B current to <span class="f">sin</span> of a slowly increasing angle. The stable position moves almost continuously. Motion is smooth and quiet. Common drivers divide a full step into 16 or 256 microsteps.</dd>
+</dl>
+<div class="try"><b>Try these three experiments.</b>
+<br>1. Wave drive at 3 steps/s. The rotor overshoots and rings after every step, like a mass on a spring. Now choose microstepping: the ringing disappears.
+<br>2. Wave drive, load 50 %. The rotor holds, but with a constant error of about 10°. A stepper behaves like a magnetic spring, not a rigid lock.
+<br>3. Wave drive, load 105 %. The load is larger than the holding torque, so the rotor slips. The controller still believes its step count. These are <i>lost steps</i>. Now set the load to 0, choose full step, press "Re-home", and raise the load to 105 % again. Holding torque with two phases is 141 %, so this time the rotor holds.</div>
+<h3>Key terms</h3>
+<dl>
+<dt>Open loop</dt><dd>No sensor checks the result. If the motor loses steps, the controller does not know. Machines solve this with a <i>homing</i> switch at start-up, or with a closed-loop stepper that adds an encoder.</dd>
+<dt>Resonance</dt><dd>The ringing you saw has a natural frequency. If the step rate matches it, the oscillation grows and the motor can lose synchronism. Microstepping and damping reduce this.</dd>
+<dt>Torque falls with speed</dt><dd>Winding inductance slows the current rise, and back-EMF opposes the supply. At high step rates the current cannot reach its set value, so torque drops. Raise the step rate to 30 or 40 per second in the model and watch the position error.</dd>
+<dt>NEMA 17</dt><dd>A mounting standard: a 1.7 inch (42 mm) square face. It says nothing about torque. A typical NEMA 17 motor has 1.8° steps and about 0.4 N·m of holding torque.</dd>
+</dl>
+<h3>Strengths and weaknesses</h3>
+<ul>
+<li><b>Good:</b> precise positioning with no sensor, high torque at low speed, cheap drivers (A4988, DRV8825, TMC2209).</li>
+<li><b>Bad:</b> draws full current even when standing still, so it runs hot and wastes battery. Heavy for its power. It can lose steps without knowing.</li>
+<li><b>In robots:</b> 3D printers, CNC machines, camera sliders, and low-cost desktop arms. Rare in legged or mobile robots.</li>
+</ul>
+</section>
+
+<section class="doc" data-m="servo">
+<h2>4 · Hobby servo (RC servo)</h2>
+<p class="lede">Not a motor type, but a complete package: a small brushed DC motor, a gear train, an angle sensor, and a control circuit in one box. You send it a target angle and it goes there and holds.</p>
+<h3>How it works, step by step</h3>
+<ol>
+<li><b>You send a pulse.</b> The signal wire carries one pulse every 20 ms (50 Hz). The pulse <i>width</i> is the command: about 1000 µs for one end, 1500 µs for centre, 2000 µs for the other end. The exact range differs between models.</li>
+<li><b>The potentiometer reports the real angle.</b> It is a variable resistor fixed to the output shaft. Its voltage is proportional to the horn angle.</li>
+<li><b>The control board computes the error.</b> <span class="f">error = commanded angle − real angle</span>.</li>
+<li><b>The board drives the motor to reduce the error.</b> The motor voltage is <span class="f">Kp × error</span>, limited to the supply voltage. <span class="f">Kp</span> is the <i>proportional gain</i>. An H-bridge sets the polarity, so the motor can turn either way.</li>
+<li><b>The gear train converts speed into torque.</b> Three stages of 10 teeth driving 30 teeth give <span class="f">3 × 3 × 3 = 27 : 1</span>. The horn turns 27 times slower than the motor and has up to 27 times more torque, minus friction losses.</li>
+<li><b>The loop repeats</b> until the error is inside a small <i>dead band</i>. Then the motor switches off. This full cycle of measure, compare, correct is <i>closed-loop</i> (feedback) control.</li>
+</ol>
+<div class="try"><b>Try this.</b> Move the commanded angle and watch the gears. Press "Push the horn": the servo fights back to its target. Then change <span class="f">Kp</span>. At 0.02 the servo is slow and soft. At 0.50 it overshoots and oscillates, which is called <i>hunting</i>. Choosing the gain is called <i>tuning</i>, and it is a central skill in robot control.</div>
+<h3>Key terms</h3>
+<dl>
+<dt>Gear ratio (reduction)</dt><dd>Output torque = motor torque × ratio × efficiency. Output speed = motor speed ÷ ratio. A small fast motor becomes a slow strong actuator.</dd>
+<dt>kgf·cm</dt><dd>The torque unit on hobby servo datasheets. <span class="f">1 kgf·cm = 0.098 N·m</span>. It means the servo can hold 1 kg on a horn 1 cm long.</dd>
+<dt>Backlash</dt><dd>The small free play between gear teeth. When the direction reverses, the motor turns a little before the output moves. It limits precision.</dd>
+<dt>Smart (bus) servo</dt><dd>A servo with a digital interface, for example Dynamixel or Feetech STS. It reports position, speed, load, and temperature back to your controller. A standard hobby servo reports nothing.</dd>
+</dl>
+<h3>Typical numbers</h3>
+<div class="tw"><table>
+<tr><th>Servo</th><th>Mass</th><th>Stall torque at 4.8 V</th><th>Speed at 4.8 V</th><th>Gears</th></tr>
+<tr><td>SG90 (micro)</td><td>9 g</td><td>1.8 kgf·cm = 0.18 N·m</td><td>0.10 s per 60°</td><td>plastic</td></tr>
+<tr><td>MG996R (standard)</td><td>55 g</td><td>9.4 kgf·cm = 0.92 N·m</td><td>0.17 s per 60°</td><td>metal</td></tr>
+</table></div>
+<p class="src">Values are from the commonly published TowerPro datasheets. Clones vary a lot, so measure your own parts.</p>
+<h3>Strengths and weaknesses</h3>
+<ul>
+<li><b>Good:</b> cheap, one signal wire, no driver board needed. The fastest way to build a first arm or walker.</li>
+<li><b>Bad:</b> limited angle (usually 180°), backlash, noisy, no feedback to your code, and the gears break under impact.</li>
+<li><b>In robots:</b> small arms, grippers, pan-tilt camera mounts, small hexapods and quadrupeds.</li>
+</ul>
+</section>
+<section class="doc" data-m="qdd">
+<h2>5 · Robot joint actuator: BLDC + planetary gearbox + encoder</h2>
+<p class="lede">This is what sits in each joint of a modern quadruped or humanoid. A flat brushless motor, a low-ratio gearbox, an angle sensor, and an FOC driver are built into one unit. It is often called a <i>quasi-direct-drive</i> (QDD) or <i>proprioceptive</i> actuator.</p>
+<h3>How it works, step by step</h3>
+<ol>
+<li><b>Encoder.</b> A small magnet on the back of the rotor turns above a sensor chip on the driver board. The chip reads the rotor angle thousands of times per second. Use the exploded view to see it.</li>
+<li><b>FOC driver.</b> The board uses that angle to send three sine currents into the stator windings, as in tab 2. The torque is <span class="f">T = kT × Iq</span>, so by controlling current the board controls torque directly.</li>
+<li><b>Outrunner motor.</b> The 14 magnets sit on a wide rotor bell around the stator. The large radius gives a long lever arm, so the motor makes high torque at low speed.</li>
+<li><b>Sun gear.</b> The rotor shaft carries the small central gear with 12 teeth.</li>
+<li><b>Planet gears.</b> Three gears with 24 teeth mesh with the sun on the inside and with the fixed ring gear (60 teeth) on the outside. They must roll around the ring.</li>
+<li><b>Planet carrier.</b> The planets' axles are fixed to the carrier, which is the output. The ratio is <span class="f">1 + ring / sun = 1 + 60 / 12 = 6</span>. The motor turns 6 times for one turn of the joint, and the joint torque is 6 times the motor torque.</li>
+</ol>
+<h3>Why a low gear ratio? Backdrivability</h3>
+<p>An industrial arm uses a ratio near 100 : 1. That gives large torque from a small motor, but the joint is hard to turn from the output side. The reason is <i>reflected inertia</i>: the load feels the rotor inertia multiplied by the ratio squared, so 100 : 1 multiplies it by 10 000 and 6 : 1 only by 36. A joint that can be turned easily from the output is <i>backdrivable</i>. A leg that hits the ground needs this, or the impact breaks the gear teeth. With a low ratio and low friction, motor current is also a good measure of joint torque, so the robot can feel contact forces without a torque sensor. That is the meaning of "proprioceptive".</p>
+<h3>Impedance control: the joint as a programmable spring</h3>
+<p>The controller in this model computes <span class="f">torque = Kp × (commanded angle − real angle) − Kd × speed</span>. <span class="f">Kp</span> is a virtual spring stiffness and <span class="f">Kd</span> is a virtual damper. The result is limited to the peak torque of 17 N·m. Legged-robot actuators accept exactly this kind of command over a CAN bus.</p>
+<div class="try"><b>Try these.</b>
+<br>1. With Kp = 60, the link stops about 2.6° below the 20° target. Gravity torque is 2.77 N·m and a spring needs an error to make torque: <span class="f">2.77 / 60 = 0.046 rad</span>. Raise Kp to 200 and the error shrinks.
+<br>2. Set Kd to 0 and press "Kick the link". The joint bounces for a long time. Raise Kd until one kick gives one smooth return.
+<br>3. Set Kp to 0. The joint has no spring, the load falls, and the motor only brakes the fall. Now the motor is being backdriven.
+<br>4. Use the exploded view and watch the planets roll inside the ring.</div>
+<h3>Key terms</h3>
+<dl>
+<dt>Planetary (epicyclic) gearbox</dt><dd>Sun, planets, ring, and carrier on one axis. It is compact, and the load is shared by several planets.</dd>
+<dt>Harmonic drive (strain-wave gear)</dt><dd>A different reducer with a flexible toothed cup. It gives 50 : 1 to 160 : 1 in one thin stage with almost no backlash. It is standard in industrial arms, collaborative arms, and many humanoid joints, usually together with a torque sensor.</dd>
+<dt>Cycloidal drive</dt><dd>A reducer using a lobed disc on an eccentric shaft. It is very strong against shock loads.</dd>
+<dt>Torque density</dt><dd>Torque per kilogram of actuator, in N·m/kg. It is the main figure of merit for a leg or arm joint.</dd>
+<dt>CAN bus</dt><dd>A robust two-wire network from the car industry. Many actuators share one cable, and each one has an ID.</dd>
+</dl>
+<h3>Typical numbers</h3>
+<div class="tw"><table>
+<tr><th>Actuator</th><th>Ratio</th><th>Peak torque</th><th>Mass</th><th>Peak torque density</th></tr>
+<tr><td>MIT Mini Cheetah actuator</td><td>6 : 1 planetary</td><td>17 N·m</td><td>480 g</td><td>35 N·m/kg</td></tr>
+<tr><td>CubeMars (T-Motor) AK80-6</td><td>6 : 1 planetary</td><td>12 N·m</td><td>485 g</td><td>25 N·m/kg</td></tr>
+</table></div>
+<p class="src">Mini Cheetah values: B. Katz, MIT master's thesis, 2018 (link below). AK80-6 values: manufacturer datasheet. Check the current datasheet before you design with them.</p>
+</section>
+
+<section>
+<hr style="border:0;border-top:1px solid var(--line);margin:28px 0 18px">
+<h2 style="font-size:1.15rem;margin:0 0 6px">All five side by side</h2>
+<div class="tw"><table>
+<tr><th>Type</th><th>Who switches the current</th><th>Angle sensor</th><th>Best at</th><th>Main limit</th></tr>
+<tr><td>Brushed DC</td><td>Mechanical commutator</td><td>None needed to spin</td><td>Lowest cost, simple drive</td><td>Brush wear, low power per kg</td></tr>
+<tr><td>BLDC</td><td>Inverter, 6 transistors</td><td>Hall sensors or encoder</td><td>Power and torque per kg, long life</td><td>Complex controller</td></tr>
+<tr><td>Stepper</td><td>Two H-bridges</td><td>None (open loop)</td><td>Exact positions at low speed</td><td>Heavy, hot, can lose steps</td></tr>
+<tr><td>Hobby servo</td><td>Built-in board</td><td>Built-in potentiometer</td><td>Easy angle control</td><td>Backlash, fragile, no feedback</td></tr>
+<tr><td>Joint actuator</td><td>Built-in FOC driver</td><td>Built-in encoder</td><td>Torque control, impacts</td><td>Price</td></tr>
+</table></div>
+<h3 style="font-size:1.02rem;margin:22px 0 6px">A practical learning path for robot hardware</h3>
+<ol>
+<li><b>Hobby servo + microcontroller.</b> Generate the 50 Hz pulse yourself on an Arduino or ESP32. You learn PWM and power supply basics.</li>
+<li><b>DC gear motor with encoder + H-bridge.</b> Write your own PID speed and position loop. You learn feedback control, the same loop the servo hides from you.</li>
+<li><b>NEMA 17 stepper + TMC2209 driver.</b> You learn current limiting, microstepping, and homing.</li>
+<li><b>Small gimbal BLDC + SimpleFOC board.</b> You learn pole pairs, electrical angle, encoder calibration, and FOC current loops.</li>
+<li><b>One QDD actuator on CAN bus.</b> Send Kp, Kd, and torque commands. Then build a one-leg hopping test stand. This is the entry to legged robots.</li>
+</ol>
+<h3 style="font-size:1.02rem;margin:22px 0 6px">Sources and further reading</h3>
+<ul class="src">
+<li>B. Katz, "A Low Cost Modular Actuator for Dynamic Robots", MIT thesis, 2018: <a href="https://dspace.mit.edu/handle/1721.1/118671">dspace.mit.edu/handle/1721.1/118671</a></li>
+<li>P. Wensing et al., "Proprioceptive Actuator Design in the MIT Cheetah", IEEE Transactions on Robotics, 2017: <a href="https://doi.org/10.1109/TRO.2016.2640183">doi.org/10.1109/TRO.2016.2640183</a></li>
+<li>SimpleFOC documentation, a clear open-source explanation of BLDC theory and FOC: <a href="https://docs.simplefoc.com/">docs.simplefoc.com</a></li>
+<li>ODrive documentation, a widely used open BLDC controller: <a href="https://docs.odriverobotics.com/">docs.odriverobotics.com</a></li>
+</ul>
+<p class="src">The 3D models are simplified teaching models. The brushed motor uses real motor equations with example constants and is animated about 80 times slower than real speed. The other models use relative units, except the joint actuator, which uses SI units with example values.</p>
+</section>
+  </div>
+</main>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const C = { N:0xd94a4a, S:0x3b6fd9, cu:0xc77b3a, steel:0xaab2bc, dark:0x3a424d, iron:0x76808c,
+  pcb:0x2e7d4f, gold:0xd8b24a, plastic:0x262c34, white:0xe8ecf0, off:0x5a626d, carbon:0x1b1e22 };
+const HEX = { A:'#ff6b6b', B:'#4dabf7', C:'#69db7c', x:'#ffd43b', y:'#e599f7', z:'#ced4da' };
+const wrap = a => ((a % TAU) + TAU) % TAU;           // angle into 0..2π
+const wrapPi = a => wrap(a + Math.PI) - Math.PI;      // angle into −π..π
+
+const stage = document.getElementById('stage'), labelLayer = document.getElementById('labels');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x12161c);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+const orbit = new OrbitControls(camera, renderer.domElement); orbit.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3442, 1.2));
+const l1 = new THREE.DirectionalLight(0xffffff, 1.7); l1.position.set(4, 6, 8); scene.add(l1);
+const l2 = new THREE.DirectionalLight(0xffffff, 0.6); l2.position.set(-6, -3, 4); scene.add(l2);
+
+let root = new THREE.Group(); scene.add(root);
+let labels = [], parts = [];
+const state = {};
+
+// ---------- geometry helpers (motor axis = Z, pointing at the viewer) ----------
+function mat(color, o = {}) { return new THREE.MeshStandardMaterial({ color, metalness: .35, roughness: .55, ...o }); }
+function mesh(geo, m, parent) { const x = new THREE.Mesh(geo, typeof m === 'number' ? mat(m) : m); (parent || root).add(x); return x; }
+function group(parent) { const g = new THREE.Group(); (parent || root).add(g); return g; }
+function cyl(r, h, m, parent, seg = 48) { const g = new THREE.CylinderGeometry(r, r, h, seg); g.rotateX(Math.PI / 2); return mesh(g, m, parent); }
+function box(w, h, d, m, parent) { return mesh(new THREE.BoxGeometry(w, h, d), m, parent); }
+function extrude(shape, depth, m, parent) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 32 });
+  g.translate(0, 0, -depth / 2); return mesh(g, m, parent);
+}
+function arc(r1, r2, a0, a1, depth, m, parent) {      // ring sector between radius r1..r2, angle a0..a1
+  const s = new THREE.Shape(); s.absarc(0, 0, r2, a0, a1, false); s.absarc(0, 0, r1, a1, a0, true); s.closePath();
+  return extrude(s, depth, m, parent);
+}
+function gearPts(z, mod, phase = 0) {                  // z teeth, module mod; a tooth is centred on angle `phase`
+  const r = mod * z / 2, ra = r + mod, rf = r - 1.25 * mod, p = TAU / z, pts = [];
+  for (let i = 0; i < z; i++) { const c = phase + i * p;
+    for (const [f, rr] of [[-.5, rf], [-.3, rf], [-.14, ra], [.14, ra], [.3, rf]])
+      pts.push(new THREE.Vector2(Math.cos(c + f * p) * rr, Math.sin(c + f * p) * rr)); }
+  return pts;
+}
+function gear(z, mod, depth, m, parent, hole = 0) {
+  const s = new THREE.Shape(gearPts(z, mod));
+  if (hole) { const h = new THREE.Path(); h.absarc(0, 0, hole, 0, TAU, true); s.holes.push(h); }
+  return extrude(s, depth, m, parent);
+}
+function ringGear(z, mod, outerR, depth, m, parent) { // internal gear; an inward tooth is centred on angle 0
+  const s = new THREE.Shape(); s.absarc(0, 0, outerR, 0, TAU, false);
+  s.holes.push(new THREE.Path(gearPts(z, mod, Math.PI / z).reverse()));
+  return extrude(s, depth, m, parent);
+}
+function arrow(color, parent, thick = .035) {          // solid arrow; call a.setv(origin, vector)
+  const g = group(parent), m = new THREE.MeshBasicMaterial({ color });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(thick, thick, 1, 12), m);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(thick * 2.6, thick * 6, 16), m);
+  g.add(shaft, head); const Y = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3();
+  g.setv = (o, v) => { const L = v.length(); g.visible = L > .02; if (!g.visible) return;
+    const hl = Math.min(thick * 6, L * .5); g.position.copy(o); g.quaternion.setFromUnitVectors(Y, d.copy(v).normalize());
+    shaft.scale.y = L - hl; shaft.position.y = (L - hl) / 2; head.scale.y = hl / (thick * 6); head.position.y = L - hl / 2; };
+  return g;
+}
+function label(text, obj, off = [0, 0, 0]) {
+  const el = document.createElement('div'); el.className = 'lbl'; el.textContent = text; labelLayer.append(el);
+  const L = { el, obj, off: new THREE.Vector3(...off) }; labels.push(L); return L;
+}
+function part(obj, dir) { parts.push({ obj, base: obj.position.clone(), dir: new THREE.Vector3(...dir) }); return obj; }
+function glow(meshObj, color, k) { meshObj.material.emissive.setHex(color); meshObj.material.emissiveIntensity = k; }
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const polar = (r, a, z = 0) => new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, z);
+
+// ---------- controls / readout / scope ----------
+function buildControls(spec) {
+  const host = document.getElementById('controls'); host.innerHTML = '';
+  for (const c of spec) {
+    const d = document.createElement('div'); d.className = 'ctl'; if (c.id) state[c.id] = c.value;
+    if (c.type === 'range') {
+      d.innerHTML = `<label><span>${c.label}</span><b></b></label><input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}">`;
+      const inp = d.querySelector('input'), out = d.querySelector('b');
+      const show = () => out.textContent = (c.fmt ? c.fmt(state[c.id]) : state[c.id]) + (c.unit || '');
+      inp.oninput = () => { state[c.id] = +inp.value; show(); }; show();
+    } else if (c.type === 'select') {
+      d.innerHTML = `<label><span>${c.label}</span></label><select>${c.options.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
+      const s = d.querySelector('select'); s.value = c.value; s.onchange = () => state[c.id] = s.value;
+    } else if (c.type === 'check') {
+      d.classList.add('check'); d.innerHTML = `<label><input type="checkbox" ${c.value ? 'checked' : ''}>&nbsp;${c.label}</label>`;
+      d.querySelector('input').onchange = e => state[c.id] = e.target.checked;
+    } else if (c.type === 'button') {
+      d.innerHTML = `<label><span>&nbsp;</span></label><button>${c.label}</button>`; d.querySelector('button').onclick = c.onclick;
+    }
+    host.append(d);
+  }
+}
+function renderReadout(rows) {
+  document.getElementById('readout').innerHTML = rows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+}
+const scopeEl = document.getElementById('scope'), sctx = scopeEl.getContext('2d');
+let traces = [], hist = [];
+function setScope(defs) {
+  traces = defs; hist = defs.map(() => []);
+  document.getElementById('scopeLegend').innerHTML = defs.map(d => `<span><i style="background:${d.color}"></i>${d.name}</span>`).join('');
+}
+function pushScope(vals) { vals.forEach((v, i) => { hist[i].push(v); if (hist[i].length > 420) hist[i].shift(); }); }
+function drawScope() {
+  const dpr = Math.min(devicePixelRatio, 2), w = Math.round(scopeEl.clientWidth * dpr), h = Math.round(scopeEl.clientHeight * dpr);
+  if (scopeEl.width !== w || scopeEl.height !== h) { scopeEl.width = w; scopeEl.height = h; }
+  sctx.clearRect(0, 0, w, h); const n = traces.length || 1, lane = h / n;
+  traces.forEach((t, i) => {
+    const cy = lane * (i + .5); sctx.strokeStyle = 'rgba(255,255,255,.14)'; sctx.lineWidth = 1;
+    sctx.beginPath(); sctx.moveTo(0, cy); sctx.lineTo(w, cy); sctx.stroke();
+    sctx.strokeStyle = t.color; sctx.lineWidth = 1.6 * dpr; sctx.beginPath();
+    hist[i].forEach((v, k) => { const x = w - (hist[i].length - 1 - k) * (w / 420), y = cy - v * lane * .4; k ? sctx.lineTo(x, y) : sctx.moveTo(x, y); });
+    sctx.stroke();
+  });
+}
+function updateLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight, v = new THREE.Vector3();
+  for (const L of labels) {
+    v.copy(L.off); L.obj.localToWorld(v); v.project(camera);
+    const show = state.labels && v.z < 1; L.el.style.display = show ? '' : 'none';
+    if (show) { L.el.style.left = (v.x * .5 + .5) * w + 'px'; L.el.style.top = (-v.y * .5 + .5) * h + 'px'; }
+  }
+}
+
+// ---------- motor registry ----------
+const MOTORS = []; let cur = null;
+function select(id) {
+  const def = MOTORS.find(m => m.id === id) || MOTORS[0];
+  root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose) o.material.dispose(); });
+  scene.remove(root); root = new THREE.Group(); scene.add(root);
+  labelLayer.innerHTML = ''; labels = []; parts = []; state.explode = 0;
+  cur = def.build();
+  buildControls([...cur.controls, { id: 'labels', type: 'check', label: 'Show part labels', value: true }, { id: 'paused', type: 'check', label: 'Pause the simulation', value: false }]);
+  setScope(cur.traces || []);
+  camera.position.set(...(cur.cam || [2.5, 2, 9])); orbit.target.set(...(cur.target || [0, 0, 0])); orbit.update();
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.id === def.id));
+  document.querySelectorAll('.doc').forEach(d => d.classList.toggle('on', d.dataset.m === def.id));
+  history.replaceState(null, '', '#' + def.id);
+}
+let last = performance.now(), tick = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const w = stage.clientWidth, h = stage.clientHeight, sz = renderer.getSize(new THREE.Vector2());
+  if (sz.x !== w || sz.y !== h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  if (cur) {
+    if (!state.paused) { cur.update(dt); if (cur.scope) pushScope(cur.scope()); }
+    for (const p of parts) p.obj.position.copy(p.base).addScaledVector(p.dir, state.explode || 0);
+    if (tick++ % 6 === 0) renderReadout(cur.readout());
+  }
+  orbit.update(); renderer.render(scene, camera); updateLabels(); drawScope();
+}
+function init() {
+  const tabs = document.getElementById('tabs');
+  for (const m of MOTORS) { const b = document.createElement('button'); b.textContent = m.name; b.dataset.id = m.id; b.setAttribute('role', 'tab'); b.onclick = () => select(m.id); tabs.append(b); }
+  select(location.hash.slice(1)); requestAnimationFrame(frame);
+  addEventListener('hashchange', () => { const id = location.hash.slice(1); if (cur && MOTORS.some(m => m.id === id) && !document.querySelector(`#tabs button[data-id="${id}"][aria-selected="true"]`)) select(id); });
+}
+function tube(r1, r2, depth, m, parent) {              // full ring between radius r1..r2
+  const s = new THREE.Shape(); s.absarc(0, 0, r2, 0, TAU, false);
+  const h = new THREE.Path(); h.absarc(0, 0, r1, 0, TAU, true); s.holes.push(h);
+  return extrude(s, depth, m, parent);
+}
+
+// ===================== 1. Brushed DC motor =====================
+MOTORS.push({ id: 'dc', name: '1 · Brushed DC', build() {
+  const R = 2, k = 0.02, J = 1e-4, SLOW = 0.012;       // ohm, V·s/rad (= N·m/A), kg·m², animation slow-down
+  let th = 0.5, w = 0, I = 0, T = 0, i1 = 0;
+
+  const mN = arc(1.9, 2.3, 110 * DEG, 250 * DEG, 2, C.N), mS = arc(1.9, 2.3, -70 * DEG, 70 * DEG, 2, C.S);
+  tube(2.3, 2.42, 2, mat(C.iron, { transparent: true, opacity: .3 }));
+  for (const y of [1.5, -1.5]) arrow(0xdfe6ee, null, .018).setv(V(-1.7, y, 0), V(3.4, 0, 0));
+  const bAnchor = group(); bAnchor.position.set(0, 1.5, 0);
+
+  const rotor = group();
+  cyl(1.0, 2, mat(C.iron, { transparent: true, opacity: .45 }), rotor);
+  const shaft = cyl(.12, 4.6, C.steel, rotor);
+  const s1 = cyl(.09, 2.1, mat(C.cu), rotor, 16); s1.position.set(1.2, 0, 0);
+  const s2 = cyl(.09, 2.1, mat(C.cu), rotor, 16); s2.position.set(-1.2, 0, 0);
+  box(2.4, .14, .14, C.cu, rotor).position.set(0, 0, -1.05);
+  for (const sx of [1, -1]) {
+    box(.8, .12, .12, C.cu, rotor).position.set(sx * .8, 0, 1.05);
+    cyl(.05, .5, C.cu, rotor, 12).position.set(sx * .4, 0, 1.28);
+  }
+  const seg1 = arc(.25, .42, -85 * DEG, 85 * DEG, .5, mat(C.gold, { metalness: .7 }), rotor); seg1.position.z = 1.55;
+  const seg2 = arc(.25, .42, 95 * DEG, 265 * DEG, .5, mat(0xf3e3a3, { metalness: .7 }), rotor); seg2.position.z = 1.55;
+  const brP = box(.36, .22, .4, C.carbon); brP.position.set(.62, 0, 1.55);
+  const brM = box(.36, .22, .4, C.carbon); brM.position.set(-.62, 0, 1.55);
+  const f1 = arrow(0x69db7c, null, .05), f2 = arrow(0x69db7c, null, .05);
+
+  label('Permanent magnet, north pole', mN, [-2.1, 1.2, 0]);
+  label('Permanent magnet, south pole', mS, [2.1, 1.2, 0]);
+  label('Magnetic field B, from N to S', bAnchor);
+  label('Armature coil side', s1, [0, 0, .6]);
+  label('Commutator (split ring)', seg1, [0, .5, .3]);
+  label('Brush +', brP, [.2, -.3, 0]); label('Brush −', brM, [-.2, -.3, 0]);
+  label('Shaft', shaft, [0, 0, 2.3]);
+  label('Force F on the wire', f1, [0, 0, 0]);
+
+  return {
+    cam: [3.5, 2.5, 9],
+    controls: [
+      { id: 'volt', type: 'range', label: 'Supply voltage', min: -12, max: 12, step: .5, value: 6, unit: ' V' },
+      { id: 'load', type: 'range', label: 'Load torque on the shaft', min: 0, max: 110, step: 5, value: 20, unit: ' mN·m' },
+    ],
+    traces: [{ name: 'Supply voltage V', color: HEX.x }, { name: 'Back-EMF = k·ω', color: HEX.B },
+      { name: 'Current I', color: HEX.A }, { name: 'Torque of this one coil (ripple)', color: HEX.C }],
+    update(dt) {
+      const Vs = state.volt, load = state.load / 1000;
+      I = (Vs - k * w) / R; T = k * I;
+      if (w === 0 && Math.abs(T) <= load) { /* stalled: the motor torque cannot beat the load */ }
+      else { const dir = w !== 0 ? Math.sign(w) : Math.sign(T), w2 = w + (T - load * dir) / J * dt;
+        w = (w !== 0 && Math.sign(w2) !== Math.sign(w) && Math.abs(T) <= load) ? 0 : w2; }
+      th += w * dt * SLOW; rotor.rotation.z = th;
+      i1 = (Math.cos(th) >= 0 ? 1 : -1) * I;            // commutator flips the coil current every half turn
+      const g = Math.min(1, Math.abs(I) / 3);
+      glow(s1, i1 > 0 ? 0xffd43b : 0x9b5de5, g); glow(s2, i1 > 0 ? 0x9b5de5 : 0xffd43b, g);
+      f1.setv(polar(1.2, th), V(0, i1 / 6 * 1.6, 0)); f2.setv(polar(1.2, th + Math.PI), V(0, -i1 / 6 * 1.6, 0));
+    },
+    scope: () => [state.volt / 12, k * w / 12, I / 6, I * Math.abs(Math.cos(th)) / 6],
+    readout() {
+      const pe = state.volt * I, pm = T * w, eff = pe > 1e-6 && pm > 0 ? pm / pe * 100 : 0;
+      return [['Speed', (w * 60 / TAU).toFixed(0) + ' rpm'], ['Back-EMF', (k * w).toFixed(2) + ' V'],
+        ['Current', I.toFixed(2) + ' A'], ['Motor torque', (T * 1000).toFixed(1) + ' mN·m'],
+        ['Electrical power in', pe.toFixed(1) + ' W'], ['Mechanical power out', pm.toFixed(1) + ' W'],
+        ['Efficiency', eff.toFixed(0) + ' %'], ['Coil side 1 current', i1 > 0 ? 'toward you' : 'away from you']];
+    },
+  };
+} });
+// ===================== 2. Brushless DC motor (BLDC / PMSM) =====================
+MOTORS.push({ id: 'bldc', name: '2 · Brushless (BLDC)', build() {
+  const ang = [90, 210, 330].map(d => d * DEG), names = ['A', 'B', 'C'];
+  const hallAng = [30, 150, 270].map(d => d * DEG);
+  const COMBOS = [[1, -1, 0], [1, 0, -1], [0, 1, -1], [-1, 1, 0], [-1, 0, 1], [0, -1, 1]];
+  let th = 0.3, w = 0, T = 0, cur3 = [0, 0, 0], halls = [0, 0, 0], active = '–', lead = 0;
+
+  tube(2.05, 2.35, 1.6, C.dark);
+  const teeth = [], coils = [];
+  ang.forEach((a, k) => {
+    const g = group(); g.rotation.z = a;                 // local +x points outward along the tooth
+    const t = box(.9, .5, 1.6, mat(C.iron), g); t.position.x = 1.62;
+    arc(1.05, 1.2, -32 * DEG, 32 * DEG, 1.6, t.material, g);
+    const c = box(.5, .86, 1.96, mat(C.cu), g); c.position.x = 1.62;
+    teeth.push(t); coils.push(c); label('Phase ' + names[k] + ': stator tooth + winding', c, [0, 0, 1.15]);
+  });
+  const rotor = group();
+  const rn = arc(.15, .95, -90 * DEG, 90 * DEG, 1.6, C.N, rotor), rs = arc(.15, .95, 90 * DEG, 270 * DEG, 1.6, C.S, rotor);
+  const shaft = cyl(.15, 3.6, C.steel, rotor);
+  const hallM = hallAng.map((a, k) => { const h = box(.17, .17, .08, mat(0x111418)); h.position.copy(polar(.78, a, .9));
+    label('Hall sensor H' + (k + 1), h, [0, 0, .15]); return h; });
+  const sArrow = arrow(0xffd43b, null, .045), mArrow = arrow(0xffffff, null, .045);
+  label('Rotor magnet N', rn, [.55, 0, .85]); label('Rotor magnet S', rs, [-.55, 0, .85]);
+  label('Stator field (yellow)', sArrow, [0, 0, 0]);
+
+  return {
+    cam: [2.5, 1.5, 9],
+    controls: [
+      { id: 'thr', type: 'range', label: 'Throttle (phase current)', min: -100, max: 100, step: 5, value: 50, unit: ' %' },
+      { id: 'mode', type: 'select', label: 'Commutation method', value: 'six',
+        options: [['six', 'Six-step (trapezoidal), uses Hall sensors'], ['foc', 'Sinusoidal / FOC, uses an encoder']] },
+    ],
+    traces: [{ name: 'Phase A current', color: HEX.A }, { name: 'Phase B current', color: HEX.B },
+      { name: 'Phase C current', color: HEX.C }, { name: 'Torque', color: HEX.x }],
+    update(dt) {
+      const a = state.thr / 100, mag = Math.abs(a), dir = a >= 0 ? 1 : -1;
+      halls = hallAng.map(h => Math.cos(th - h) > 0 ? 1 : 0);
+      if (state.mode === 'six') {                         // pick the of-6 vector that leads the rotor by about 90°
+        let best = 0, bestErr = 9;
+        COMBOS.forEach((c, i) => { let x = 0, y = 0; c.forEach((v, k) => { x += v * Math.cos(ang[k]); y += v * Math.sin(ang[k]); });
+          const e = Math.abs(wrapPi(Math.atan2(y, x) - th - dir * Math.PI / 2)); if (e < bestErr) { bestErr = e; best = i; } });
+        cur3 = COMBOS[best].map(v => v * mag);
+        active = COMBOS[best].map((v, k) => v ? names[k] + (v > 0 ? '+' : '−') : '').filter(Boolean).join(' ');
+      } else {                                            // FOC: three sine currents, field held exactly 90° ahead
+        const psi = th + dir * Math.PI / 2; cur3 = ang.map(p => mag * Math.cos(psi - p)); active = 'all three (sine)';
+      }
+      let sx = 0, sy = 0; cur3.forEach((v, k) => { sx += v * Math.cos(ang[k]); sy += v * Math.sin(ang[k]); });
+      const sm = Math.hypot(sx, sy); lead = sm > 1e-6 ? wrapPi(Math.atan2(sy, sx) - th) : 0;
+      T = sm / 1.5 * Math.sin(lead);
+      w += (T * 20 - 4 * w) * dt; th += w * dt; rotor.rotation.z = th;
+      cur3.forEach((v, k) => { glow(teeth[k], v > 0 ? C.S : C.N, Math.min(1, Math.abs(v)) * .9); glow(coils[k], 0xff9a3c, Math.min(1, Math.abs(v)) * .6); });
+      halls.forEach((h, k) => glow(hallM[k], 0x40ff80, h ? 1 : 0));
+      sArrow.setv(V(0, 0, .95), V(sx * .65, sy * .65, 0)); mArrow.setv(V(0, 0, 1.0), polar(.9, th));
+    },
+    scope: () => [...cur3, T],
+    readout: () => [['Rotor angle', (wrap(th) / DEG).toFixed(0) + '°'], ['Energised phases', active],
+      ['Hall code H1 H2 H3', halls.join(' ')], ['Field leads rotor by', (lead / DEG).toFixed(0) + '°'],
+      ['Torque (relative)', (T * 100).toFixed(0) + ' %'], ['Speed (slowed for viewing)', (w * 60 / TAU).toFixed(0) + ' rpm']],
+  };
+} });
+// ===================== 3. Stepper motor (2-phase, permanent-magnet rotor) =====================
+MOTORS.push({ id: 'stepper', name: '3 · Stepper', build() {
+  const P = 3;                                           // rotor pole pairs -> full step = 90°/P = 30°
+  const poleAng = [0, 90, 180, 270].map(d => d * DEG), poleName = ['A', 'B', 'A′', 'B′'];
+  const SUB = { wave: 1, full: 1, half: 2, micro: 8 };
+  let th = 0, w = 0, acc = 0, iA = 1, iB = 0, target = 0;
+
+  tube(2.1, 2.4, 1.4, C.dark);
+  const teeth = [], coils = [];
+  poleAng.forEach((a, k) => {
+    const g = group(); g.rotation.z = a;
+    const t = box(.95, .55, 1.4, mat(C.iron), g); t.position.x = 1.65;
+    arc(1.1, 1.24, -26 * DEG, 26 * DEG, 1.4, t.material, g);
+    const c = box(.5, .9, 1.76, mat(C.cu), g); c.position.x = 1.68;
+    teeth.push(t); coils.push(c); label('Stator pole ' + poleName[k], c, [0, 0, 1.05]);
+  });
+  for (let i = 0; i < 12; i++) { const m = box(.16, .035, .06, C.white); m.position.copy(polar(2.52, i * 30 * DEG, .7)); m.rotation.z = i * 30 * DEG; }
+  const rotor = group();
+  for (let i = 0; i < 6; i++) arc(.2, 1.0, (i * 60 - 30) * DEG, (i * 60 + 30) * DEG, 1.4, i % 2 ? C.S : C.N, rotor);
+  cyl(.16, 3.2, C.steel, rotor);
+  const pointer = box(1.0, .06, .06, mat(C.white, { emissive: 0xffffff, emissiveIntensity: .6 }), rotor); pointer.position.set(.5, 0, .74);
+  const tArrow = arrow(0xffd43b, null, .03);
+  label('Rotor: 6 magnets (3 N + 3 S)', rotor, [0, -.6, .75]);
+  label('Rotor pointer (real angle)', pointer, [.45, 0, .1]);
+  label('Commanded angle (yellow)', tArrow, [0, 0, 0]);
+
+  return {
+    cam: [2.5, 1.5, 9.5],
+    controls: [
+      { id: 'rate', type: 'range', label: 'Step rate (full steps per second)', min: -40, max: 40, step: 1, value: 3, unit: ' /s' },
+      { id: 'smode', type: 'select', label: 'Drive mode', value: 'wave', options: [['wave', 'Wave drive: one phase on'],
+        ['full', 'Full step: two phases on'], ['half', 'Half step'], ['micro', 'Microstepping, 1/8 step']] },
+      { id: 'sload', type: 'range', label: 'External load torque', min: 0, max: 150, step: 5, value: 0, unit: ' % of holding torque' },
+      { type: 'button', label: 'Re-home (reset position and count)', onclick: () => { acc = 0; th = 0; w = 0; } },
+    ],
+    traces: [{ name: 'Phase A current', color: HEX.A }, { name: 'Phase B current', color: HEX.B },
+      { name: 'Position error (real − commanded)', color: HEX.x }],
+    update(dt) {
+      const mode = state.smode, sub = SUB[mode];
+      acc += state.rate * dt;
+      const eps = (Math.floor(acc * sub) / sub + (mode === 'full' ? .5 : 0)) * Math.PI / 2;   // electrical angle
+      const c = Math.cos(eps), s = Math.sin(eps), sg = v => Math.abs(v) < .01 ? 0 : Math.sign(v);
+      if (mode === 'micro') { iA = c; iB = -s; } else { iA = sg(c); iB = -sg(s); }
+      target = eps / P;                                   // stable angle for these two currents
+      const load = state.sload / 100;
+      for (let n = 0; n < 4; n++) {                       // 4 sub-steps for a stable integration
+        const tq = -(iA * Math.sin(P * th) + iB * Math.cos(P * th));
+        w += (400 * (tq - load) - 12 * w) * dt / 4; th += w * dt / 4;
+      }
+      rotor.rotation.z = th;
+      [iA, iB, -iA, -iB].forEach((v, k) => { glow(teeth[k], v > 0 ? C.S : C.N, Math.min(1, Math.abs(v)) * .9); glow(coils[k], 0xff9a3c, Math.min(1, Math.abs(v)) * .6); });
+      tArrow.setv(V(0, 0, .86), polar(1.35, target));
+    },
+    scope: () => [iA, iB, Math.max(-1, Math.min(1, (th - target) / (30 * DEG)))],
+    readout() {
+      const sub = SUB[state.smode], err = (th - target) / DEG;
+      return [['Step size in this mode', (30 / sub).toFixed(2) + '°'], ['Steps per revolution', 12 * sub],
+        ['Phase A current', (iA * 100).toFixed(0) + ' %'], ['Phase B current', (iB * 100).toFixed(0) + ' %'],
+        ['Commanded angle', (target / DEG).toFixed(1) + '°'], ['Real rotor angle', (th / DEG).toFixed(1) + '°'],
+        ['Position error', err.toFixed(1) + '°'], ['Lost steps', Math.abs(err) > 60 ? 'YES, synchronism lost' : 'no']];
+    },
+  };
+} });
+// ===================== 4. Hobby (RC) servo: DC motor + gear train + potentiometer + controller =====================
+MOTORS.push({ id: 'servo', name: '4 · Hobby servo', build() {
+  const MOD = .08, RATIO = 27, WMAX = 120, TAUM = .08;   // gear module, 3 stages of 30:10, horn speed limit (°/s, slowed), motor lag (s)
+  let out = 0, w = 0, u = 0, err = 0, clock = 0;
+  const xs = [-2.4, -.8, .8, 2.4], zs = [0, .3, .6];
+  const st = xs.map((x, i) => { const g = group(); g.position.x = x; part(g, [0, 0, [-1, -.3, .4, 1.1][i]]); return { g, r: group(g) }; });
+
+  // shaft 0: motor
+  const body = cyl(.6, 1.6, C.steel, st[0].g); body.position.z = -1.15;
+  cyl(.06, .7, C.steel, st[0].r).position.z = -.1;
+  const p0 = gear(10, MOD, .25, C.gold, st[0].r); p0.position.z = zs[0];
+  // shaft 1 and 2: compound gears (big gear + small pinion on one shaft)
+  const g1 = gear(30, MOD, .25, mat(C.white, { metalness: .05 }), st[1].r); g1.position.z = zs[0];
+  gear(10, MOD, .3, C.gold, st[1].r).position.z = zs[1];
+  const g2 = gear(30, MOD, .25, mat(0xd9c27a, { metalness: .6 }), st[2].r); g2.position.z = zs[1];
+  gear(10, MOD, .3, C.gold, st[2].r).position.z = zs[2];
+  for (const i of [1, 2]) cyl(.07, 1.3, C.steel, st[i].r).position.z = .3;
+  // shaft 3: output gear, horn, potentiometer
+  const g3 = gear(30, MOD, .25, C.steel, st[3].r); g3.position.z = zs[2];
+  cyl(.12, 2.2, C.steel, st[3].r).position.z = .5;
+  const horn = box(.3, 2.3, .1, mat(C.white, { metalness: .05 }), st[3].r); horn.position.z = 1.6;
+  cyl(.1, .06, mat(C.N, { emissive: C.N, emissiveIntensity: .6 }), st[3].r).position.set(0, 1.0, 1.68);
+  const pot = cyl(.5, .35, 0x2b5fb0, st[3].g); pot.position.z = -.55;
+  const tArrow = arrow(0xffd43b, st[3].g, .03);
+  // control board
+  const pcb = box(3.0, 1.5, .08, C.pcb); pcb.position.set(.3, -.3, -1.6); part(pcb, [0, 0, -1.6]);
+  const chip = box(.6, .6, .12, C.carbon, pcb); chip.position.z = .1;
+
+  label('DC motor (brushed)', body, [0, .7, 0]); label('Pinion, 10 teeth', p0, [0, -.6, .1]);
+  label('Stage 1 gear, 30 teeth', g1, [0, 1.3, .1]); label('Stage 2 gear, 30 teeth', g2, [0, -1.3, .1]);
+  label('Output gear, 30 teeth', g3, [0, -1.3, .1]); label('Servo horn (output)', horn, [0, -1.0, .1]);
+  label('Potentiometer (angle sensor)', pot, [.6, .3, 0]); label('Control board: error amplifier + H-bridge', chip, [0, 0, .1]);
+
+  return {
+    cam: [0, -5, 10.5], target: [0, 0, 0],
+    controls: [
+      { id: 'tgt', type: 'range', label: 'Commanded angle', min: -90, max: 90, step: 1, value: 45, unit: '°' },
+      { id: 'kp', type: 'range', label: 'Proportional gain Kp', min: .01, max: .6, step: .01, value: .06, fmt: v => v.toFixed(2), unit: ' per °' },
+      { id: 'explode', type: 'range', label: 'Exploded view', min: 0, max: 1.5, step: .05, value: 0, fmt: v => v.toFixed(2) },
+      { type: 'button', label: 'Push the horn by 25° (disturbance)', onclick: () => { out += 25; } },
+    ],
+    traces: [{ name: 'Control pulse (width drawn ×3)', color: HEX.z }, { name: 'Commanded angle', color: HEX.x },
+      { name: 'Real horn angle', color: HEX.C }, { name: 'Motor voltage', color: HEX.A }],
+    update(dt) {
+      clock += dt; err = state.tgt - out;
+      u = Math.abs(err) < .4 ? 0 : Math.max(-1, Math.min(1, state.kp * err));   // dead band, then saturating P control
+      for (let n = 0; n < 4; n++) { w += (u * WMAX - w) / TAUM * dt / 4; out += w * dt / 4; }
+      const c = Math.PI + Math.PI / 30, a0 = -RATIO * out * DEG, a1 = c - a0 / 3, a2 = c - a1 / 3;
+      st[0].r.rotation.z = a0; st[1].r.rotation.z = a1; st[2].r.rotation.z = a2; st[3].r.rotation.z = out * DEG;
+      g3.rotation.z = c - a2 / 3 - out * DEG;             // constant tooth-phase offset so the last mesh lines up
+      tArrow.setv(V(0, 0, 1.8), polar(1.45, state.tgt * DEG + Math.PI / 2));
+    },
+    scope() {
+      const pulse = 1500 + state.tgt / 90 * 500, ph = (clock * 60) % 40;
+      return [ph < pulse / 20000 * 40 * 3 ? .9 : -.6, state.tgt / 90, out / 90, u];
+    },
+    readout: () => [['Pulse width', (1500 + state.tgt / 90 * 500).toFixed(0) + ' µs'], ['Commanded angle', state.tgt + '°'],
+      ['Real horn angle', out.toFixed(1) + '°'], ['Error', err.toFixed(1) + '°'],
+      ['Motor voltage', (u * 100).toFixed(0) + ' % of supply'], ['Gear ratio', RATIO + ' : 1'],
+      ['Motor shaft has turned', (RATIO * out / 360).toFixed(2) + ' rev'], ['Horn speed (slowed)', w.toFixed(0) + ' °/s']],
+  };
+} });
+// ===================== 5. Robot joint actuator: outrunner BLDC + planetary gearbox + encoder =====================
+MOTORS.push({ id: 'qdd', name: '5 · Joint actuator (BLDC + gearbox)', build() {
+  const ZS = 12, ZP = 24, ZR = 60, MOD = .07, N = 1 + ZR / ZS;        // ratio = 1 + ring/sun = 6
+  const KT = .08, TMAX = 17, MASS = 1, LEN = .3, G = 9.81, JOUT = MASS * LEN * LEN + N * N * 6e-5;
+  let th = -Math.PI / 2, w = 0, tq = 0, target = 0;
+
+  const pcb = cyl(1.5, .08, C.pcb); pcb.position.z = -1.35; part(pcb, [0, 0, -1.7]);
+  box(.4, .4, .1, C.carbon, pcb).position.z = .08;
+  const stator = group(); stator.position.z = -.6; part(stator, [0, 0, -1.1]);
+  tube(1.1, 1.5, .5, C.iron, stator);
+  const coils = [];
+  for (let k = 0; k < 12; k++) { const g = group(stator); g.rotation.z = k * 30 * DEG;
+    box(.62, .26, .5, C.iron, g).position.x = 1.8; const c = box(.42, .44, .62, mat(C.cu), g); c.position.x = 1.8; coils.push(c); }
+  const rotor = group(); part(rotor, [0, 0, -.5]);
+  const bell = tube(2.36, 2.5, .6, C.dark, rotor); bell.position.z = -.6;
+  for (let k = 0; k < 14; k++) arc(2.2, 2.36, (k + .06) * TAU / 14, (k + .94) * TAU / 14, .5, k % 2 ? C.S : C.N, rotor).position.z = -.6;
+  cyl(2.5, .05, mat(C.dark, { transparent: true, opacity: .35 }), rotor).position.z = -.28;
+  cyl(.14, 2.0, C.steel, rotor).position.z = -.2;
+  const encMag = group(rotor); encMag.position.z = -1.2;
+  arc(0, .2, 0, Math.PI, .12, C.N, encMag); arc(0, .2, Math.PI, TAU, .12, C.S, encMag);
+  const sun = gear(ZS, MOD, .35, C.gold, rotor); sun.position.z = .6;
+  const ring = ringGear(ZR, MOD, 2.5, .35, mat(C.steel, { transparent: true, opacity: .8 })); ring.position.z = .6; part(ring, [0, 0, .3]);
+  const carrier = group(); part(carrier, [0, 0, 1.1]);
+  const planets = [0, 1, 2].map(i => { const a = i * TAU / 3, p = gear(ZP, MOD, .35, mat(C.white, { metalness: .1 }), carrier);
+    p.position.copy(polar(1.26, a, .6)); cyl(.1, .6, C.steel, carrier, 16).position.copy(polar(1.26, a, .7));
+    const arm = box(1.26, .24, .08, C.dark, carrier); arm.position.copy(polar(.63, a, .86)); arm.rotation.z = a; return { p, a }; });
+  cyl(.35, .3, C.dark, carrier).position.z = 1.0;
+  const link = box(3.0, .3, .12, C.steel, carrier); link.position.set(1.5, 0, 1.15);
+  const ball = mesh(new THREE.SphereGeometry(.28, 24, 16), C.N, carrier); ball.position.set(3.0, 0, 1.15);
+  const tArrow = arrow(0xffd43b, null, .03);
+
+  label('Stator: 12 teeth, 3-phase windings', coils[3], [.2, 0, .4]);
+  label('Rotor bell with 14 magnets (outrunner)', bell, [-1.8, -1.8, .3]);
+  label('Sun gear, 12 teeth (input)', sun, [0, 0, .25]);
+  label('Planet gear, 24 teeth', planets[1].p, [0, 0, .25]);
+  label('Ring gear, 60 teeth (fixed to housing)', ring, [-1.7, 1.7, .2]);
+  label('Planet carrier (output)', carrier, [0, -.5, 1.2]);
+  label('Encoder magnet + FOC driver board', pcb, [1.0, -1.0, 0]);
+  label('Robot link with 1 kg load', ball, [0, .45, 0]);
+
+  return {
+    cam: [3.5, 2, 11],
+    controls: [
+      { id: 'jt', type: 'range', label: 'Commanded joint angle', min: -90, max: 90, step: 1, value: 20, unit: '°' },
+      { id: 'jkp', type: 'range', label: 'Stiffness Kp (virtual spring)', min: 0, max: 200, step: 5, value: 60, unit: ' N·m/rad' },
+      { id: 'jkd', type: 'range', label: 'Damping Kd (virtual damper)', min: 0, max: 6, step: .1, value: 2, fmt: v => v.toFixed(1), unit: ' N·m·s/rad' },
+      { id: 'explode', type: 'range', label: 'Exploded view', min: 0, max: 1.6, step: .05, value: 0, fmt: v => v.toFixed(2) },
+      { type: 'button', label: 'Kick the link (external impact)', onclick: () => { w += 5; } },
+    ],
+    traces: [{ name: 'Commanded angle', color: HEX.x }, { name: 'Real joint angle', color: HEX.C },
+      { name: 'Output torque (±17 N·m)', color: HEX.A }, { name: 'Phase A current', color: HEX.B }],
+    update(dt) {
+      target = state.jt * DEG;
+      for (let n = 0; n < 4; n++) {                       // impedance control: torque = spring + damper, limited by the motor
+        tq = Math.max(-TMAX, Math.min(TMAX, state.jkp * (target - th) - state.jkd * w));
+        w += (tq - MASS * G * LEN * Math.cos(th)) / JOUT * dt / 4; th += w * dt / 4;
+      }
+      const ths = N * th, s = ths - th;                   // sun angle; sun angle seen from the carrier
+      rotor.rotation.z = ths; carrier.rotation.z = th;
+      for (const { p, a } of planets) p.rotation.z = a + Math.PI + Math.PI / ZP - (s - a) * ZS / ZP;
+      const iq = tq / N / KT;
+      coils.forEach((c, k) => glow(c, 0xff9a3c, Math.min(1, Math.abs(iq / 20 * Math.cos(7 * ths - (k % 3) * TAU / 3))) * .9));
+      tArrow.setv(V(0, 0, 1.3), polar(3.0, target));
+    },
+    scope: () => [target / (Math.PI / 2), Math.max(-1, Math.min(1, th / (Math.PI / 2))), tq / TMAX, Math.max(-1, Math.min(1, tq / N / KT / 20 * Math.cos(7 * N * th)))],
+    readout: () => [['Joint angle', (th / DEG).toFixed(1) + '°'], ['Error', ((target - th) / DEG).toFixed(1) + '°'],
+      ['Output torque', tq.toFixed(2) + ' N·m'], ['Motor torque (÷ 6)', (tq / N).toFixed(2) + ' N·m'],
+      ['Torque current Iq', (tq / N / KT).toFixed(1) + ' A'], ['Gravity torque on link', (MASS * G * LEN * Math.cos(th)).toFixed(2) + ' N·m'],
+      ['Joint speed', (w * 60 / TAU).toFixed(0) + ' rpm'], ['Motor speed (× 6)', (w * N * 60 / TAU).toFixed(0) + ' rpm']],
+  };
+} });
+
+init();
+</script>
+</body>
+</html>
