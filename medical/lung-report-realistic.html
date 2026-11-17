@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lung Report Model</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{ /* one dark world, like a reading-room monitor: single column, viewer first, data in mono */
+  --bg:#0e1420; --panel:#151d2c; --line:#263247; --ink:#e6ebf2; --muted:#94a2b8; --route:#3fe07f; --lesion:#ff6b5e;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:28px}
+h1{font-size:1.6rem;font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:1.05rem;font-weight:600;margin:0 0 10px;text-wrap:balance}
+p{margin:0;max-width:65ch}
+.lede{color:var(--muted);margin-top:6px}
+.note{border-left:3px solid var(--lesion);background:var(--panel);padding:10px 14px;font-size:.92rem}
+#mv{width:100%;height:min(55vh,520px);background:#0a0f18;border:1px solid var(--line);border-radius:6px;position:relative;overflow:hidden;touch-action:none}
+#mv canvas{display:block;width:100%;height:100%}
+#status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.9rem;pointer-events:none;padding:16px;text-align:center}
+.controls{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:10px;font-size:.9rem;color:var(--muted)}
+.controls label{display:flex;align-items:center;gap:8px}
+input[type=range]{accent-color:var(--route);width:140px}
+select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:4px 8px;font:inherit}
+input:focus-visible,select:focus-visible,video:focus-visible{outline:2px solid var(--route);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;background:var(--panel)}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+img,video{max-width:100%;display:block;border:1px solid var(--line);border-radius:6px}
+pre{margin:0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-family:var(--mono);font-size:.82rem;white-space:pre-wrap}
+ul{margin:0;padding-left:20px;max-width:65ch}
+.key{font-family:var(--mono);font-size:.82rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--route)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Lung Report Model</h1>
+  <p class="lede">Proof of concept. Sample chest scan report text becomes an editable 3D lung model with a bronchoscope route.</p>
+</header>
+
+<p class="note">Schematic only. Each lesion position comes from the lobe name in the report. This is a template body, not a patient.</p>
+
+<section>
+  <h2>3D model</h2>
+  <div id="mv" role="img" aria-label="Template lungs with four lesions and a bronchoscope route"><div id="status">Loading the 3D model (6 MB)</div></div>
+  <div class="controls">
+    <label for="lungA">Lung opacity <input id="lungA" type="range" min="0" max="1" step="0.02" value="0.44"></label>
+    <label for="airA">Airway opacity <input id="airA" type="range" min="0" max="1" step="0.05" value="0.55"></label>
+    <label for="tone">Tissue colour <select id="tone"><option value="0">White</option><option value="1">Natural pink</option></select></label>
+  </div>
+  <div class="key"><span><i style="background:var(--route)"></i>route in the airway, 224 mm</span><span><i style="background:#ffd91a"></i>last leg outside the airway, 15 mm</span></div>
+  <p class="lede" style="font-size:.85rem">One finger or left button rotates. Pinch or scroll zooms. Two fingers or right button move the view.</p>
+</section>
+
+<section>
+  <h2>Findings from the report text</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Finding</th><th>Lobe</th><th>Size</th><th>Density</th><th>Margin</th></tr></thead>
+    <tbody>
+      <tr><td class="n"><span class="dot" style="background:#d91f1a"></span>F1</td><td>Left lower</td><td class="n">21 x 13 mm</td><td>Solid</td><td>Spiculated</td></tr>
+      <tr><td class="n"><span class="dot" style="background:#d91f1a"></span>F2</td><td>Right lower</td><td class="n">5 x 3 mm</td><td>Solid</td><td>Not stated</td></tr>
+      <tr><td class="n"><span class="dot" style="background:#bfe6ff"></span>F3</td><td>Right upper</td><td class="n">5 mm</td><td>Ground glass</td><td>Not stated</td></tr>
+      <tr><td class="n"><span class="dot" style="background:#f7f7eb"></span>F4</td><td>Right lower</td><td class="n">4 mm *</td><td>Calcified</td><td>Not stated</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lede" style="font-size:.85rem">* The report gives no size for F4. The model uses 4 mm as a placeholder.</p>
+</section>
+
+<section>
+  <h2>Labelled front view</h2>
+  <img src="lung-report-realistic/overview_front.png" width="1600" height="1200" style="height:auto" alt="Front view of the lungs with four labelled lesions and the green route to the 21 mm nodule">
+</section>
+
+<section>
+  <h2>Bronchoscope view</h2>
+  <video src="lung-report-realistic/lung_poc_flythrough.mp4" controls playsinline muted loop preload="metadata" width="1280" height="720" style="height:auto"></video>
+  <p class="lede" style="font-size:.85rem">10.5 seconds. First an outside orbit, then the camera moves along the route from the upper trachea.</p>
+</section>
+
+<section>
+  <h2>Input text</h2>
+  <pre>FINDINGS:
+LUNGS / AIRWAYS / PLEURA: Left lower lobe solid spiculated pulmonary nodule measures 2.1 x 1.3 cm (series 2, image 40). Additional solid pulmonary nodule of the right lower lobe measures 0.5 x 0.3 cm (series 2, image 74). 5 mm ground glass, parenchymal nodule in the right upper lobe. Calcified granulomata are demonstrated in the right lower lobe. Patent central airways. No pneumothorax or pleural effusion.</pre>
+  <p class="lede" style="font-size:.85rem">Sample sentences from public report examples. Not a real patient.</p>
+</section>
+
+<section>
+  <h2>Limits</h2>
+  <ul>
+    <li>The text parser uses fixed rules. It is a stand-in for a language model.</li>
+    <li>The template has no mouth or larynx. The route starts in the upper trachea.</li>
+    <li>The route does not check the bronchoscope diameter.</li>
+    <li>The video is a pre-rendered film. It is not a real-time headset view.</li>
+  </ul>
+</section>
+
+<footer>Anatomy: BodyParts3D, &copy; The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan. The 3D model on this page is a derived work under the same license.</footer>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const box = document.getElementById('mv'), status = document.getElementById('status');
+const lung = document.getElementById('lungA'), air = document.getElementById('airA'), tone = document.getElementById('tone');
+function fail(msg){ status.textContent = msg; }
+let THREE, GLTFLoader, OrbitControls, RoomEnvironment, mergeVertices;
+try{
+  THREE = await import('three');
+  ({GLTFLoader} = await import('three/addons/loaders/GLTFLoader.js'));
+  ({OrbitControls} = await import('three/addons/controls/OrbitControls.js'));
+  ({RoomEnvironment} = await import('three/addons/environments/RoomEnvironment.js'));
+  ({mergeVertices} = await import('three/addons/utils/BufferGeometryUtils.js'));
+}catch(e){ fail('The 3D library did not load. The image and video on this page still work.'); }
+if(THREE) start();
+
+function start(){
+  let renderer;
+  try{ renderer = new THREE.WebGLRenderer({antialias:true}); }catch(e){ fail('This browser cannot show 3D graphics. The image and video on this page still work.'); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.setClearColor(0x0a0f18);
+  box.insertBefore(renderer.domElement, status);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(35, 1, 0.01, 10); scene.add(cam);
+  // Image-based light: a small procedural studio room, prefiltered once. It gives the wet film its soft-box reflections.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture; pmrem.dispose();
+  scene.environmentIntensity = 0.55;
+  // Key, fill and rim lights travel with the camera, so every view angle gets the same modelling.
+  const key = new THREE.DirectionalLight(0xfff1e6, 2.6); key.position.set(-0.45, 0.7, 0.55); cam.add(key); cam.add(key.target); key.target.position.set(0, 0, -1);
+  const fill = new THREE.DirectionalLight(0xe4e9ff, 0.45); fill.position.set(0.8, -0.1, 0.4); cam.add(fill); cam.add(fill.target); fill.target.position.set(0, 0, -1);
+  const rim = new THREE.DirectionalLight(0xbfd4ff, 1.5); rim.position.set(0.5, 0.6, -1.6); cam.add(rim); cam.add(rim.target); rim.target.position.set(0, 0, -1);
+  const ctl = new OrbitControls(cam, renderer.domElement);
+  let dirty = true;
+  ctl.enableDamping = true; ctl.addEventListener('change', () => dirty = true);
+  function size(){ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; }
+  window.addEventListener('resize', size); size();
+
+  // Wet translucent tissue: a physically based surface (rough base + clearcoat = wet film) whose opacity
+  // follows the Fresnel angle. Facing the viewer it is clear, so the inside stays readable; at grazing angles it
+  // turns opaque, so the shape reads. The highlight of the wet film is added on top and does not depend on the opacity.
+  // The five lobes are closed shells that touch along the fissures. The fissure walls are faded out (per-vertex data
+  // baked by pipeline/build_assets.mjs), so each lung reads as one organ and not as overlapping discs.
+  // Procedural pleural detail in world space (the anatomy has no UV map): value noise for pink-grey mottling and a warped
+  // 3D Voronoi pattern for the secondary lobules (about 12 mm cells). Each lobule gets its own small tone shift.
+  const NOISE = `
+float tStrip(vec3 r, vec3 l, vec3 d, float a, float b, float n){ float rd = dot(r, d); vec3 rp = r - d * rd; float t = clamp(rd / max(length(rp), 1e-4) * length(l), a, b); return pow(max(dot(r, normalize(l + t * d)), 0.0), n); }
+float tH(vec3 p){ p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
+float tVn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(tH(i), tH(i + vec3(1,0,0)), f.x), mix(tH(i + vec3(0,1,0)), tH(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(tH(i + vec3(0,0,1)), tH(i + vec3(1,0,1)), f.x), mix(tH(i + vec3(0,1,1)), tH(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec3 tVor(vec3 p){ vec3 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0, id = 0.0;
+  for(int z = -1; z <= 1; z++) for(int y = -1; y <= 1; y++) for(int x = -1; x <= 1; x++){
+    vec3 g = vec3(float(x), float(y), float(z)); vec3 c = i + g; vec3 o = vec3(tH(c), tH(c + 17.1), tH(c + 43.7)); vec3 r = g + o - f; float d = dot(r, r);
+    if(d < d1){ d2 = d1; d1 = d; id = o.x; } else if(d < d2) d2 = d; }
+  return vec3(sqrt(d1), sqrt(d2), id); }
+`;
+  const DETAIL = `
+float tCell = 1.0, tId = 0.5, tMot = 0.5; vec3 tPat = vec3(1.0);
+if(uDet.x > 0.0){
+  vec3 tQ = vWp * 85.0 + 0.9 * (vec3(tVn(vWp * 45.0), tVn(vWp * 45.0 + 11.3), tVn(vWp * 45.0 + 23.7)) - 0.5);
+  vec3 tV = tVor(tQ); tCell = smoothstep(0.02, mix(uDet.w, 0.11, uSolid), tV.y - tV.x); tId = tV.z;
+  tMot = 0.62 * tVn(vWp * 26.0) + 0.38 * tVn(vWp * 97.0 + 5.0);
+  tPat = mix(vec3(1.0), mix(vec3(0.90, 0.94, 1.00), vec3(0.74, 0.90, 1.04), uPal), uDet.x * smoothstep(0.32, 0.78, tMot));
+  tPat *= 1.0 + uDet.x * 0.08 * (tId - 0.5) * (1.0 - 0.6 * uSolid);
+  tPat *= mix(vec3(1.0 - uDet.x * uDet.y * (1.0 - tCell)), mix(vec3(1.0), mix(vec3(0.86, 0.87, 0.89), vec3(0.90, 0.78, 0.77), uPal), (1.0 - tCell) * (0.1 + (1.0 - 0.1) * smoothstep(0.25, 0.75, tVn(vWp * 21.0 + 3.0)))), uSolid);
+  diffuseColor.rgb *= tPat;
+}
+`;
+  const BUMP = `
+if(uDet.x > 0.0){
+  vec3 tPx = dFdx(-vViewPosition), tPy = dFdy(-vViewPosition); float tHx = dFdx(tCell), tHy = dFdy(tCell);
+  vec3 tR1 = cross(tPy, normal), tR2 = cross(normal, tPx); float tDt = dot(tPx, tR1);
+  normal = normalize(abs(tDt) * normal - uDet.x * uBump * (1.0 - 1.0 * uSolid) * sign(tDt) * (tHx * tR1 + tHy * tR2));
+}
+`;
+  // Airway wall detail. For the airway, _fdist holds other data (baked by pipeline/build_assets.mjs): x = ring coordinate u / 128 (length along the
+  // branch in local radii), y = radius / 20 mm, z = ring weight, w = exposure (dark in the crotch of a bifurcation). Stripes in u give cartilage rings
+  // whose spacing follows the calibre; in the small bronchi noise breaks them into irregular plates. tRg = 1 on cartilage, 0 in the groove between two rings.
+  const RING = `
+float tRg = 1.0, tRgW = 0.0, tRgN = 0.5, tBig = 0.0;
+if(uRing.x > 0.0){
+  float tRs = vFd.y * 0.02; tBig = max(smoothstep(0.0042, 0.0068, tRs), 1.0 - smoothstep(18.0, 21.0, vFd.x * 128.0));
+  float tU = vFd.x * 128.0 / uRing.z; float tUw = fwidth(tU);
+  tRgN = tVn(vWp * 160.0);
+  tU += 0.5 * (tVn(vec3(tU * 0.8, 1.7, 4.2)) - 0.5) + uRing.w * (tVn(vWp * 70.0) - 0.5);
+  float tRi = floor(tU); float tP = abs(fract(tU) - 0.5) * 2.0; float tRk = 0.45 + 0.55 * tH(vec3(tRi, 3.7, 1.3));
+  float tGw = 0.50 + 0.22 * tH(vec3(tRi, 9.1, 5.3));
+  tRg = 1.0 - smoothstep(tGw - tUw, tGw + 0.36 + tUw, tP);
+  float tPl = mix(smoothstep(0.40, 0.60, tVn(vWp * 240.0 + vec3(0.0, tRi * 3.1, 0.0))), 1.0, smoothstep(0.0045, 0.0060, tRs));
+  tRgW = tRk * tPl * vFd.z * smoothstep(0.0029, 0.0044, tRs) * (1.0 - smoothstep(0.22, 0.6, tUw));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.55, 0.39), 0.85 * tBig);
+  diffuseColor.rgb *= mix(vec3(1.0), mix(mix(vec3(0.90, 0.85, 0.80), vec3(0.92, 0.82, 0.79), uPal), vec3(1.0), tRg), uRing.x * tRgW);
+  diffuseColor.rgb *= 1.0 + 0.10 * (tRgN - 0.5);
+}
+`;
+  const RINGBUMP = `
+if(uRing.x > 0.0){
+  float tRh = tRg * tRgW;
+  vec3 tPx = dFdx(-vViewPosition), tPy = dFdy(-vViewPosition); float tHx = dFdx(tRh), tHy = dFdy(tRh);
+  vec3 tR1 = cross(tPy, normal), tR2 = cross(normal, tPx); float tDt = dot(tPx, tR1);
+  normal = normalize(abs(tDt) * normal - uRing.y * sign(tDt) * (tHx * tR1 + tHy * tR2));
+}
+`;
+  const uPal = {value:0}, tissues = [];
+  function tissue(o){
+    const m = new THREE.MeshPhysicalMaterial({color:0xffffff, roughness:o.rough, metalness:0, clearcoat:o.coat, clearcoatRoughness:o.coatRough, ior:1.4,
+      transparent:true, depthWrite:false, side:o.side, envMapIntensity:o.env ?? 1,
+      blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor, blendSrcAlpha:THREE.OneFactor, blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
+    m.userData.u = {uCentre:{value:new THREE.Color(o.centre)}, uRim:{value:new THREE.Color(o.rim)}, uA0:{value:0.1}, uA1:{value:0.5}, uPow:{value:o.pow}, uSpecK:{value:o.spec ?? 1}, uSolid:{value:0}, uGlow:{value:o.glow || 0}, uFis:{value:o.fis || 0}, uWallA:{value:o.wallA ?? 1}, uDeep:{value:new THREE.Color(o.deep ?? 0x000000)}, uDark:{value:o.dark || 0}, uGap:{value:new THREE.Vector2(...(o.gap || [0.12, 0.35]))}, uDet:{value:new THREE.Vector4(...(o.det || [0, 0, 0, 0.2]))}, uBump:{value:o.bump || 0}, uClip:{value:new THREE.Vector2(...(o.clip || [4, 5]))}, uOcc:{value:o.occ || 0}, uSpecMax:{value:o.specMax ?? 0.85}, uFilm:{value:o.film || 0}, uFilmMax:{value:o.filmMax ?? 0.8}, uHil:{value:new THREE.Vector2(...(o.hil || [0, 0]))}, uRing:{value:new THREE.Vector4(...(o.ring || [0, 0, 0.5, 0]))}, uForm:{value:new THREE.Vector2(...(o.form || [0, 0]))}, uDep:{value:o.dep ? depRT[o.dep - 1].depthTexture : null}, uDepP, uIn:{value:new THREE.Vector4(...(o.inn || [0, 0, 0, 0]))}, uKey:{value:o.key || 0}, uPal};
+    // Two palettes: [0] white (default), [1] natural pink. setTone() copies one into the uniforms.
+    m.userData.pal = [{centre:new THREE.Color(o.centre), rim:new THREE.Color(o.rim), deep:new THREE.Color(o.deep ?? 0x000000)}, {centre:new THREE.Color(o.alt.centre), rim:new THREE.Color(o.alt.rim), deep:new THREE.Color(o.alt.deep ?? 0x000000)}];
+    m.onBeforeCompile = s => {
+      Object.assign(s.uniforms, m.userData.u);
+      // _fdist is baked by pipeline/build_assets.mjs: x = distance to the nearest other lobe / 12 mm, y = 1 on a fissure wall, z = 1 where the surface is strongly folded (hilum), w = exposure (baked ambient occlusion: 1 = open outer pleura, 0 = faces other tissue). The same script also replaces the lobe normals by smoothed shading normals.
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _fdist; varying vec4 vFd; varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFd = _fdist; vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      s.fragmentShader = s.fragmentShader
+        // The mesh has patches whose winding and normals disagree. Shade every visible fragment with a normal that faces the viewer.
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(dot(normal, vViewPosition) < 0.0) normal = -normal;' + BUMP + RINGBUMP)
+        .replace('#include <common>', '#include <common>\nuniform vec3 uCentre; uniform vec3 uRim; uniform float uA0; uniform float uA1; uniform float uPow; uniform float uSpecK; uniform float uSolid; uniform float uGlow; uniform float uFis; uniform float uWallA; uniform vec3 uDeep; uniform float uDark; uniform vec2 uGap; uniform vec4 uDet; uniform float uBump; uniform vec2 uClip; uniform float uOcc; uniform float uSpecMax; uniform float uFilm; uniform float uFilmMax; uniform vec2 uHil; uniform vec4 uRing; uniform vec2 uForm; uniform highp sampler2D uDep; uniform vec2 uDepP; uniform vec4 uIn; uniform float uKey; uniform float uPal; varying vec4 vFd; varying vec3 vWp;' + NOISE)
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat tNdv = abs(dot(normalize(vNormal), normalize(vViewPosition)));\nfloat tF = pow(1.0 - tNdv, uPow);\nfloat tIn = 0.0;\nif(uIn.x > 0.0){ float tZn = -perspectiveDepthToViewZ(texelFetch(uDep, ivec2(gl_FragCoord.xy), 0).r, uDepP.x, uDepP.y); tIn = smoothstep(0.002, 0.010, vViewPosition.z - tZn); if(uIn.x < 1.5) tIn = max(tIn, 0.4); tIn *= 1.0 - uSolid; }\nfloat tFo = tF; tF = mix(tF, uIn.x > 1.5 ? 0.0 : 0.3, uIn.y * tIn);\ndiffuseColor.rgb = mix(uCentre, uRim, tF);\ndiffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.80, 0.79, 0.78), vec3(0.78, 0.37, 0.34), uPal), 0.8 * uSolid * uFis);\nfloat fWall = smoothstep(0.2, 0.8, vFd.y) * (1.0 - smoothstep(uGap.x, uGap.y, vFd.x)) * uFis;\nfloat fNear = (1.0 - smoothstep(0.08, 0.7, vFd.x)) * uFis;\ndiffuseColor.rgb = mix(diffuseColor.rgb, uDeep, uDark * fNear);\nfloat tAO = mix(1.0, smoothstep(0.15, 0.95, vFd.w), uFis);\ndiffuseColor.rgb *= mix(mix(vec3(0.52, 0.54, 0.58), vec3(0.60, 0.29, 0.27), uPal), vec3(1.0), tAO);' + DETAIL + RING)
+        // Wet film (tFilm): mirror reflections of soft-box lights that travel with the camera (key and top are near lights placed around the model centre,
+        // rim is a far light behind the model), taken from the smooth normal and weighted by the Fresnel angle. Shown only on exposed pleura (vFd.w).
+        // Output is premultiplied: the tissue body is weighted by its opacity, the wet-film highlight is added at full strength.
+        // So a reflection never turns into a grey veil over what lies behind, and highlights stay bright on clear tissue.
+        // Tone mapping and the sRGB transfer are done here (the two standard chunks are removed below), because they must act before the weighting.
+        .replace('#include <opaque_fragment>', 'vec3 tGlow = uGlow * mix(uRim, vec3(0.74, 0.58, 0.42), tBig) * (0.35 + 0.65 * tF) * tPat * (1.0 - uOcc * fNear) * (1.0 - 0.55 * (1.0 - tAO));\nvec3 tBody = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + tGlow;\nvec3 tFull = max(outgoingLight, vec3(0.0)) + tGlow;\nif(uForm.x > 0.0){ float tNn = max(dot(normal, normalize(vViewPosition)), 0.0); vec3 tSh = mix(vec3(1.0), mix(mix(mix(vec3(0.52, 0.45, 0.38), vec3(0.50, 0.37, 0.34), uPal), vec3(0.50, 0.40, 0.32), tBig), vec3(1.0), pow(tNn, 0.8)), uForm.x) * mix(vec3(1.0), mix(mix(mix(vec3(0.46, 0.40, 0.35), vec3(0.40, 0.26, 0.25), uPal), vec3(0.55, 0.44, 0.38), tBig), vec3(1.0), smoothstep(0.35, 0.98, vFd.w)), uForm.y) * mix(vec3(1.0), mix(mix(vec3(0.62, 0.56, 0.52), vec3(0.60, 0.47, 0.45), uPal), vec3(1.0), smoothstep(0.0, 0.8, 0.5 + 0.5 * normal.y)), uForm.x * (1.0 - 0.6 * tBig)); tBody *= tSh; tFull *= tSh; }\nfloat tKd = smoothstep(-0.2, 0.95, dot(normal, vec3(-0.4514, 0.7022, 0.5517))); float tKk = uKey * (1.0 - uSolid) * (uIn.x > 1.5 ? 1.0 - tIn : 1.0) * mix(1.0, 0.25 + 0.75 * smoothstep(0.5, 0.95, vFd.w), uFis); tKk = mix(tKk, 0.7, uSolid * uFis); tKd = mix(tKd, smoothstep(-0.3, 0.8, dot(normal, vec3(-0.4514, 0.7022, 0.5517))), uSolid * uFis);\nif(uKey > 0.0){ vec3 tKs = mix(vec3(1.0), mix(mix(mix(vec3(0.30, 0.31, 0.35), vec3(0.30, 0.13, 0.14), uPal), mix(vec3(0.42, 0.43, 0.47), vec3(0.42, 0.10, 0.10), uPal), uSolid * uFis), vec3(1.0), tKd), tKk); tBody *= tKs; tFull *= tKs; }\nfloat tEx = mix(1.0, 0.45, uSolid * uFis); tBody *= tEx; tFull *= tEx;\n#ifdef TONE_MAPPING\ntBody = toneMapping(tBody); tFull = toneMapping(tFull);\n#endif\ntBody = linearToOutputTexel(vec4(tBody, 1.0)).rgb; tFull = linearToOutputTexel(vec4(tFull, 1.0)).rgb;\nfloat tW = mix(1.0, uWallA, fWall);\nfloat tHil = uFis * max(smoothstep(0.3, 0.8, vFd.z), 1.0 - smoothstep(0.2, 0.6, vFd.w));\ntW *= 1.0 - uHil.x * tHil;\nfloat tDA = 1.0 + uDet.x * uDet.z * (0.75 * (1.0 - tCell) + 0.5 * (tId - 0.5) + 0.9 * (tMot - 0.5));\ntDA *= 1.0 + 0.3 * uRing.x * tRgW * (tRg - 0.55);\nfloat tA = mix(clamp((uA0 + uA1 * tF) * tDA, 0.0, 1.0) * tW * (1.0 - uIn.z * tIn * (uIn.x > 1.5 ? 1.0 : 1.0 - smoothstep(0.0, 0.45, tNdv))), 1.0, uSolid);\ntA = mix(tA, min(1.0, tA * (1.0 + 0.5 * (1.0 - tKd))), tKk * (1.0 - uSolid));\ntA += (1.0 - tA) * 0.8 * tBig * min(1.0, uA0 * 3.0);\nvec2 tCl = uClip + vec2(0.06, 0.07) * tBig; tBody = min(tBody, tCl.x + (tCl.y - tCl.x) * (1.0 - exp(-max(tBody - tCl.x, 0.0) / (tCl.y - tCl.x))));\nvec3 tS = max(tFull - tBody, vec3(0.0));\nfloat tSm = max(tS.r, max(tS.g, tS.b));\ntS = vec3(min(2.0 * pow(tSm, 1.5), uSpecMax)) * uSpecK * (1.0 - 0.6 * uSolid * uFis) * vec3(1.0, 0.97, 0.94);\nvec3 tNs = normalize(vNormal); vec3 tVv = normalize(vViewPosition); if(dot(tNs, tVv) < 0.0) tNs = -tNs;\ntNs = normalize(mix(tNs, normal, uRing.x > 0.0 ? 0.7 : 0.15));\nvec3 tRr = reflect(-tVv, tNs); vec3 tO = viewMatrix[3].xyz; float tFr = 0.04 + 0.96 * pow(1.0 - max(dot(tNs, tVv), 0.0), 5.0);\nfloat tFilm = (0.15 + (1.0 - 0.15) * min(tFr * 6.0, 1.0)) * (0.6 * smoothstep(mix(0.93, 0.96, uSolid * uFis), 0.995, dot(tRr, normalize(tO + vec3(-0.3737, 0.7059, 0.2907) + vViewPosition))) + 0.7 * smoothstep(mix(0.90, 0.95, uSolid * uFis), 0.995, dot(tRr, normalize(tO + vec3(0.0, 0.796, -0.0796) + vViewPosition))) + 0.0 * smoothstep(0.84, 0.98, dot(tRr, vec3(0.8935, -0.0496, 0.4467)))) + 1.1 * (1.0 - 0.6 * uSolid * uFis) * smoothstep(0.75, 0.96, dot(tRr, vec3(0.5324, 0.4356, -0.7260))) * min(tFr * 3.0, 1.0);\ntS = min(tS + uFilm * (1.0 + 1.3 * uSolid * uFis) * tFilm * (0.8 + 0.4 * tMot) * vec3(1.0, 0.98, 0.96), vec3(mix(uFilmMax, 0.8, uSolid * uFis)));\ntS *= mix(1.0, smoothstep(0.55, 0.9, vFd.w), uFis);\nif(uRing.x > 0.0){ vec3 tNh = normalize(mix(normalize(vNormal) * (dot(normalize(vNormal), tVv) < 0.0 ? -1.0 : 1.0), normal, 0.2)); float tNv2 = dot(dFdx(tNh), dFdx(tNh)) + dot(dFdy(tNh), dFdy(tNh)); float tPn = 150.0 / (1.0 + 150.0 * tNv2 * 0.5); vec3 tRh = reflect(-tVv, tNh); float tSk = max(tStrip(tRh, vec3(-0.5, 0.0, 0.6), vec3(0.0, 1.0, 0.0), -0.3, 1.4, tPn), 0.6 * tStrip(tRh, vec3(0.0, 0.75, 0.5), vec3(1.0, 0.0, 0.0), -0.9, 0.5, tPn)) * sqrt(tPn / 150.0); float tSo = smoothstep(0.25, 0.8, vFd.w) * (1.0 - 0.0 * tBig); tS = min(tS + 1.1 * tSk * tSo * (0.75 + 0.5 * tRgN) * vec3(1.0, 0.98, 0.95), vec3(0.95)); }\ntS *= mix(tW * (1.0 - uIn.w * tIn), 1.0, uSolid) * (1.0 - uFis * smoothstep(0.3, 0.8, vFd.z)) * (1.0 - 0.35 * uDet.x * (1.0 - tCell));\nfloat tSL = clamp(tS.r, 0.0, 1.0);\ngl_FragColor = vec4(tBody * tA * (1.0 - tSL) + tS, tA + tSL * (1.0 - tA));')
+        .replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '');
+    };
+    m.customProgramCacheKey = () => 'tissue20';
+    tissues.push(m); return m;
+  }
+  // Lesion material: a self-lit marker colour with form shading (wrap light from the key direction, a lighter Fresnel rim and a small
+  // wet highlight), written directly in display colour so tone mapping cannot bleach it. uShade = 0 gives the flat colour.
+  function lesionMat(col, rimCol, shade, op, sp, rk){
+    return new THREE.ShaderMaterial({transparent:true, depthWrite:true, side:THREE.DoubleSide,
+      uniforms:{uCol:{value:new THREE.Color().setRGB(col[0], col[1], col[2], THREE.LinearSRGBColorSpace)}, uRimC:{value:new THREE.Color().setRGB(rimCol[0], rimCol[1], rimCol[2], THREE.LinearSRGBColorSpace)}, uShade:{value:shade}, uOp:{value:op}, uSp:{value:sp}, uRk:{value:rk}},
+      vertexShader:'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+      fragmentShader:'uniform vec3 uCol; uniform vec3 uRimC; uniform float uShade; uniform float uOp; uniform vec2 uSp; uniform float uRk; varying vec3 vN; varying vec3 vV;\nvoid main(){ vec3 n = normalize(vN), v = normalize(vV); if(dot(n, v) < 0.0) n = -n;\n  vec3 l = normalize(vec3(-0.55, 0.75, 0.25)); float w = clamp(dot(n, l) * 0.5 + 0.5, 0.0, 1.0); w = w * w * (3.0 - 2.0 * w);\n  vec3 c = uCol * mix(1.0, 0.42 + 0.66 * w, uShade);\n  float fr = pow(1.0 - max(dot(n, v), 0.0), 2.2); c = mix(c, uRimC, uRk * fr * uShade);\n  c += uSp.x * uShade * pow(max(dot(n, normalize(l + v)), 0.0), uSp.y) * vec3(1.0, 0.92, 0.88);\n  gl_FragColor = vec4(c, uOp); }'});
+  }
+  // Soft glow around a marker: a camera-facing disc with a radial falloff, added to the picture. It has a minimum size on screen, so the
+  // 4 to 5 mm nodules stay easy to find in the whole-organ views.
+  const glowTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    for(let i = 0; i <= 16; i++){ const t = i / 16; g.addColorStop(t, 'rgba(255,255,255,' + (Math.exp(-3.0 * t * t) * (1 - t) * (1 - t)).toFixed(4) + ')'); }
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; return tx; })();
+  // Body of a small nodule as a camera-facing disc: a matt ball lit from the upper left with a soft dark contact shadow around it.
+  // It has a minimum size on screen, so the 4 to 5 mm nodules read as small solid bodies in the whole-organ views.
+  const ballTex = (() => { const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), im = x.createImageData(N, N), B = 0.56;
+    for(let j = 0; j < N; j++) for(let i = 0; i < N; i++){ const u = (i + 0.5) / N * 2 - 1, v = (j + 0.5) / N * 2 - 1, r = Math.hypot(u, v), q = r / B; let L = 0, A = 0;
+      if(q < 1){ const z = Math.sqrt(1 - q * q), d = Math.max(0, (-0.55 * u / B - 0.75 * v / B + 0.45 * z) / 1.03), w = d * 0.5 + 0.5; L = 0.20 + 0.82 * w * w * (3 - 2 * w); L *= 1 - 0.25 * Math.pow(1 - z, 3); A = 1; }
+      const e = Math.min(1, Math.max(0, (B - r) / (2.5 / N * 2) + 0.5)), sh = 0.55 * Math.pow(Math.max(0, 1 - Math.max(0, r - B * 0.8) / (1 - B * 0.8)), 2.0) * (r < 1 ? 1 : 0);
+      const a = e + (1 - e) * sh, l = a > 0 ? L * e / a : 0, o = (j * N + i) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = Math.round(255 * Math.pow(Math.max(l, 0), 1 / 2.2)); im.data[o + 3] = Math.round(255 * a); }
+    x.putImageData(im, 0, 0); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; return tx; })();
+  const BALL = 0.56;
+  const halos = [], uPxK = {value:0}; // uPxK: size of one screen pixel at 1 m distance, set in draw(); the route copies use it to keep a minimum width on screen
+  function draw(){
+    const ch = Math.max(1, box.clientHeight), k = 2 * Math.tan(cam.fov * Math.PI / 360) / ch * Math.min(1, Math.max(0.6, ch / 900));
+    uPxK.value = k;
+    for(const h of halos) h.scale.setScalar(2 * Math.max(h.userData.r, h.userData.px * k * h.position.distanceTo(cam.position)));
+    if(depScene[0].children.length && lobeMeshes[0].visible){
+      renderer.getDrawingBufferSize(depSize); cam.updateMatrixWorld(); uDepP.value.set(cam.near, cam.far);
+      for(let i = 0; i < 2; i++){ if(depRT[i].width !== depSize.x || depRT[i].height !== depSize.y) depRT[i].setSize(depSize.x, depSize.y);
+        renderer.setRenderTarget(depRT[i]); renderer.clear(); renderer.render(depScene[i], cam); }
+      renderer.setRenderTarget(null);
+    }
+    renderer.render(scene, cam); dirty = false;
+  }
+  // Glow of the route: a slightly wider copy of the tube whose brightness falls to zero at its outline.
+  function routeGlow(col, w, op, r0){
+    return new THREE.ShaderMaterial({transparent:true, depthWrite:false, depthTest:false, blending:THREE.AdditiveBlending, uniforms:{uCol:{value:col}, uW:{value:w}, uOp:{value:op}, uR0:{value:r0}, uPxK},
+      vertexShader:'uniform float uW; uniform float uR0; uniform float uPxK; varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); mv = modelViewMatrix * vec4(position + normalize(normal) * (uW + max(0.0, 2.2 * uPxK * -mv.z - uR0)), 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+      fragmentShader:'uniform vec3 uCol; uniform float uOp; varying vec3 vN; varying vec3 vV; void main(){ float d = abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uCol * uOp * d * d, 1.0); }'});
+  }
+  // Copy of the route drawn over the tissue: a matt tube that is brightest along its middle and darker towards its outline, so it reads as a thin lit line.
+  function routeTube(col, op, r0){
+    return new THREE.ShaderMaterial({transparent:true, depthWrite:false, depthTest:false, uniforms:{uCol:{value:col}, uOp:{value:op}, uR0:{value:r0}, uPxK},
+      vertexShader:'uniform float uR0; uniform float uPxK; varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); mv = modelViewMatrix * vec4(position + normalize(normal) * max(0.0, 2.2 * uPxK * -mv.z - uR0), 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+      fragmentShader:'uniform vec3 uCol; uniform float uOp; varying vec3 vN; varying vec3 vV; void main(){ float d = abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uCol * (0.60 + 0.40 * d * d), uOp); }'});
+  }
+  // Depth pre-pass: the nearest pleura of each lung is drawn into a depth texture (one per lung). The tissue shader compares its own depth
+  // with it. Surfaces that lie well behind the nearest pleura of their own lung (the diaphragm dome, the cardiac notch, the far side of a fold) are
+  // inner surfaces: their Fresnel outline is faded, so the lung reads as one soft volume and not as stacked cut-outs.
+  const depRT = [0, 1].map(() => { const t = new THREE.WebGLRenderTarget(4, 4, {minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter, generateMipmaps:false});
+    t.depthTexture = new THREE.DepthTexture(4, 4); t.depthTexture.type = THREE.UnsignedIntType; t.depthTexture.minFilter = t.depthTexture.magFilter = THREE.NearestFilter; return t; });
+  const depScene = [new THREE.Scene(), new THREE.Scene()], depMat = new THREE.MeshBasicMaterial({colorWrite:false, side:THREE.DoubleSide}), depSize = new THREE.Vector2(), uDepP = {value:new THREE.Vector2(0.01, 10)};
+  const lobeFront = [], lobeBack = [], airMats = []; let airPre = null; const lobeMeshes = [], airMeshes = [];
+  function apply(){
+    const v = +lung.value, a = +air.value;
+    const solid = Math.min(1, Math.max(0, (v - 0.7) / 0.3));
+    for(const m of lobeFront){ m.userData.u.uA0.value = 0.42 * v; m.userData.u.uA1.value = Math.min(1, 2.4 * v) * 0.8; m.userData.u.uSolid.value = solid * solid; m.depthWrite = solid >= 1; }
+    for(const m of lobeBack){ m.userData.u.uA0.value = Math.min(0.92, 1.95 * v); m.userData.u.uA1.value = Math.min(1, 2.4 * v) * 0.1; m.userData.u.uSolid.value = solid * solid; }
+    for(const o of lobeMeshes) o.visible = v > 0.001;
+    for(const m of airMats){ m.userData.u.uA0.value = a; m.userData.u.uA1.value = Math.min(1, 3 * a) * (1 - a); }
+    for(const o of airMeshes) o.visible = a > 0.001;
+    dirty = true;
+  }
+  function setTone(){
+    const i = tone.value === '1' ? 1 : 0; uPal.value = i;
+    for(const m of tissues){ const p = m.userData.pal[i], u = m.userData.u; u.uCentre.value.copy(p.centre); u.uRim.value.copy(p.rim); u.uDeep.value.copy(p.deep); }
+    try{ localStorage.setItem('lungTone', String(i)); }catch(e){}
+    dirty = true;
+  }
+  try{ if(localStorage.getItem('lungTone') === '1') tone.value = '1'; }catch(e){}
+  lung.addEventListener('input', apply); air.addEventListener('input', apply); tone.addEventListener('change', setTone);
+  (function loop(){ requestAnimationFrame(loop); if(ctl.enabled) ctl.update(); if(dirty) draw(); })();
+
+  fetch('lung-report-realistic/lung_model.json').then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+    const bin = atob(d.glb), buf = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    new GLTFLoader().parse(buf.buffer, '', g => {
+      const markers = [], add = [];
+      // One shared pink tissue colour; each lobe only shifts it a little.
+      const tint = {LLL:[0.00, 0.00], LUL:[0.012, 0.03], RLL:[-0.008, -0.02], RML:[0.018, 0.04], RUL:[0.004, 0.015]};
+      g.scene.traverse(o => {
+        if(!o.isMesh) return;
+        const n = o.material.name || '';
+        if(n.indexOf('M_Lobe_') === 0){
+          const t = tint[n.slice(7)] || [0, 0], side = n.charAt(7) === 'L' ? 1 : 2;
+          const c = new THREE.Color(0xdfe3e8).offsetHSL(0, 0, t[1] * 0.5), r = new THREE.Color(0xf1f3f6).offsetHSL(0, 0, t[1] * 0.5);
+          const pc = new THREE.Color(0xe87a72).offsetHSL(t[0], 0, t[1]), pr = new THREE.Color(0xea968c).offsetHSL(t[0], 0, t[1]);
+          const f = tissue({centre:c, rim:r, rough:0.5, coat:1, coatRough:0.14, pow:1.8, spec:0.9, side:THREE.FrontSide, glow:0.10, env:0.4, fis:1, wallA:0.06, deep:0x7d838c, alt:{centre:pc, rim:pr, deep:0x8a2622}, dark:0.55, key:0.9, det:[1, 0.2, 0.45, 0.3], dep:side, inn:[2, 1.0, 0.5, 1.0], bump:0.0002, film:1.4, filmMax:0.45, hil:[0.6, 0], clip:[0.7, 0.9], specMax:0.5});
+          const b = tissue({centre:new THREE.Color(0x34383f), rim:new THREE.Color(0x9aa0a8).offsetHSL(0, 0, t[1] * 0.5), rough:0.8, coat:0, coatRough:0.3, pow:2.0, spec:0.4, side:THREE.BackSide, env:0.3, glow:0.6, fis:1, wallA:0.3, gap:[0.03, 0.14], deep:0x6c717a, alt:{centre:0x40201f, rim:new THREE.Color(0x9e524e).offsetHSL(t[0], 0, t[1]), deep:0x7a2a2c}, det:[0.7, 0.3, 0, 0.3], occ:0.45, key:0.3, hil:[0.3, 0], dep:side, inn:[1, 1.0, 0.8, 0]});
+          f.name = b.name = n; lobeFront.push(f); lobeBack.push(b);
+          const inner = new THREE.Mesh(o.geometry, b); inner.name = o.name + '_inner'; inner.renderOrder = 1; add.push([o, inner]);
+          o.material = f; o.renderOrder = 4; lobeMeshes.push(o, inner); o.userData.side = side;
+        } else if(n === 'M_Bronchial_tree'){
+          const m = tissue({centre:0xe9d9c4, rim:0xf8efe2, alt:{centre:0xe2a288, rim:0xf6d2bc}, rough:0.4, coat:0.8, coatRough:0.18, pow:1.6, spec:0.8, side:THREE.DoubleSide, glow:0.12, clip:[0.66, 0.86], specMax:0.6, film:0.3, filmMax:0.7, ring:[1, 0.00035, 0.62, 0.22], form:[0.8, 0.9]});
+          m.name = n; m.depthFunc = THREE.LessEqualDepth; airMats.push(m);
+          // Depth-only pass first: only the nearest airway wall is drawn, so the tree has no see-through clutter.
+          airPre = new THREE.MeshBasicMaterial({colorWrite:false, transparent:true, side:THREE.DoubleSide});
+          const pre = new THREE.Mesh(o.geometry, airPre); pre.name = o.name + '_depth'; pre.renderOrder = 2; add.push([o, pre]);
+          o.material = m; o.renderOrder = 3; airMeshes.push(o, pre);
+        } else {
+          // Markers are drawn after the far tissue walls and before the airway. "transparent" only puts them into that ordered list; they stay solid.
+          o.renderOrder = 1.5; markers.push(o);
+          const m = o.material; m.transparent = true; m.depthWrite = true; m.side = THREE.DoubleSide; m.toneMapped = false; m.envMapIntensity = 0.3;
+          if(n.indexOf('M_route') === 0){
+            // The route lies inside the airway. A second, half-clear copy is drawn over the airway wall, so the line stays easy to follow.
+            const rc = m.color.clone().convertLinearToSRGB().multiplyScalar(0.92), r0 = n === 'M_route' ? 0.0009 : 0.0006; // tube radius in metres: route in the airway 0.9 mm, last leg 0.6 mm
+            const x = new THREE.Mesh(o.geometry, routeTube(rc, 0.5, r0));
+            x.name = o.name + '_overlay'; x.renderOrder = 3.5; add.push([o, x]); markers.push(x);
+            // The lobe front faces are drawn after that copy and dim it where the tissue is dense. A third copy on top of everything keeps the whole line at one brightness.
+            const t = new THREE.Mesh(o.geometry, routeTube(rc, 0.7, r0));
+            t.name = o.name + '_top'; t.renderOrder = 6; add.push([o, t]); markers.push(t);
+            const gl = new THREE.Mesh(o.geometry, routeGlow(m.color.clone(), 0.0006, 0.10, r0)); gl.name = o.name + '_glow'; gl.renderOrder = 6.5; add.push([o, gl]); markers.push(gl);
+            m.emissive.copy(m.color); m.emissiveIntensity = 0.7; m.color.multiplyScalar(0.3);
+          }
+          else {
+            // Lesions: solid = red, ground glass = pale blue, calcified = off-white. Each gets smooth shading normals (positions are not changed),
+            // a form-shaded self-lit material and a soft glow.
+            const kind = n === 'M_lesion_solid' ? 0 : n === 'M_lesion_ground_glass' ? 1 : 2;
+            let geo = o.geometry.clone(); for(const k of Object.keys(geo.attributes)) if(k !== 'position') geo.deleteAttribute(k);
+            geo = mergeVertices(geo, 1e-5); geo.computeVertexNormals(); geo.computeBoundingSphere(); o.geometry = geo;
+            o.updateWorldMatrix(true, false); const ws = o.getWorldScale(new THREE.Vector3()), R = geo.boundingSphere.radius * Math.max(ws.x, ws.y, ws.z), big = R > 0.005;
+            const lc = [[0.80, 0.11, 0.09], [0.50, 0.73, 1.0], [0.95, 0.92, 0.82]][kind];
+            const lm = lesionMat(big ? [0.72, 0.07, 0.06] : lc, [[0.96, 0.52, 0.42], [0.86, 0.93, 1.0], [1.0, 0.99, 0.94]][kind], big ? 1.0 : 1.0, kind === 1 ? 0.7 : 1.0, new THREE.Vector2(big ? 0.16 : 0.0, 14.0), big ? 0.45 : 0.25);
+            o.material = lm;
+            // The lesions lie behind the pleura. A second, part-clear copy is drawn after the tissue and after the route (still hidden by the airway
+            // in front of it), so the tissue layers do not wash out the lesion colour and the last leg of the route ends at the lesion surface.
+            const om = lm.clone(); om.uniforms.uOp.value = kind === 1 ? 0.7 : 1.0; om.depthWrite = false; om.depthFunc = THREE.LessEqualDepth;
+            const x = new THREE.Mesh(geo, om); x.name = o.name + '_overlay'; x.renderOrder = 7; if(big || kind === 1){ add.push([o, x]); markers.push(x); } // the two small solid nodules are shown by the ball disc below
+            // F1 keeps a faint red glow. The ground-glass nodule gets a pale haze larger than its core; the two small solid nodules get the ball disc.
+            const hz = big || kind === 1;
+            const h = new THREE.Sprite(new THREE.SpriteMaterial({map:hz ? glowTex : ballTex, color:new THREE.Color().setRGB(...(big ? [1.0, 0.13, 0.08] : kind === 1 ? [0.46, 0.71, 1.0] : lc), THREE.SRGBColorSpace), transparent:true, opacity:big ? 0.10 : kind === 1 ? 0.88 : 1.0, blending:big ? THREE.AdditiveBlending : THREE.NormalBlending, depthTest:false, depthWrite:false, toneMapped:false}));
+            h.name = o.name + '_glow'; h.renderOrder = 6.8; h.position.copy(geo.boundingSphere.center).applyMatrix4(o.matrixWorld); h.userData = big ? {r:R * 2.4, px:0} : kind === 1 ? {r:R * 3.2, px:17} : {r:R * 1.05 / BALL, px:6.5 / BALL}; scene.add(h); halos.push(h); markers.push(h);
+          }
+        }
+      });
+      for(const [o, x] of add) o.parent.add(x), x.position.copy(o.position), x.quaternion.copy(o.quaternion), x.scale.copy(o.scale);
+      scene.add(g.scene); g.scene.updateMatrixWorld(true);
+      for(const o of lobeMeshes) if(o.userData.side){ const t = new THREE.Mesh(o.geometry, depMat); t.matrixAutoUpdate = false; t.matrix.copy(o.matrixWorld); t.frustumCulled = false; depScene[o.userData.side - 1].add(t); }
+      const bb = new THREE.Box3().setFromObject(g.scene), c = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length() / 2;
+      ctl.target.copy(c); cam.position.set(c.x, c.y, c.z + r / Math.tan(Math.PI * 35 / 360) * 1.02); cam.near = r / 100; cam.far = r * 20; cam.updateProjectionMatrix();
+      ctl.minDistance = r * 0.15; ctl.maxDistance = r * 8;
+      setTone(); apply(); draw(); status.textContent = '';
+      // Test hook used by tools/shots.mjs (screenshot rig). Keep this contract when changing the renderer.
+      window.__lung = {
+        ready: true,
+        setView(v){ ctl.enabled = false; cam.fov = v.fov; cam.position.fromArray(v.pos); cam.up.set(0,1,0); cam.lookAt(new THREE.Vector3().fromArray(v.target)); ctl.target.fromArray(v.target); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); draw(); },
+        setMarkersVisible(on){ for(const o of markers) o.visible = on; draw(); }
+      };
+    }, e => fail('The 3D model did not open. The image and video on this page still work.'));
+  }).catch(e => fail('The 3D model did not load. The image and video on this page still work.'));
+}
+</script>
+</body>
+</html>
