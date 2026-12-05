@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>Smooth Drive</title>
+<style>
+  :root { --bg: #0b0f14; --panel: #141b24; --line: #243040; --fg: #e8eef5; --muted: #8a99ab;
+          --good: #3ddc97; --warn: #ffb020; --bad: #ff5a5f; color-scheme: dark; }
+  * { box-sizing: border-box }
+  html, body { margin: 0; background: var(--bg); color: var(--fg);
+               font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100% }
+  main { max-width: 520px; margin: 0 auto;
+         padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .01em }
+  h2 { font-size: 13px; margin: 26px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 600 }
+  #state { color: var(--muted); font-size: 14px }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px }
+  .score { font-size: 72px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums }
+  .score small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 6px }
+  #zone { font-size: 24px; font-weight: 700; text-align: right; min-height: 34px }
+  #hint { color: var(--muted); font-size: 14px; text-align: right }
+  #dial { display: block; width: 100%; max-width: 360px; aspect-ratio: 1; margin: 12px auto 4px; touch-action: none }
+  #chart { display: block; width: 100%; height: 80px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; text-align: center; min-width: 0 }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums }
+  .stat span { font-size: 11px; color: var(--muted) }
+  button, select { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px }
+  button[aria-pressed="true"] { border-color: var(--good); color: var(--good) }
+  #go { width: 100%; font-size: 20px; font-weight: 700; padding: 16px; background: var(--good); color: #06281a; border: 0; margin-top: 12px }
+  #go.stop { background: var(--bad); color: #fff }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px }
+  .row > * { flex: 1 1 auto }
+  ul { list-style: none; margin: 0; padding: 0 }
+  li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px }
+  li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap }
+  .empty, .note { color: var(--muted); font-size: 14px }
+  .note { margin-top: 22px }
+  #msg { color: var(--warn); font-size: 14px; min-height: 20px; margin-top: 8px }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Smooth Drive</h1><span id="state">Ready</span></header>
+
+  <div class="top">
+    <div class="score"><span id="score">–</span><small>trip score, 0 to 100</small></div>
+    <div><div id="zone"></div><div id="hint">Mount the phone, then press Start</div></div>
+  </div>
+
+  <canvas id="dial" aria-label="Acceleration dial"></canvas>
+
+  <div class="stats">
+    <div class="stat"><b id="sTime">0:00</b><span>time</span></div>
+    <div class="stat"><b id="sSpeed">–</b><span id="sUnit">mph</span></div>
+    <div class="stat"><b id="sHarsh">0</b><span>harsh events</span></div>
+    <div class="stat"><b id="sPeak">0.00</b><span>peak g</span></div>
+  </div>
+
+  <canvas id="chart" aria-label="Acceleration in the last 60 seconds"></canvas>
+
+  <button id="go">Start trip</button>
+  <div id="msg"></div>
+  <div class="row">
+    <button id="sound" aria-pressed="true">Sound on</button>
+    <button id="unit">mph</button>
+    <button id="flip" aria-pressed="false">Flip front/back</button>
+    <select id="level" aria-label="Sensitivity">
+      <option value="gentle">Gentle limits</option>
+      <option value="normal" selected>Normal limits</option>
+      <option value="sporty">Sporty limits</option>
+    </select>
+  </div>
+
+  <h2>Events of this trip</h2>
+  <ul id="events"><li class="empty">No harsh events.</li></ul>
+
+  <h2>Past trips</h2>
+  <ul id="history"><li class="empty">No trips saved yet.</li></ul>
+
+  <p class="note">The dot shows the force a passenger feels, like water in a cup: it moves forward when you brake, backward when you
+  accelerate, and to the side in a turn. Keep it inside the green ring. Do not watch the screen while driving: use the sound,
+  and read the results after the trip. Without a phone sensor you can drag the dot to try the page.</p>
+</main>
+
+<script>
+'use strict';
+const G = 9.80665;
+const LEVELS = { gentle: [0.10, 0.22], normal: [0.15, 0.30], sporty: [0.20, 0.40] };   // [smooth limit, harsh limit] in g
+const DIAL_MAX = 0.5;                       // g at the edge of the dial
+const TAU_GRAVITY = 5, TAU_SMOOTH = 0.3;    // seconds: low-pass for the gravity estimate and for the shown acceleration
+const HARSH_MIN = 0.3, HARSH_END = 0.5;     // seconds above the limit to open an event, below to close it
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const C = { good: css('--good'), warn: css('--warn'), bad: css('--bad'), line: css('--line'), muted: css('--muted'), fg: css('--fg') };
+
+const S = { running: false, limits: LEVELS.normal, flip: 1, sound: true, mph: true,
+            grav: null, lon: 0, lat: 0, last: 0, gotMotion: false, sim: null,
+            speed: null, speedAt: 0, t0: 0, total: 0, smooth: 0, peak: 0, events: [], ev: null, over: 0, under: 0,
+            hist: new Float32Array(600), hi: 0, hAcc: 0, hMax: 0, wake: null, watch: null, audio: null };
+
+// ---------- sensor pipeline
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.x === null) return;
+  S.gotMotion = true;
+  const k = IOS ? -1 : 1;                   // Safari reports the opposite sign of the W3C specification
+  const r = [a.x * k, a.y * k, a.z * k];
+  const now = performance.now(), dt = Math.min(0.2, S.last ? (now - S.last) / 1000 : 0.016);
+  S.last = now;
+  if (!S.grav) S.grav = r.slice();
+  const ag = dt / (TAU_GRAVITY + dt);
+  for (let i = 0; i < 3; i++) S.grav[i] += ag * (r[i] - S.grav[i]);
+  const gl = Math.hypot(...S.grav) || 1, u = S.grav.map((v) => v / gl);            // unit vector "up" in phone axes
+  const lin = r.map((v, i) => v - S.grav[i]);
+  const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const f0 = Math.abs(u[2]) < 0.8 ? [0, 0, -1] : [0, 1, 0];                        // upright in a mount: the back of the phone looks forward; flat: its top does
+  let f = f0.map((v, i) => v - dot(f0, u) * u[i]);
+  const fl = Math.hypot(...f) || 1; f = f.map((v) => v / fl);
+  const right = [f[1] * u[2] - f[2] * u[1], f[2] * u[0] - f[0] * u[2], f[0] * u[1] - f[1] * u[0]];
+  if (!S.sim) feed(dot(lin, f) / G * S.flip, dot(lin, right) / G * S.flip, dt);
+}
+
+function feed(lon, lat, dt) {               // car frame, in g: lon > 0 = speeding up, lat > 0 = pushed to the right
+  const k = dt / (TAU_SMOOTH + dt);
+  S.lon += k * (lon - S.lon); S.lat += k * (lat - S.lat);
+  if (!S.running) return;
+  const mag = Math.hypot(S.lon, S.lat), [soft, hard] = S.limits;
+  S.hMax = Math.max(S.hMax, mag); S.hAcc += dt;
+  if (S.hAcc >= 0.1) { S.hist[S.hi] = S.hMax; S.hi = (S.hi + 1) % S.hist.length; S.hAcc = 0; S.hMax = 0; }
+  const gps = S.speed !== null && performance.now() - S.speedAt < 5000;
+  if (!gps || S.speed > 0.6) { S.total += dt; if (mag < soft) S.smooth += dt; }     // standing still does not count
+  S.peak = Math.max(S.peak, mag);
+  if (mag >= hard) {
+    S.over += dt; S.under = 0;
+    if (!S.ev && S.over >= HARSH_MIN) {
+      S.ev = { at: Date.now(), peak: mag, lon: S.lon, lat: S.lat, v0: gps ? S.speed : null };
+      beep(); if (navigator.vibrate) navigator.vibrate(120);
+    }
+    if (S.ev && mag > S.ev.peak) Object.assign(S.ev, { peak: mag, lon: S.lon, lat: S.lat });
+  } else {
+    S.over = 0;
+    if (S.ev && (S.under += dt) >= HARSH_END) closeEvent(gps);
+  }
+}
+
+function closeEvent(gps) {
+  const e = S.ev; S.ev = null; S.under = 0;
+  let kind = Math.abs(e.lat) > Math.abs(e.lon) ? 'Hard cornering' : e.lon > 0 ? 'Hard acceleration' : 'Hard braking';
+  if (kind !== 'Hard cornering' && gps && e.v0 !== null && Math.abs(S.speed - e.v0) > 0.5)
+    kind = S.speed < e.v0 ? 'Hard braking' : 'Hard acceleration';                  // the GPS speed change decides the direction
+  S.events.unshift({ kind, peak: e.peak, at: e.at, v: e.v0 });
+  drawEvents();
+}
+
+const score = () => S.total < 5 ? null : Math.max(0, Math.round(100 * S.smooth / S.total) - 2 * S.events.length);
+
+// ---------- controls
+async function start() {
+  $('msg').textContent = '';
+  try {
+    if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission && await DeviceMotionEvent.requestPermission() !== 'granted') {
+      $('msg').textContent = 'Motion access was refused. Allow it in the browser settings and reload.'; return;
+    }
+  } catch (err) { $('msg').textContent = 'Motion access failed: ' + err.message; return; }
+  window.addEventListener('devicemotion', onMotion);
+  Object.assign(S, { running: true, t0: Date.now(), total: 0, smooth: 0, peak: 0, events: [], ev: null, over: 0, under: 0, hi: 0, grav: null, last: 0, gotMotion: false });
+  S.hist.fill(0);
+  try { S.audio = S.audio || new (window.AudioContext || window.webkitAudioContext)(); S.audio.resume(); } catch (err) {}
+  try { S.wake = await navigator.wakeLock.request('screen'); } catch (err) {}
+  if (navigator.geolocation) S.watch = navigator.geolocation.watchPosition(
+    (p) => { if (p.coords.speed !== null && !isNaN(p.coords.speed)) { S.speed = p.coords.speed; S.speedAt = performance.now(); } },
+    () => {}, { enableHighAccuracy: true, maximumAge: 1000 });
+  setTimeout(() => { if (S.running && !S.gotMotion) $('msg').textContent = 'No motion data from this device. Open the page on a phone, or drag the dot to try it.'; }, 2500);
+  $('go').textContent = 'Stop trip'; $('go').classList.add('stop'); $('state').textContent = 'Recording';
+  drawEvents();
+}
+
+function stop() {
+  S.running = false;
+  window.removeEventListener('devicemotion', onMotion);
+  if (S.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(S.watch);
+  if (S.wake) { S.wake.release().catch(() => {}); S.wake = null; }
+  S.speed = null; S.lon = S.lat = 0;
+  const sc = score();
+  if (sc !== null) {
+    const h = loadHistory();
+    h.unshift({ at: S.t0, secs: Math.round((Date.now() - S.t0) / 1000), score: sc, harsh: S.events.length, peak: +S.peak.toFixed(2) });
+    try { localStorage.setItem('smoothdrive.trips', JSON.stringify(h.slice(0, 20))); } catch (err) {}
+    drawHistory();
+  }
+  $('go').textContent = 'Start trip'; $('go').classList.remove('stop');
+  $('state').textContent = sc === null ? 'Trip too short to score' : 'Trip finished';
+}
+
+function beep() {
+  if (!S.sound || !S.audio) return;
+  const o = S.audio.createOscillator(), g = S.audio.createGain(), t = S.audio.currentTime;
+  o.frequency.value = 330; o.connect(g); g.connect(S.audio.destination);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+  o.start(t); o.stop(t + 0.4);
+}
+
+function loadHistory() { try { return JSON.parse(localStorage.getItem('smoothdrive.trips')) || []; } catch (err) { return []; } }
+const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const speedText = (v) => v === null ? '–' : Math.round(v * (S.mph ? 2.23694 : 3.6));
+
+$('go').onclick = () => S.running ? stop() : start();
+$('sound').onclick = (e) => { S.sound = !S.sound; e.target.setAttribute('aria-pressed', S.sound); e.target.textContent = S.sound ? 'Sound on' : 'Sound off'; };
+$('unit').onclick = (e) => { S.mph = !S.mph; e.target.textContent = $('sUnit').textContent = S.mph ? 'mph' : 'km/h'; drawEvents(); };
+$('flip').onclick = (e) => { S.flip = -S.flip; e.target.setAttribute('aria-pressed', S.flip < 0); };
+$('level').onchange = (e) => { S.limits = LEVELS[e.target.value]; };
+document.addEventListener('visibilitychange', async () => {
+  if (S.running && document.visibilityState === 'visible') { try { S.wake = await navigator.wakeLock.request('screen'); } catch (err) {} }
+});
+
+// dragging the dot simulates a sensor, for a try without a car
+const dial = $('dial');
+function simFrom(ev) {
+  const b = dial.getBoundingClientRect(), R = b.width / 2 * 0.92;
+  let x = (ev.clientX - b.left - b.width / 2) / R * DIAL_MAX, y = (ev.clientY - b.top - b.height / 2) / R * DIAL_MAX;
+  const m = Math.hypot(x, y); if (m > DIAL_MAX) { x *= DIAL_MAX / m; y *= DIAL_MAX / m; }
+  S.sim = { lon: y, lat: -x };              // the dot is the passenger's force, the opposite of the car's acceleration
+}
+dial.addEventListener('pointerdown', (ev) => { dial.setPointerCapture(ev.pointerId); simFrom(ev); });
+dial.addEventListener('pointermove', (ev) => { if (S.sim) simFrom(ev); });
+const endSim = () => { S.sim = null; };
+dial.addEventListener('pointerup', endSim); dial.addEventListener('pointercancel', endSim);
+
+// ---------- drawing
+function fit(c) {
+  const d = window.devicePixelRatio || 1, b = c.getBoundingClientRect();
+  if (c.width !== Math.round(b.width * d) || c.height !== Math.round(b.height * d)) { c.width = Math.round(b.width * d); c.height = Math.round(b.height * d); }
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return [x, b.width, b.height];
+}
+
+function drawDial() {
+  const [x, w, h] = fit(dial), cx = w / 2, cy = h / 2, R = w / 2 * 0.92, [soft, hard] = S.limits;
+  const mag = Math.hypot(S.lon, S.lat), col = mag < soft ? C.good : mag < hard ? C.warn : C.bad;
+  x.clearRect(0, 0, w, h);
+  x.lineWidth = 1; x.strokeStyle = C.line;
+  x.beginPath(); x.moveTo(cx - R, cy); x.lineTo(cx + R, cy); x.moveTo(cx, cy - R); x.lineTo(cx, cy + R); x.stroke();
+  for (const [g, c, lw] of [[DIAL_MAX, C.line, 1], [hard, C.bad, 2], [soft, C.good, 2]]) {
+    x.beginPath(); x.arc(cx, cy, R * g / DIAL_MAX, 0, 7); x.strokeStyle = c; x.lineWidth = lw; x.globalAlpha = c === C.line ? 1 : 0.7; x.stroke(); x.globalAlpha = 1;
+  }
+  x.fillStyle = C.muted; x.font = '12px system-ui, sans-serif'; x.textAlign = 'center';
+  x.fillText('BRAKE', cx, cy - R + 14); x.fillText('ACCELERATE', cx, cy + R - 6);
+  x.textAlign = 'left'; x.fillText(soft.toFixed(2) + ' g', cx + 4, cy - R * soft / DIAL_MAX - 4); x.fillText(hard.toFixed(2) + ' g', cx + 4, cy - R * hard / DIAL_MAX - 4);
+  const s = Math.min(1, DIAL_MAX / (mag || 1)) * R / DIAL_MAX;
+  const px = cx - S.lat * s, py = cy + S.lon * s;
+  x.beginPath(); x.arc(px, py, 16, 0, 7); x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 18; x.fill(); x.shadowBlur = 0;
+  return [mag, col];
+}
+
+function drawChart() {
+  const [x, w, h] = fit($('chart')), [soft, hard] = S.limits, top = 0.5, n = S.hist.length;
+  x.clearRect(0, 0, w, h);
+  const y = (g) => h - 4 - Math.min(g, top) / top * (h - 8);
+  for (const [g, c] of [[soft, C.good], [hard, C.bad]]) { x.strokeStyle = c; x.globalAlpha = 0.5; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(0, y(g)); x.lineTo(w, y(g)); x.stroke(); }
+  x.setLineDash([]); x.globalAlpha = 1; x.strokeStyle = C.fg; x.lineWidth = 1.5; x.beginPath();
+  for (let i = 0; i < n; i++) { const v = S.hist[(S.hi + i) % n], X = i / (n - 1) * w; i ? x.lineTo(X, y(v)) : x.moveTo(X, y(v)); }
+  x.stroke();
+}
+
+function drawEvents() {
+  $('events').innerHTML = S.events.length ? S.events.map((e) =>
+    `<li><span>${e.kind}</span><span>${e.peak.toFixed(2)} g${e.v === null ? '' : ' · ' + speedText(e.v) + (S.mph ? ' mph' : ' km/h')} · ${new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span></li>`).join('')
+    : '<li class="empty">No harsh events.</li>';
+}
+
+function drawHistory() {
+  const h = loadHistory();
+  $('history').innerHTML = h.length ? h.map((t) =>
+    `<li><span>${new Date(t.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span><span>score ${t.score} · ${clock(t.secs)} · ${t.harsh} harsh · peak ${t.peak.toFixed(2)} g</span></li>`).join('')
+    : '<li class="empty">No trips saved yet.</li>';
+}
+
+let lastFrame = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
+  if (S.sim) feed(S.sim.lon, S.sim.lat, dt);
+  else if (!S.gotMotion) feed(0, 0, dt);                               // keeps the clock and chart moving without a sensor
+  const [mag, col] = drawDial();
+  drawChart();
+  if (S.running) {
+    const [soft, hard] = S.limits, sc = score();
+    $('zone').textContent = mag < soft ? 'Smooth' : mag < hard ? 'Firm' : 'Harsh';
+    $('zone').style.color = col;
+    $('hint').textContent = mag.toFixed(2) + ' g';
+    $('score').textContent = sc === null ? '–' : sc;
+    $('sTime').textContent = clock((Date.now() - S.t0) / 1000);
+    $('sSpeed').textContent = speedText(S.speed !== null && now - S.speedAt < 5000 ? S.speed : null);
+    $('sHarsh').textContent = S.events.length;
+    $('sPeak').textContent = S.peak.toFixed(2);
+  }
+  requestAnimationFrame(frame);
+}
+drawHistory();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
