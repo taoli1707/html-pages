@@ -78,6 +78,13 @@ body.filmmode #voiceBox{display:none}
 #voiceBox .vx-orb{flex:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#A8ECFF 18%,#4C8DFF 50%,#7B4DFF 78%,#1A1040);opacity:.45}
 #voiceBox.on .vx-orb{opacity:1;box-shadow:0 0 10px #4C8DFF;animation:oxBreath 2.4s ease-in-out infinite}#voiceBox.on.hearing .vx-orb{animation-duration:.45s;box-shadow:0 0 16px #7FE3FF}
 #voiceBox.speaking .vx-orb{background:radial-gradient(circle at 34% 30%,#fff,#FFE9B0 18%,#E8C27C 50%,#C9772E 80%,#3A1C08);box-shadow:0 0 14px #E8C27C;animation:oxBreath .7s ease-in-out infinite}
+#oxiaWake.gate{opacity:1;visibility:visible;pointer-events:auto;transition:none;background:radial-gradient(circle at 50% 40%,rgba(24,48,92,.8),rgba(8,10,18,.93) 68%)}
+#oxiaWake .ox-gate{display:none;justify-items:center;gap:10px;max-width:min(460px,88vw)}#oxiaWake.gate .ox-gate{display:grid}
+#oxiaWake .ox-status{color:#AEBBD0;font-size:14px;line-height:1.45}#oxiaWake .ox-heard{color:#7F8CA3;font-size:13px;min-height:1.3em}#oxiaWake .ox-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#oxiaWake.gate .ox-orb{cursor:pointer;outline-offset:6px;border-radius:50%}#oxiaWake.gate .ox-sub{font-size:22px;color:#fff}
+#oxiaWake.gate .ox-core{animation:oxBreath 3.2s ease-in-out infinite}#oxiaWake.gate .r1{animation:oxSpin 9s linear infinite}#oxiaWake.gate .r2{animation:oxSpin 14s linear infinite reverse}#oxiaWake.gate .r3{animation:oxSpin 7s linear infinite}
+#oxiaWake.gate .ox-wave{animation:oxWave 3.6s ease-out infinite}#oxiaWake.gate .w2{animation-delay:1.2s}#oxiaWake.gate .w3{animation-delay:2.4s}#oxiaWake.gate .ox-name{animation:oxShine 4s linear infinite}
+@media (max-height:520px){#oxiaWake{gap:8px}#oxiaWake .ox-orb{width:min(110px,26vh)}#oxiaWake .ox-name{font-size:28px}#oxiaWake.gate .ox-sub{font-size:17px}}
 body.filmmode #oxiaWake{display:none}
 @media (prefers-reduced-motion:reduce){#oxiaWake *,#voiceBox .vx-orb{animation:none!important}#oxiaWake .ox-wave{display:none}}
 @media (max-width:480px){#oxiaWake .ox-name{font-size:34px}#oxiaWake .ox-sub{font-size:15px}}
@@ -1162,9 +1169,8 @@ const howTo = { dlg: null, key: 'lungHowToSeen',
   howTo.dlg.addEventListener('click', (e) => { if (e.target === howTo.dlg) howTo.close(); });   // a click on the dark area around the box
   document.body.append(howTo.dlg);
   $('#viewbtns').append(el('button', { type: 'button', id: 'howToBtn', title: 'How to use this page', text: 'How to', onclick: () => howTo.open() }));
-  // The model data are loaded before this line runs, so the 'load' event of the window may be over already.
-  const first = () => setTimeout(() => { if (!document.body.classList.contains('filmmode') && !howTo.seen()) howTo.open(); }, 300);
-  if (!howTo.seen() && !navigator.webdriver) { if (document.readyState === 'complete') first(); else window.addEventListener('load', first); }
+  // First visit: the popup opens when the activation screen (see the voice part) is left with "Start without voice".
+  howTo.auto = () => { if (!document.body.classList.contains('filmmode') && !howTo.seen()) howTo.open(); };
 }
 
 // ===== 58_voice.js =====
@@ -1173,7 +1179,7 @@ const howTo = { dlg: null, key: 'lungHowToSeen',
 // The text is matched against fixed word patterns (an "intent" is what the speaker wants: a question or a command).
 // While listening is on, Oxia reacts to every question and command it hears; you do not need to say its name. The answers are built by fixed rules from the report text and the model data of the page; no language model is used.
 // English and Chinese are understood. The answer uses the language of the question.
-const voice = { box: null, btn: null, rec: null, on: false, speaking: false, lang: /^zh/i.test(navigator.language || '') ? 'zh' : 'en', speak: true, anim: 0, awakeUntil: 0, ignored: 0, wakes: 0, wakeEl: null, wakeTimer: 0, ac: null, hearTimer: 0, log: [], lastError: null,
+const voice = { box: null, btn: null, rec: null, on: false, speaking: false, lang: /^zh/i.test(navigator.language || '') ? 'zh' : 'en', speak: true, anim: 0, awakeUntil: 0, ignored: 0, gate: false, woken: null, running: false, wakes: 0, wakeEl: null, wakeTimer: 0, ac: null, hearTimer: 0, log: [], lastError: null,
   SR: window.SpeechRecognition || window.webkitSpeechRecognition || null, TTS: 'speechSynthesis' in window ? window.speechSynthesis : null };
 const VOICE_ZH = { lobes: { RUL: '右肺上叶', RML: '右肺中叶', RLL: '右肺下叶', LUL: '左肺上叶', LLL: '左肺下叶' },
   segs: { apical: '尖段', posterior: '后段', anterior: '前段', lateral: '外侧段', medial: '内侧段', superior: '背段', apicoposterior: '尖后段', 'superior lingular': '上舌段', 'inferior lingular': '下舌段', 'medial basal': '内基底段', 'anterior basal': '前基底段', 'lateral basal': '外基底段', 'posterior basal': '后基底段', anteromedial: '前内基底段', 'anteromedial basal': '前内基底段' },
@@ -1222,6 +1228,11 @@ function voiceWakeFx(sub) {
 }
 /** Words from the microphone. The name is not needed. Talk with no question and no command in it is ignored (with the name it gets the help answer). */
 function voiceHear(text, opts) {
+  if (voice.gate) {   // the activation screen: only the name counts
+    const g = voiceWake(text); if (!g.woke) { voice.ignored++; voice.wakeEl.querySelector('.ox-heard').textContent = voice.T('Heard: ', '听到：') + text; return Promise.resolve({ heard: text, ignored: true }); }
+    const rest = g.rest.replace(/[\s,.!?，。！？]/g, '') ? g.rest : ''; voice.wakeUp('voice', !!rest || !!(opts && opts.instant));
+    return rest ? voiceAsk(rest, opts) : Promise.resolve({ heard: text, wake: true, intents: [], replies: [] });
+  }
   const w = voiceWake(text), now = performance.now(), open = now < voice.awakeUntil;
   if (!w.woke && !open && !voiceIntents(text).found.length) {   // talk that holds no question and no command, and not the name: no reaction
     voice.ignored++; voice.note(voice.T('Heard, but no question or command in it: ', '听到了，但是里面没有问题或指令：') + text); return Promise.resolve({ heard: text, ignored: true }); }
@@ -1336,6 +1347,29 @@ async function voiceAsk(text, opts = {}) {
 }
 Object.assign(voice, {
   T(en, zh) { return voice.lang === 'zh' ? zh : en; },
+  /** The activation screen: it covers the model when the page opens. Oxia sleeps until it hears "Hey Oxia" or "Hi Oxia"
+   *  (a tap on the ball does the same). Then the voice control opens and, on a page with hand control, the hand control starts. */
+  gateShow() {
+    voice.gate = true; const w = voice.wakeEl; clearTimeout(voice.wakeTimer); w.classList.remove('show'); w.classList.add('gate'); w.setAttribute('aria-hidden', 'false'); document.body.classList.add('oxia-gate'); voice.gateUi();
+    // The microphone starts by itself only when this page already has the permission; otherwise the button asks for it.
+    if (voice.SR && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'microphone' }).then((st) => { if (voice.gate && st.state === 'granted') voice.standby(); }, () => {});
+  },
+  standby() { voice.lastError = null; voice.on = true; voice.listen(); voice.gateUi(); },
+  gateUi() {
+    const w = voice.wakeEl; if (!w || !voice.gate) return; const T = voice.T, hands = !!window.__gesture, blocked = voice.lastError === 'not-allowed' || voice.lastError === 'service-not-allowed';
+    w.querySelector('.ox-sub').textContent = T('Say "Hey Oxia" to start', '说“Hey Oxia”开始');
+    w.querySelector('.ox-status').textContent = !voice.SR ? T('This browser has no speech recognition. Tap the ball to start.', '这个浏览器不支持语音识别。请点一下光球开始。') : blocked ? T('The microphone is blocked. Allow it for this page in the browser, or tap the ball.', '麦克风被禁止了。请在浏览器里允许，或者点一下光球。') : voice.on ? T('The microphone is on. I am waiting for my name.' + (hands ? ' Voice and hand control then start together.' : ''), '麦克风已打开，我在等您叫我。' + (hands ? '语音和手势控制会一起启动。' : '')) : T('Turn on the microphone, then say "Hey Oxia". Or tap the ball.', '请先打开麦克风，再说“Hey Oxia”。也可以点一下光球。');
+    const m = w.querySelector('#oxMic'); m.hidden = voice.on || !voice.SR; m.textContent = T('Turn on the microphone', '打开麦克风'); w.querySelector('#oxSkip').textContent = T('Start without voice', '不用语音，直接开始');
+  },
+  gateEnd() { voice.gate = false; const w = voice.wakeEl; w.classList.remove('gate'); w.setAttribute('aria-hidden', 'true'); document.body.classList.remove('oxia-gate'); w.querySelector('.ox-heard').textContent = ''; },
+  wakeUp(how, quiet) {
+    if (!voice.gate) return; voice.gateEnd(); voice.woken = how; const G = window.__gesture, zh = voice.lang === 'zh';
+    voice.open(true); if (voice.SR && !voice.running) voice.standby();
+    voiceWakeFx(G ? (zh ? '你好，我是 Oxia。语音和手势控制正在启动。' : 'Hello, I am Oxia. Voice and hand control are starting.') : (zh ? '你好，我是 Oxia。请提问，或者说指令。' : 'Hello, I am Oxia. Ask me, or give a command.'));
+    if (G && G.start && !G.state().running) Promise.resolve().then(() => G.start()).catch(() => {});   // the hand control asks for the camera
+    if (!quiet) setTimeout(() => voiceSay(zh ? '你好，我是 Oxia。' : 'Hello, I am Oxia.', zh), 500); voice.ui();
+  },
+  gateSkip() { if (!voice.gate) return; voice.gateEnd(); voice.mic(false); if (howTo.auto) howTo.auto(); },
   note(text) { if (voice.box) voice.box.querySelector('.vx-status').textContent = text; },
   show(heard, answer, sources) { const b = voice.box; if (!b) return; b.querySelector('.vx-heard').textContent = heard ? voice.T('You: ', '您：') + heard : ''; b.querySelector('.vx-answer').textContent = answer; const s = b.querySelector('.vx-src'); s.hidden = !sources; const h = b.querySelector('.vx-heard'); if (heard && b.scrollHeight > b.clientHeight) b.scrollTop = h.offsetTop - b.offsetTop - 6; },
   listen() {
@@ -1366,7 +1400,7 @@ Object.assign(voice, {
     b.querySelector('.vx-src').textContent = VOICE_SOURCES;
   },
   ui() {
-    const b = voice.box; if (!b) return; const m = b.querySelector('.vx-mic'), T = voice.T; m.textContent = voice.on ? T('Stop listening', '停止收听') : T('Start listening', '开始收听'); m.setAttribute('aria-pressed', String(voice.on)); m.disabled = !voice.SR;
+    voice.gateUi(); const b = voice.box; if (!b) return; const m = b.querySelector('.vx-mic'), T = voice.T; m.textContent = voice.on ? T('Stop listening', '停止收听') : T('Start listening', '开始收听'); m.setAttribute('aria-pressed', String(voice.on)); m.disabled = !voice.SR;
     b.classList.toggle('on', voice.on); b.classList.toggle('speaking', voice.speaking);
     if (!voice.SR) voice.note(T('This browser has no speech recognition. Use Chrome, Edge or Safari, or type the question.', '这个浏览器不支持语音识别。请用 Chrome、Edge 或 Safari，或者直接打字。'));
     else if (voice.on) voice.note(voice.speaking ? T('Speaking …', '正在回答 …') : (performance.now() < voice.awakeUntil ? T('Yes? I am listening …', '我在，请说 …') : T('Listening … ask a question or give a command.', '正在听 … 请提问或者说指令。')));
@@ -1388,11 +1422,15 @@ Object.assign(voice, {
   $('#viewbtns').append(voice.btn);
   // The box stands in one column with the bar of the focus mode, at the lower left of the picture.
   const stack = el('div', { id: 'lowStack' }); $('#stage').append(stack); stack.append(voice.box, $('#focusBar'));
-  voice.wakeEl = el('div', { id: 'oxiaWake', 'aria-hidden': 'true' }, el('div', { class: 'ox-orb' }, ...['ox-wave w1', 'ox-wave w2', 'ox-wave w3', 'ox-ring r1', 'ox-ring r2', 'ox-ring r3', 'ox-core'].map((c) => el('i', { class: c }))), el('div', { class: 'ox-name', text: 'OXIA' }), el('div', { class: 'ox-sub' }));
+  voice.wakeEl = el('div', { id: 'oxiaWake', 'aria-hidden': 'true' }, el('div', { class: 'ox-orb' }, ...['ox-wave w1', 'ox-wave w2', 'ox-wave w3', 'ox-ring r1', 'ox-ring r2', 'ox-ring r3', 'ox-core'].map((c) => el('i', { class: c }))), el('div', { class: 'ox-name', text: 'OXIA' }), el('div', { class: 'ox-sub' }),
+    el('div', { class: 'ox-gate' }, el('div', { class: 'ox-status', role: 'status' }), el('div', { class: 'ox-heard' }), el('div', { class: 'ox-btns' }, el('button', { type: 'button', id: 'oxMic', class: 'primary', onclick: () => voice.standby() }), el('button', { type: 'button', id: 'oxSkip', onclick: () => voice.gateSkip() }))));
+  { const orb = voice.wakeEl.querySelector('.ox-orb'); orb.setAttribute('role', 'button'); orb.setAttribute('aria-label', 'Start Oxia'); orb.tabIndex = 0; orb.addEventListener('click', () => voice.wakeUp('tap')); orb.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); voice.wakeUp('tap'); } }); }
   $('#stage').append(voice.wakeEl);
   voice.texts(); voice.ui();
   if (voice.TTS) voice.TTS.getVoices();   // Chrome loads the list of voices only after the first request
-  window.__voice = { supported: { recognition: !!voice.SR, speech: !!voice.TTS }, ask: (t, o = { instant: true }) => voiceAsk(t, o), hear: (t, o = { instant: true }) => voiceHear(t, o), wake: (t) => voiceWake(t), wakeFx: (t) => voiceWakeFx(t), sleep: () => { voice.awakeUntil = 0; }, intents: (t) => voiceIntents(t), reply: (n, l = 'en', x) => voiceReply(n, l === 'zh', x), facts: () => { const { f, ...k } = voiceFacts(); return k; }, open: (on) => { voice.open(on); return !voice.box.hidden; }, setLang: (l) => { lang.value = l; voice.setLang(l); }, state: () => ({ open: !voice.box.hidden, on: voice.on, speaking: voice.speaking, lang: voice.lang, awake: performance.now() < voice.awakeUntil, wakes: voice.wakes, wakeShown: voice.wakeEl.classList.contains('show'), ignored: voice.ignored, log: voice.log.slice(-5), error: voice.lastError }) };
+  // The activation screen is the first thing a visitor sees. Not in the film mode and not in an automated browser (tests, film recorder).
+  if (!navigator.webdriver) { const first = () => setTimeout(() => { if (!document.body.classList.contains('filmmode')) voice.gateShow(); }, 300); if (document.readyState === 'complete') first(); else window.addEventListener('load', first); }
+  window.__voice = { supported: { recognition: !!voice.SR, speech: !!voice.TTS }, ask: (t, o = { instant: true }) => voiceAsk(t, o), hear: (t, o = { instant: true }) => voiceHear(t, o), wake: (t) => voiceWake(t), wakeFx: (t) => voiceWakeFx(t), gate: (on = true) => { if (on) voice.gateShow(); else voice.gateSkip(); return voice.gate; }, tapWake: () => voice.wakeUp('tap', true), sleep: () => { voice.awakeUntil = 0; }, intents: (t) => voiceIntents(t), reply: (n, l = 'en', x) => voiceReply(n, l === 'zh', x), facts: () => { const { f, ...k } = voiceFacts(); return k; }, open: (on) => { voice.open(on); return !voice.box.hidden; }, setLang: (l) => { lang.value = l; voice.setLang(l); }, state: () => ({ open: !voice.box.hidden, on: voice.on, speaking: voice.speaking, lang: voice.lang, awake: performance.now() < voice.awakeUntil, gate: voice.gate, woken: voice.woken, wakes: voice.wakes, wakeShown: voice.wakeEl.classList.contains('show'), ignored: voice.ignored, log: voice.log.slice(-5), error: voice.lastError }) };
 }
 
 // ===== 60_main.js =====
