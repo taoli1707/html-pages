@@ -34,30 +34,47 @@ input[type=range]{width:100%;min-height:34px;accent-color:var(--accent)}
 .lab.seg{background:rgba(191,239,194,.94);color:#10231A;border-color:transparent;font-weight:600}
 .lab.node{background:rgba(250,225,150,.94);color:#2B2206;border-color:transparent}
 .lab.name{background:rgba(16,20,31,.6)}
+.lab.edge{background:rgba(255,255,255,.94);color:#10141F;border-color:transparent;font-weight:600}
 #sideTag{position:absolute;left:12px;top:10px;font-size:12.5px;color:var(--muted);background:rgba(16,20,31,.55);padding:3px 8px;border-radius:10px;pointer-events:none}
-#sideTag2{position:absolute;right:12px;top:10px;font-size:12.5px;color:var(--muted);background:rgba(16,20,31,.55);padding:3px 8px;border-radius:10px;pointer-events:none}
-#caption{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);max-width:min(92%,560px);text-align:center;background:rgba(10,13,21,.78);padding:8px 14px;border-radius:8px;font-size:15px;pointer-events:none}
+#sideTag2{position:absolute;right:60px;top:10px;font-size:12.5px;color:var(--muted);background:rgba(16,20,31,.55);padding:3px 8px;border-radius:10px;pointer-events:none}
+#caption{align-self:center;max-width:min(92%,560px);text-align:center;background:rgba(10,13,21,.78);padding:8px 14px;border-radius:8px;font-size:15px;pointer-events:none}
 #caption:empty{display:none}
 #tourbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;background:rgba(16,20,31,.82);border:1px solid var(--line);border-radius:8px;padding:8px}
 #tourbar .time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);min-width:74px;text-align:right}
 #tourbar input{flex:1;min-width:60px}
-#viewbtns{position:absolute;right:12px;top:44px;display:flex;flex-direction:column;gap:6px}
+#viewbtns{position:absolute;right:12px;top:54px;display:flex;flex-direction:column;gap:6px}
 #viewbtns button{min-width:44px;background:rgba(28,35,52,.85)}#viewbtns #voiceBtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+#menuBtn{position:absolute;right:12px;top:8px;z-index:5;width:40px;min-height:40px;padding:0;display:grid;place-items:center;background:rgba(28,35,52,.85)}
+#menuBtn[aria-expanded=true]{border-color:var(--accent)}
+#menuBtn svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body[data-menu=closed] #viewbtns,body[data-menu=closed]:not(.touring) #tourbar{display:none}
+body[data-menu=closed]:not(.touring) #lowStack{bottom:12px}
+#tumourBox{position:absolute;left:12px;top:84px;z-index:5;width:204px;max-height:calc(100% - 96px);overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;background:#10141F;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+#tumourBox[hidden]{display:none}#tumourBox>*{grid-column:1 / -1}#tumourBox h2{margin:0;flex:1}#tumourBox p{margin:0}#tumourBox .tu-text{color:var(--ink);font-size:14px}#tumourBox .tu-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#tumourBox label{display:grid;gap:2px;color:var(--muted)}#tumourBox select{width:100%;color:var(--ink)}#tumourBox .tu-mm{color:var(--ink)}
 #focusBtn{margin-top:8px;border-color:#E8927C;color:#FFD9CF}#focusBtn[aria-pressed=true]{background:#E8927C;color:#1B1410;border-color:#E8927C}
 #focusBar{position:absolute;left:12px;bottom:70px;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;background:rgba(28,35,52,.9);border:1px solid #E8927C;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.4;z-index:3;pointer-events:none}
 #focusBar[hidden]{display:none}#focusBar .fx-title{color:#FFD9CF;font-size:15px;margin-right:8px}#focusBar .fx-text{color:var(--text,#E6EAF1)}
 #focusScale{display:flex;align-items:center;gap:8px;font-size:12px;color:#C9D2E3}#focusScale .fx-rule{display:block;height:6px;border:1.5px solid #C9D2E3;border-top:0;min-width:2px;max-width:260px}
-#lowStack{position:absolute;left:12px;bottom:70px;max-width:calc(100% - 24px);display:flex;flex-direction:column;gap:6px;align-items:flex-start;z-index:4;pointer-events:none}
+#lowStack{position:absolute;left:12px;right:12px;bottom:70px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;z-index:4;pointer-events:none}
 #lowStack #focusBar{position:static;max-width:100%}
 #voiceBox{pointer-events:auto;width:min(400px,100%);max-height:min(62vh,calc(100dvh - 190px));overflow-y:auto;display:flex;flex-direction:column;gap:6px;background:rgba(16,20,31,.93);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;line-height:1.4}
-#voiceBox[hidden]{display:none}#voiceBox.on{border-color:#7FD1A0}#voiceBox.speaking{border-color:#E8C27C}
-#voiceBox .vx-row{display:flex;gap:6px;align-items:center}#voiceBox .vx-title{flex:1;font-size:15px}#voiceBox .vx-text{flex:1;min-width:0;min-height:34px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:#0B0F18;color:inherit;font:inherit}
+#voiceBox.on{border-color:#7FD1A0}#voiceBox.speaking{border-color:#E8C27C}
+#voiceBox .vx-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#voiceBox .vx-title{flex:1;font-size:15px}#voiceBox .vx-text{flex:1;min-width:0;min-height:34px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:#0B0F18;color:inherit;font:inherit}
 #voiceBox .vx-lang{min-height:32px;border-radius:6px;border:1px solid var(--line);background:#1C2334;color:inherit;font:inherit;padding:2px 4px}
 #voiceBox .vx-speak{display:flex;gap:5px;align-items:center;font-size:13px}#voiceBox .vx-status{color:var(--muted);font-size:13px}#voiceBox .vx-heard{color:var(--muted)}#voiceBox .vx-heard:empty,#voiceBox .vx-answer:empty{display:none}
 #voiceBox .vx-answer{font-size:15px;line-height:1.5;border-left:3px solid #7FD1A0;padding-left:8px}
-#voiceBox .vx-chips{display:flex;flex-wrap:wrap;gap:5px}#voiceBox .vx-chip{min-height:30px;padding:3px 9px;font-size:13px;border-radius:15px}
 #voiceBox .small{font-size:12px;color:var(--muted);margin:0}
-body.filmmode #voiceBox{display:none}
+body[data-voice-panel=compact] #voiceBox{pointer-events:none;width:auto;max-width:min(520px,100%);display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 9px;padding:6px 11px 6px 8px;overflow:hidden;border-color:transparent;background:rgba(16,20,31,.72)}
+body[data-voice-panel=compact] #voiceBox .vx-full{display:none}
+body[data-voice-panel=compact] #voiceBox .vx-row{grid-row:1;align-self:start}
+body[data-voice-panel=compact] #voiceBox .vx-heard{grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-voice-panel=compact] #voiceBox :is(.vx-status,.vx-answer){grid-column:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body[data-voice-panel=compact] #voiceBox .vx-answer{-webkit-line-clamp:3;border-left:0;padding-left:0}
+body[data-voice-panel=compact] #voiceBox .vx-answer:empty{display:none}
+body[data-voice-panel=compact] #voiceBox.on{border-color:#7FD1A0;background:rgba(16,20,31,.9)}body[data-voice-panel=compact] #voiceBox.on .vx-status{color:var(--ink)}
+body[data-voice-panel=compact] #voiceBox.error .vx-status{display:block;color:var(--warn)}
+body.oxia-gate #voiceBox{display:none}
 #oxiaWake{position:absolute;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;pointer-events:none;opacity:0;visibility:hidden;background:radial-gradient(circle at 50% 44%,rgba(24,48,92,.74),rgba(8,10,18,.88) 68%);transition:opacity .6s,visibility 0s .6s}
 #oxiaWake .ox-orb{position:relative;width:min(220px,46vw);aspect-ratio:1}
 #oxiaWake .ox-orb i{position:absolute;border-radius:50%}
@@ -70,9 +87,10 @@ body.filmmode #voiceBox{display:none}
 @keyframes oxPop{from{transform:scale(.1);opacity:0}to{transform:scale(1);opacity:1}}@keyframes oxBreath{50%{transform:scale(1.08);filter:brightness(1.25)}}
 @keyframes oxSpin{to{transform:rotate(360deg)}}@keyframes oxWave{from{transform:scale(.8);opacity:.85}to{transform:scale(2.9);opacity:0}}
 @keyframes oxRise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}@keyframes oxShine{to{background-position:-200% 0}}
-#voiceBox .vx-orb{flex:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#A8ECFF 18%,#4C8DFF 50%,#7B4DFF 78%,#1A1040);opacity:.45}
-#voiceBox.on .vx-orb{opacity:1;box-shadow:0 0 10px #4C8DFF;animation:oxBreath 2.4s ease-in-out infinite}#voiceBox.on.hearing .vx-orb{animation-duration:.45s;box-shadow:0 0 16px #7FE3FF}
-#voiceBox.speaking .vx-orb{background:radial-gradient(circle at 34% 30%,#fff,#FFE9B0 18%,#E8C27C 50%,#C9772E 80%,#3A1C08);box-shadow:0 0 14px #E8C27C;animation:oxBreath .7s ease-in-out infinite}
+#voiceBox .vx-orb{position:relative;flex:none;width:34px;height:34px;min-height:0;margin:-7px;padding:0;border:0;border-radius:50%;background:none;pointer-events:auto}
+#voiceBox .vx-orb::before{content:"";position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#A8ECFF 18%,#4C8DFF 50%,#7B4DFF 78%,#1A1040);opacity:.45}
+#voiceBox.on .vx-orb::before{opacity:1;box-shadow:0 0 10px #4C8DFF;animation:oxBreath 2.4s ease-in-out infinite}#voiceBox.on.hearing .vx-orb::before{animation-duration:.45s;box-shadow:0 0 16px #7FE3FF}
+#voiceBox.speaking .vx-orb::before{background:radial-gradient(circle at 34% 30%,#fff,#FFE9B0 18%,#E8C27C 50%,#C9772E 80%,#3A1C08);box-shadow:0 0 14px #E8C27C;animation:oxBreath .7s ease-in-out infinite}
 #oxiaWake.gate{opacity:1;visibility:visible;pointer-events:auto;transition:none;background:radial-gradient(circle at 50% 40%,rgba(24,48,92,.8),rgba(8,10,18,.93) 68%)}
 #oxiaWake .ox-gate{display:none;justify-items:center;gap:10px;max-width:min(460px,88vw)}#oxiaWake.gate .ox-gate{display:grid}
 #oxiaWake .ox-status{color:#AEBBD0;font-size:14px;line-height:1.45}#oxiaWake .ox-heard{color:#7F8CA3;font-size:13px;min-height:1.3em}#oxiaWake .ox-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -80,8 +98,7 @@ body.filmmode #voiceBox{display:none}
 #oxiaWake.gate .ox-core{animation:oxBreath 3.2s ease-in-out infinite}#oxiaWake.gate .r1{animation:oxSpin 9s linear infinite}#oxiaWake.gate .r2{animation:oxSpin 14s linear infinite reverse}#oxiaWake.gate .r3{animation:oxSpin 7s linear infinite}
 #oxiaWake.gate .ox-wave{animation:oxWave 3.6s ease-out infinite}#oxiaWake.gate .w2{animation-delay:1.2s}#oxiaWake.gate .w3{animation-delay:2.4s}#oxiaWake.gate .ox-name{animation:oxShine 4s linear infinite}
 @media (max-height:520px){#oxiaWake{gap:8px}#oxiaWake .ox-orb{width:min(110px,26vh)}#oxiaWake .ox-name{font-size:28px}#oxiaWake.gate .ox-sub{font-size:17px}}
-body.filmmode #oxiaWake{display:none}
-@media (prefers-reduced-motion:reduce){#oxiaWake *,#voiceBox .vx-orb{animation:none!important}#oxiaWake .ox-wave{display:none}}
+@media (prefers-reduced-motion:reduce){#oxiaWake *,#voiceBox .vx-orb::before{animation:none!important}#oxiaWake .ox-wave{display:none}}
 @media (max-width:480px){#oxiaWake .ox-name{font-size:34px}#oxiaWake .ox-sub{font-size:15px}}
 #howTo{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 12px 48px rgba(0,0,0,.5)}
 #howTo::backdrop{background:rgba(8,11,18,.62)}#howTo h2{margin:0 0 4px;font-size:20px;text-transform:none;letter-spacing:0;color:var(--ink)}#howTo .small{color:var(--muted);margin:0}
@@ -91,8 +108,6 @@ body.filmmode #oxiaWake{display:none}
 #howTo.hands{width:min(640px,calc(100vw - 24px))}#howTo.hands ol{gap:8px}
 #howTo.hands li{grid-template-columns:92px 1fr;grid-template-rows:auto auto;gap:0 14px;align-items:start}
 #howTo.hands li>:first-child{grid-row:1 / span 2;align-self:center}#howTo.hands li strong{align-self:end}
-#howTo .howto-nodraw{display:grid;place-items:center;aspect-ratio:100/72;border-radius:5px;background:#0B0F18;color:#2A0E06;font-weight:700}
-#howTo .howto-nodraw{color:var(--coral);font-size:20px}
 @media (max-width:480px){#howTo{padding:16px}#howTo li{grid-template-columns:1fr;gap:2px}#howTo.hands li{grid-template-columns:72px 1fr;gap:0 10px}#howTo .howto-foot{flex-direction:column;align-items:stretch}#howTo .howto-btns{justify-content:flex-end}}
 body.focusmode #stage{box-shadow:inset 0 0 0 2px #E8927C}
 #loading{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);font-size:16px;color:var(--muted);z-index:5}
@@ -124,19 +139,18 @@ details{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;mar
 summary{cursor:pointer;font-weight:500;min-height:26px}
 details>*:not(summary){margin-top:8px}
 .tablewrap{overflow-x:auto}
-video{width:100%;border-radius:var(--r);background:#000;display:block}
 footer{font-size:12.5px;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body.filmmode{grid-template-columns:minmax(0,1fr)}body.filmmode #panel,body.filmmode #tourbar,body.filmmode #viewbtns{display:none}body.filmmode #caption{bottom:28px;font-size:18px}
 @media (max-width:860px){
   html,body{height:auto}
   body{display:block;overflow:auto}
   #stage{height:62dvh;min-height:340px;position:sticky;top:0;z-index:2}
   #panel{border-left:0;border-top:1px solid var(--line);overflow:visible}
-  #viewbtns{top:40px}
+  #viewbtns{top:52px}
   #focusBar{left:8px;bottom:64px;max-width:calc(100% - 16px);font-size:13px;padding:6px 10px}
-  #lowStack{left:8px;bottom:64px;max-width:calc(100% - 16px)}#voiceBox{font-size:13px;padding:8px;width:min(400px,calc(100vw - 112px));max-height:42dvh}#voiceBox .vx-answer{font-size:14px}
-  #caption{bottom:74px;font-size:14px}
+  #lowStack{left:8px;right:8px;bottom:64px}body[data-menu=closed]:not(.touring) #lowStack{bottom:8px}body[data-voice-panel=compact] #voiceBox .vx-answer{-webkit-line-clamp:4}#voiceBox{font-size:13px;padding:8px;width:min(400px,calc(100vw - 112px));max-height:42dvh}#voiceBox .vx-answer{font-size:14px}
+  #caption{font-size:14px}
+  #tumourBox{left:8px;width:calc(100% - 116px)}#tumourBox .half{grid-column:auto}
   #tourbar{left:8px;right:8px;bottom:8px;padding:6px;gap:6px}
   #tourbar .time{min-width:62px}
 }
@@ -150,7 +164,8 @@ body.filmmode{grid-template-columns:minmax(0,1fr)}body.filmmode #panel,body.film
   <canvas id="view" tabindex="0" role="img" aria-label="3D model of the lungs and airways. Drag to turn, scroll or pinch to zoom. Arrow keys turn the model, plus and minus zoom."></canvas>
   <div id="labels" aria-hidden="true"></div>
   <div id="sideTag">Patient's right</div><div id="sideTag2">Patient's left</div>
-  <div id="viewbtns" role="group" aria-label="Views">
+  <button type="button" id="menuBtn" aria-expanded="false" aria-controls="viewbtns" aria-label="Menu" title="Show or hide the buttons"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+  <div id="viewbtns" role="group" aria-label="Views and tools">
     <button type="button" data-view="front" title="View from the front">Front</button>
     <button type="button" data-view="back" title="View from the back">Back</button>
     <button type="button" data-view="right" title="View from the patient's right side">Right</button>
@@ -178,7 +193,6 @@ body.filmmode{grid-template-columns:minmax(0,1fr)}body.filmmode #panel,body.film
   <section aria-labelledby="hSeg"><h2 id="hSeg">Lung segments</h2><p class="small">A lung segment is the part of a lobe that one segmental bronchus supplies with air. There are 10 on the right and 8 on the left.</p><div id="segments"></div><div id="segInfo" class="legend"></div></section>
   <section aria-labelledby="hNodes"><h2 id="hNodes">Lymph node stations</h2><p class="small">Lymph nodes are small filters of the immune system. Doctors number their places as "stations" (IASLC map, Rusch et al. 2009). Switch on the layer to see them.</p><div id="nodeInfo" class="legend"></div></section>
   <section aria-labelledby="hLook"><h2 id="hLook">Look</h2><div id="looks" class="grid3" role="group" aria-label="Look"></div></section>
-  <section aria-labelledby="hFilm" id="filmSection" hidden><h2 id="hFilm">The tour as a film</h2><video id="film" controls preload="none" playsinline></video><p class="small">The film shows the tour to finding F1. It was recorded from this page.</p></section>
   <section aria-labelledby="hAbout"><h2 id="hAbout">What is real and what is drawn</h2><div id="about"></div></section>
   <footer id="footer"></footer>
 </aside>
@@ -236,6 +250,10 @@ const LOOKS = {
   white: { name: 'White', bg: '#EEF1F4', lobes: { RUL: '#AEB7C4', RML: '#B9BFC9', RLL: '#A6B0BF', LUL: '#B3BBC7', LLL: '#A9B2C0' }, lobeAlpha: 0.2, lobeRim: 0.55, airway: '#FAFAF7', airwayShade: '#7C8696', twig: '#66728A', twigMode: 'min', route: '#178A57', lesion: '#E2573B', node: '#C99A1E', needle: '#59636F', narrowLens: false },
   pink: { name: 'Natural pink', bg: '#1E1A22', lobes: { RUL: '#EBB9BC', RML: '#F0C6C0', RLL: '#E3ADB6', LUL: '#EDBFBD', LLL: '#E5B2B8' }, lobeAlpha: 0.17, lobeRim: 0.5, airway: '#F6E9DD', airwayShade: '#96807A', twig: '#EBCDD0', twigMode: 'max', route: '#BFEFC2', lesion: '#C9553D', node: '#F4DC8C', needle: '#DCE3EA', narrowLens: false },
 };
+// How solid the lobes look, chosen by the address parameter ?lung=1|2|3. alpha is added to the lobe opacity of the look, rim multiplies it, back multiplies the opacity of the lobe's back wall;
+// edge adds opacity where a lobe surface turns away from the viewer, which is where two lobes meet (the fissures).
+const LUNG_LEVELS = { 1: { alpha: 0.09, rim: 1.1, edge: 0.4, back: 1.6 }, 2: { alpha: 0.18, rim: 1.2, edge: 0.7, back: 2.2 }, 3: { alpha: 0.29, rim: 1.3, edge: 1, back: 2.4 } };
+const lungAsked = new URLSearchParams(location.search).get('lung'), LUNG_LEVEL = lungAsked in LUNG_LEVELS ? +lungAsked : 2;
 const INSIDE_BG = '#0B0607';
 
 // ---------------------------------------------------------------- lesion types
@@ -248,7 +266,26 @@ const LESION_TYPES = {
   cavitary: { name: 'Cavitary', extent: 1.08, text: 'A nodule with a hollow (cavity) inside.' },
   calcified: { name: 'Calcified', extent: 1.08, text: 'A hard white nodule that holds calcium.' },
 };
-const SIZE_MIN = 3, SIZE_MAX = 52;
+
+// ---------------------------------------------------------------- the tumour of the talk
+// tumour = { lobe, zone, sizeMm, type } is the one description of the tumour. The doctor sets it (form "Tumour", address parameter ?tumour=RLL-outer-20-spiculated, voice).
+// The data file has one case record for every lobe and zone (place, route, distances). setCase() puts the record of the tumour behind the finding F1,
+// which the rest of the page reads. `says` holds the words of a voice command; applyTumour() (54_tumour.js) is the only function that changes the tumour after the start.
+const ZONES = {
+  inner: { name: 'Inner third', word: 'central', part: 'central part', more: 'That is the inner third, near the hilum, where the bronchus enters the lobe.', zh: '属于中央型，也就是在肺叶的内三分之一，靠近肺门', says: /inner|central|内|中央/ },
+  middle: { name: 'Middle third', word: 'middle third', part: 'middle third', more: 'That is half way between the hilum, where the bronchus enters the lobe, and the far end of the lobe.', zh: '在肺叶的中间三分之一', says: /middle|中/ },
+  outer: { name: 'Outer third', word: 'peripheral', part: 'peripheral part', more: 'That is the outer third, far from the hilum, where the bronchus enters the lobe.', zh: '属于周围型，也就是在肺叶的外三分之一，离肺门远', says: /outer|peripheral|外|周围/ },
+};
+const CASES = Object.fromEntries(DATA.cases.map((c) => [c.id, c]));
+const F = FIND[0];
+const SIZE_MIN = 3, SIZE_MAX = 52, FORM_SIZE = { min: 5, max: 30 };   // SIZE: what the model draws (the editor of the finding card, the address); FORM_SIZE: what the form "Tumour" offers
+const TUMOUR_DEFAULT = { lobe: 'RUL', zone: 'outer', sizeMm: 15, type: 'spiculated' }, TUMOUR_KEY = 'lungTumour';
+/** A checked tumour, or null. */
+function tumourOf(t) { if (!t || !CASES[`${t.lobe}-${t.zone}`] || !(t.type in LESION_TYPES) || !Number.isFinite(+t.sizeMm)) return null; return { lobe: t.lobe, zone: t.zone, sizeMm: clamp(Math.round(+t.sizeMm), SIZE_MIN, SIZE_MAX), type: t.type }; }
+const tumourCode = (t) => [t.lobe, t.zone, t.sizeMm, t.type].join('-');
+function tumourFromCode(code) { const [lobe, zone, sizeMm = TUMOUR_DEFAULT.sizeMm, type = TUMOUR_DEFAULT.type] = String(code || '').split('-'); return tumourOf({ lobe, zone, sizeMm, type }); }
+const stored = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+function setCase(t) { const c = CASES[`${t.lobe}-${t.zone}`]; Object.assign(F, { lobe: c.lobe, pos: c.pos, distToLobeSurfaceMm: c.distToLobeSurfaceMm, distToAirwayMm: c.distToAirwayMm, segment: c.segment }); ROUTES[F.id] = { ...c.route, id: F.id }; }
 
 // ---------------------------------------------------------------- state (what the address stores)
 const state = {
@@ -256,16 +293,17 @@ const state = {
   layers: { lobes: true, airway: true, twigs: true, findings: true, names: false, nodes: false },
   focus: null,   // focus mode: the id of the finding the camera stays on (see 55_focus.js), or null
   segment: null, node: null, route: 'F1',
-  lesions: Object.fromEntries(FIND.map((f) => [f.id, { type: f.type, longMm: f.longMm }])),
+  tumour: tumourFromCode(new URLSearchParams(location.search).get('tumour')) || tumourFromCode(stored(TUMOUR_KEY)) || { ...TUMOUR_DEFAULT },
+  lesions: { [F.id]: { get type() { return state.tumour.type; }, get longMm() { return state.tumour.sizeMm; } } },   // the shape of the finding is the tumour: a view, not a copy
   editing: null,
 };
+setCase(state.tumour);
 const focusNow = () => state.focus;   // for scripts that have a 'state' of their own (the hand control)
-const DEFAULT_LESIONS = JSON.parse(JSON.stringify(state.lesions));
+const DEFAULT_LESIONS = { [F.id]: { type: TUMOUR_DEFAULT.type, longMm: TUMOUR_DEFAULT.sizeMm } };
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.get('look') in LOOKS) state.look = q.get('look');
   if (q.has('route')) { const r = q.get('route'); state.route = r === 'none' ? null : (r in ROUTES ? r : state.route); }
-  for (const f of FIND) { const v = q.get(f.id); if (!v) continue; const [type, size] = v.split(','); if (type in LESION_TYPES) state.lesions[f.id].type = type; const s = parseFloat(size); if (Number.isFinite(s)) state.lesions[f.id].longMm = clamp(Math.round(s), SIZE_MIN, SIZE_MAX); }
   if (q.has('layers')) { const on = q.get('layers').split('.'); for (const k of Object.keys(state.layers)) state.layers[k] = on.includes(k); }
   if (q.has('seg') && SEG.some((s) => s.id === q.get('seg'))) state.segment = q.get('seg');
 }
@@ -273,10 +311,9 @@ function writeHash() {
   const q = new URLSearchParams();
   if (state.look !== 'film') q.set('look', state.look);
   q.set('route', state.route || 'none');
-  for (const f of FIND) { const l = state.lesions[f.id], d = DEFAULT_LESIONS[f.id]; if (l.type !== d.type || l.longMm !== d.longMm) q.set(f.id, `${l.type},${l.longMm}`); }
   const def = 'lobes.airway.twigs.findings', now = Object.keys(state.layers).filter((k) => state.layers[k]).join('.'); if (now !== def) q.set('layers', now);
   if (state.segment) q.set('seg', state.segment);
-  const h = '#' + q.toString().replace(/%2C/g, ','); if (h !== location.hash) history.replaceState(null, '', h);
+  const h = '#' + q.toString(); if (h !== location.hash) history.replaceState(null, '', h);
 }
 readHash();
 const shortOf = (f) => Math.max(1, Math.round(state.lesions[f.id].longMm * f.shortMm / f.longMm * 10) / 10);
@@ -284,7 +321,7 @@ const shortOf = (f) => Math.max(1, Math.round(state.lesions[f.id].longMm * f.sho
 // ===== 10_scene.js =====
 // ---------------------------------------------------------------- renderer
 const canvas = $('#view'); const stage = $('#stage');
-// preserveDrawingBuffer: the picture stays valid after it was shown, so screenshots and film frames are always complete.
+// preserveDrawingBuffer: the picture stays valid after it was shown, so screenshots are always complete.
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
 renderer.autoClear = false; renderer.sortObjects = true;
 const gl = renderer.getContext();
@@ -407,10 +444,10 @@ const lobeMats = {}; const lungScenes = { R: new THREE.Scene(), L: new THREE.Sce
 for (const k of LOBE_KEYS) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(GLB['lobe_' + k].position, 3)); g.setIndex(new THREE.BufferAttribute(GLB['lobe_' + k].index, 1)); g.computeVertexNormals();
   const m = new THREE.ShaderMaterial({ side: THREE.FrontSide, transparent: true, depthWrite: false,
-    uniforms: { ...U, uCol: { value: new THREE.Vector3() }, uAlpha: { value: 0.15 }, uRim: { value: 0.5 }, uMode: { value: 0 }, tNear: { value: rtNear.texture }, tFar: { value: rtFar.texture }, uDim: { value: 1 } },
+    uniforms: { ...U, uCol: { value: new THREE.Vector3() }, uAlpha: { value: 0.15 }, uRim: { value: 0.5 }, uEdge: { value: 0 }, uBack: { value: 1 }, uMode: { value: 0 }, tNear: { value: rtNear.texture }, tFar: { value: rtFar.texture }, uDim: { value: 1 } },
     vertexShader: `varying vec3 vW; varying vec3 vN; varying float vZ; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); vec4 mv = viewMatrix*w; vZ = -mv.z; gl_Position = projectionMatrix*mv; }`,
     fragmentShader: /* glsl */`#include <packing>
-      uniform vec3 uCam, uCol; uniform float uAlpha, uRim, uFar, uOutside, uDim; uniform int uMode; uniform vec2 uRes; uniform sampler2D tNear, tFar;
+      uniform vec3 uCam, uCol; uniform float uAlpha, uRim, uEdge, uBack, uFar, uOutside, uDim; uniform int uMode; uniform vec2 uRes; uniform sampler2D tNear, tFar;
       varying vec3 vW; varying vec3 vN; varying float vZ;
       void main(){
         vec2 uv = gl_FragCoord.xy/uRes; float d = vZ/uFar; float dn = unpackRGBAToDepth(texture2D(tNear, uv)), df = unpackRGBAToDepth(texture2D(tFar, uv));
@@ -419,8 +456,11 @@ for (const k of LOBE_KEYS) {
         vec3 N = normalize(vN), V = normalize(uCam - vW); float ndv = abs(dot(N, V));
         float rim = pow(1.0 - ndv, 2.6);                                   // soft outline where the surface turns away
         vec3 L = normalize(V + vec3(0.2, 0.7, 0.1)); float diff = 0.72 + 0.28*max(dot(N, L), 0.0);
-        vec3 c = uCol*diff + rim*0.12;
-        float a = (uAlpha + uRim*rim)*uOutside*uDim;
+        float spec = uMode == 2 ? 0.16*pow(max(dot(N, L), 0.0), 28.0) : 0.0;
+        vec3 c = uCol*diff + rim*0.12 + spec;
+        // The back wall of a lobe is drawn denser than its front: it gives the lobe a body and an edge, and the airways and the tumour in front of it stay clear.
+        float wall = uMode == 0 ? uBack : 1.0;
+        float a = (uAlpha*wall + uRim*rim + uEdge*smoothstep(0.55, 0.9, 1.0 - ndv))*uOutside*uDim + spec;
         gl_FragColor = vec4(c, clamp(a, 0.0, 0.92));
       }` });
   lobeMats[k] = m; const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; lobeMeshes[k] = mesh; lungScenes[k[0]].add(mesh);
@@ -666,7 +706,7 @@ function focusOn(pos, zoom = 3.2) { orbit.target.copy(pos); orbit.dist35 = fitDi
 function applyLook() {
   const L = LOOKS[state.look];
   airwayMat.uniforms.uCol.value.copy(hex3(L.airway)); airwayMat.uniforms.uShade.value.copy(hex3(L.airwayShade));
-  for (const k of LOBE_KEYS) { const u = lobeMats[k].uniforms; u.uCol.value.copy(hex3(L.lobes[k])); u.uAlpha.value = L.lobeAlpha; u.uRim.value = L.lobeRim; }
+  const lung = LUNG_LEVELS[LUNG_LEVEL]; for (const k of LOBE_KEYS) { const u = lobeMats[k].uniforms; u.uCol.value.copy(hex3(L.lobes[k])); u.uAlpha.value = L.lobeAlpha + lung.alpha; u.uRim.value = L.lobeRim * lung.rim; u.uEdge.value = lung.edge; u.uBack.value = lung.back; }
   for (const m of [twigMat, strandMat]) { m.uniforms.uCol.value.copy(hex3(L.twig)); m.blendEquation = L.twigMode === 'max' ? THREE.MaxEquation : THREE.MinEquation; m.needsUpdate = true; }
   strandMat.uniforms.uCol.value.copy(hex3(L.twigMode === 'max' ? '#F1F5FF' : '#3D4658'));
   routeMat.color.set(L.route); nodeMat.uniforms.uCol.value.copy(hex3(L.node)); needleMat.uniforms.uCol.value.copy(hex3(L.needle));
@@ -676,8 +716,8 @@ function applyLook() {
 }
 function applyLayers() {
   airwayMesh.visible = state.layers.airway; twigMat.uniforms.uOn.value = state.layers.twigs ? 1 : 0; tubeMesh.visible = state.layers.twigs;
-  lesionGroup.visible = state.layers.findings; nodeMesh.visible = state.layers.nodes;
-  for (const l of labels) { const c = l.e.classList; if (c.contains('find')) l.visible = state.layers.findings; if (c.contains('name')) l.visible = state.layers.names; if (c.contains('node')) l.visible = state.layers.nodes; }
+  lesionGroup.visible = edgeGroup.visible = state.layers.findings; nodeMesh.visible = state.layers.nodes;
+  for (const l of labels) { const c = l.e.classList; if (c.contains('find') || c.contains('edge')) l.visible = state.layers.findings; if (c.contains('name')) l.visible = state.layers.names; if (c.contains('node')) l.visible = state.layers.nodes; }
   updateRouteObjects(); invalidate();
 }
 
@@ -699,13 +739,21 @@ function lobulatedGeo(seed) {
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); let m = 0; for (const q of c) m = Math.max(m, Math.exp(-7 * (1 - v.dot(q)))); const s = 0.72 + 0.3 * m; sh[i] = (1 - m) * 0.5; p.setXYZ(i, v.x * s, v.y * s, v.z * s); }
   g.computeVertexNormals(); g.setAttribute('aShade', new THREE.BufferAttribute(sh, 1)); return g;
 }
+// A spiculated mass: an uneven body (three noise scales, so no two sides match) and thin strands of uneven length that start on its surface.
+function massRadius(seed) { const w1 = wobble(seed, 4), w2 = wobble(seed + 5, 6), w3 = wobble(seed + 9, 6); const r = rng(seed + 1), ax = [0.82 + 0.3 * r(), 0.82 + 0.3 * r(), 0.82 + 0.3 * r()]; return (x, y, z) => (0.66 + 0.42 * w1(x, y, z, 1.5) + 0.26 * w2(x, y, z, 3.4) + 0.09 * w3(x, y, z, 7.5)) / Math.hypot(x / ax[0], y / ax[1], z / ax[2]); }
+function massGeo(seed) {
+  const g = new THREE.SphereGeometry(1, 64, 44); const p = g.getAttribute('position'); const rad = massRadius(seed); const sh = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const s = rad(x, y, z); sh[i] = clamp((0.66 - s) * 1.4, -0.2, 0.45); p.setXYZ(i, x * s, y * s, z * s); }
+  g.computeVertexNormals(); g.setAttribute('aShade', new THREE.BufferAttribute(sh, 1)); return g;
+}
 function spikesGeo(seed, count) {
-  const r = rng(seed); const pos = [], idx = [], shade = []; const up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), v = new THREE.Vector3();
+  const r = rng(seed + 3); const rad = massRadius(seed); const pos = [], idx = [], shade = []; const up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), v = new THREE.Vector3();
   for (let i = 0; i < count; i++) {
-    const y = 1 - (2 * (i + 0.5)) / count, rad = Math.sqrt(1 - y * y), th = i * 2.399963 + r() * 0.5; const d = new THREE.Vector3(Math.cos(th) * rad, y, Math.sin(th) * rad).normalize();
-    const len = 0.38 + r() * 0.62, base = 0.075 + r() * 0.06; const cone = new THREE.ConeGeometry(base, len, 6, 1, true); cone.translate(0, len / 2 + 0.6, 0); q.setFromUnitVectors(up, d);
+    const d = new THREE.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1); if (d.lengthSq() < 0.05) d.set(0, 1, 0); d.normalize();
+    const start = rad(d.x, d.y, d.z) - 0.08, len = Math.max(0.1, Math.min(0.14 + 0.75 * r() * r(), 1.05 - start)), base = 0.03 + r() * 0.045; const cone = new THREE.ConeGeometry(base, len, 5, 1, true); cone.translate(0, len / 2 + start, 0);
+    q.setFromUnitVectors(up, d.clone().add(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.5)).normalize());
     const cp = cone.getAttribute('position'), ci = cone.getIndex(), off = pos.length / 3;
-    for (let k = 0; k < cp.count; k++) { v.fromBufferAttribute(cp, k); const t = clamp((v.y - 0.6) / len, 0, 1); v.applyQuaternion(q); pos.push(v.x, v.y, v.z); shade.push(-0.25 * t); }
+    for (let k = 0; k < cp.count; k++) { v.fromBufferAttribute(cp, k); const t = clamp((v.y - start) / len, 0, 1); v.applyQuaternion(q); pos.push(v.x, v.y, v.z); shade.push(-0.25 * t); }
     for (let k = 0; k < ci.count; k++) idx.push(ci.getX(k) + off);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.setAttribute('aShade', new THREE.Float32BufferAttribute(shade, 1)); return g;
@@ -728,7 +776,7 @@ function buildLesion(f) {
   const mesh = (geo, mat, s = 1, order = 0) => { const m = new THREE.Mesh(geo, mat); m.scale.setScalar(s); m.renderOrder = order; lesionMats.push(mat); g.add(m); parts.push(m); return m; };
   if (type === 'solid') mesh(blob(seed, 0.05, 1.6), litMaterial({ color: L.lesion }));
   else if (type === 'lobulated') mesh(lobulatedGeo(seed), litMaterial({ color: L.lesion }));
-  else if (type === 'spiculated') { mesh(blob(seed, 0.1, 2.4), litMaterial({ color: L.lesion }), 0.66); mesh(spikesGeo(seed, 34), litMaterial({ color: L.lesion })); }
+  else if (type === 'spiculated') { mesh(massGeo(seed), litMaterial({ color: L.lesion })); mesh(spikesGeo(seed, 64), litMaterial({ color: L.lesion })); }
   else if (type === 'partsolid') { mesh(blob(seed, 0.08, 2), litMaterial({ color: L.lesion }), 0.5); mesh(blob(seed + 1, 0.06, 1.7), litMaterial({ color: hazeCol, haze: true, alpha: 0.42 }), 1, 2); mesh(blob(seed + 2, 0.05, 1.5), litMaterial({ color: hazeCol, haze: true, alpha: 0.3 }), 0.8, 1); }
   else if (type === 'groundglass') { mesh(blob(seed + 1, 0.07, 1.7), litMaterial({ color: hazeCol, haze: true, alpha: 0.34 }), 1, 3); mesh(blob(seed + 2, 0.06, 1.5), litMaterial({ color: hazeCol, haze: true, alpha: 0.26 }), 0.78, 2); mesh(blob(seed + 3, 0.05, 1.3), litMaterial({ color: hazeCol, haze: true, alpha: 0.2 }), 0.55, 1); }
   else if (type === 'cavitary') mesh(craterGeo(seed), litMaterial({ color: L.lesion }));
@@ -825,7 +873,7 @@ const tour = {
   plan: null, t: 0, playing: false, saved: null, lastClock: 0,
   duration() { return this.ensure().total; },
   ensure() {
-    const key = [state.route, JSON.stringify(state.lesions), view.w, view.h, state.look].join('|'); if (this.plan && this.plan.key === key) return this.plan;
+    const key = [state.route, tumourCode(state.tumour), view.w, view.h, state.look].join('|'); if (this.plan && this.plan.key === key) return this.plan;
     const r = currentRoute(); const plan = { key, route: r, total: T_ORBIT, hasFlight: false };
     if (r && routeCurve) {
       const L = routeCurve.getLength(); const n = Math.max(8, Math.ceil(L / 0.0005)); const P = routeCurve.getSpacedPoints(n); const ds = L / n;
@@ -895,7 +943,7 @@ const tour = {
       out.caption = tt < 2.2 ? `The camera stops and turns to finding ${r.id}. The wall of the airway is shown as glass.` : `The needle goes ${r.needleMm} mm in a straight line through the wall to finding ${r.id}.`;
     } else {                        // --- plain stop
       out.phase = 'stop'; out.quat.copy(f.quat);
-      out.caption = r.kind === 'segment' ? (r.message || `The view down the bronchus of segment ${r.id}.`) : `${r.message}.`;
+      out.caption = r.kind === 'segment' ? (r.message || `The view down the bronchus of segment ${r.id}.`) : `${r.message}. The bronchoscope stops here, ${fmt(r.distanceFromEndMm, 0)} mm before finding ${r.id}.`;
     }
     return out;
   },
@@ -941,7 +989,7 @@ const tour = {
   ui() {
     const total = this.plan ? this.plan.total : 30; $('#tourTime').value = this.t; $('#tourClock').textContent = `${this.t.toFixed(1)} / ${total.toFixed(0)} s`;
     const b = $('#tourPlay'); b.textContent = this.playing ? 'Pause' : (tourActive && this.t > 0 && this.t < total - 0.01 ? 'Continue' : 'Play tour'); b.setAttribute('aria-pressed', this.playing ? 'true' : 'false');
-    $('#tourEnd').disabled = !tourActive;
+    $('#tourEnd').disabled = !tourActive; document.body.classList.toggle('touring', tourActive);   // the tour bar stays on the picture during the tour
   },
 };
 $('#tourPlay').addEventListener('click', () => (tour.playing ? tour.pause() : tour.play()));
@@ -949,6 +997,37 @@ $('#tourEnd').addEventListener('click', () => tour.end());
 $('#tourTime').addEventListener('input', (e) => { const t = parseFloat(e.target.value); tour.playing = false; tour.seek(t); });
 /** Call after anything changes that the tour depends on (route, lesion edit, window size). */
 function tourChanged() { tour.plan = null; if (tourActive) { const t = tour.t; tour.ensure(); tour.seek(Math.min(t, tour.plan.total)); } else { tour.ensure(); tour.ui(); } }
+
+// ===== 45_chrome.js =====
+// ---------------------------------------------------------------- chrome: what stands on the picture besides the model
+// The picture shows almost only the lungs. This one object says what else is on it. setChrome() writes it to <body> as
+// data-menu, data-voice-panel and data-prompt, and the style sheet shows and hides the parts.
+//   menu:       'closed' = only the handle at the top right; 'open' = the buttons, the tour bar and the buttons of the hand control
+//   voicePanel: 'compact' = the ball of Oxia and a few lines of text; 'full' = the whole voice box
+//   prompt:     'large' until the hand control has seen the first hand (camera picture, status text and hand cursor at twice their size), then 'small'
+const chrome = { menu: 'closed', voicePanel: 'compact', prompt: 'large' };
+const MENU_PARTS = '#menuBtn,#viewbtns,#tourbar,#gx', MENU_CLOSE_MS = 5000;
+let menuTimer = 0;
+/** The menu closes by itself MENU_CLOSE_MS after the last use of one of its parts. */
+function armMenu() { clearTimeout(menuTimer); if (chrome.menu === 'open') menuTimer = setTimeout(() => setChrome({ menu: 'closed' }), MENU_CLOSE_MS); }
+function setChrome(change) {
+  const focused = document.activeElement;
+  Object.assign(chrome, change); for (const [k, v] of Object.entries(chrome)) document.body.dataset[k] = v;
+  $('#menuBtn').setAttribute('aria-expanded', String(chrome.menu === 'open'));
+  const vb = $('#voiceBtn'); if (vb) vb.setAttribute('aria-pressed', String(chrome.voicePanel === 'full'));
+  if (focused && focused !== document.body && !focused.getClientRects().length) $('#menuBtn').focus({ preventScroll: true });   // the focus was on a button that is hidden now
+  armMenu();
+}
+/** The keyboard focus for a button that may be inside the closed menu: the handle takes it then. */
+const focusInMenu = (e) => (e.getClientRects().length ? e : $('#menuBtn')).focus({ preventScroll: true });
+{
+  $('#menuBtn').addEventListener('click', () => setChrome({ menu: chrome.menu === 'open' ? 'closed' : 'open' }));
+  const inMenu = (e) => e.target.closest && e.target.closest(MENU_PARTS);
+  for (const type of ['pointerdown', 'pointermove', 'keydown', 'focusin', 'input']) document.addEventListener(type, (e) => { if (inMenu(e)) armMenu(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chrome.menu === 'open' && inMenu(e)) { setChrome({ menu: 'closed' }); $('#menuBtn').focus({ preventScroll: true }); } });
+  setChrome({});
+  window.__chrome = { state: () => ({ ...chrome }), set: (change) => { setChrome(change); return { ...chrome }; } };
+}
 
 // ===== 50_ui.js =====
 // ---------------------------------------------------------------- panel
@@ -959,7 +1038,7 @@ function renderFindings() {
   for (const f of FIND) {
     const st = state.lesions[f.id], d = DEFAULT_LESIONS[f.id], r = ROUTES[f.id]; const edited = st.type !== d.type || st.longMm !== d.longMm; const open = state.editing === f.id;
     const card = el('div', { class: 'card' + (state.route === f.id ? ' sel' : ''), id: 'card-' + f.id });
-    card.append(el('h3', {}, el('span', { class: 'fid', text: f.id }), f.text));
+    card.append(el('h3', {}, el('span', { class: 'fid', text: f.id }), tumourText()));
     const chips = el('div', {}, el('span', { class: 'chip', text: 'Place in the lobe: drawn by rule' }), el('span', { class: 'chip', text: `Shown: ${LESION_TYPES[st.type].name.toLowerCase()}, ${st.longMm} × ${fmt(shortOf(f))} mm` }));
     if (edited) chips.append(el('span', { class: 'chip gen', text: 'edited' })); card.append(chips);
     for (const a of f.assumed) card.append(el('p', { class: 'small', text: a, style: 'margin-top:6px' }));
@@ -1047,13 +1126,104 @@ function setRoute(id) { if (id != null && !(id in ROUTES)) return; state.route =
 function selectSegment(id) { if (id != null && !SEG.some((s) => s.id === id)) return; setSegment(id); renderSegments(); writeHash(); if (id && !tourActive) { const s = SEG.find((x) => x.id === id); if (zoomFactor() < 1.5) focusOn(V3(s.label), 2.2); } }
 function selectNode(i) { state.node = i; if (i != null && !state.layers.nodes) setLayer('nodes', true); renderNode(); if (i != null) $('#hNodes').scrollIntoView({ block: 'nearest' }); }
 function selectFinding(id) { if (tourActive) tour.end(); const info = lesionInfo[id]; focusOn(info.pos, clamp(0.018 / info.radius * 4.2, 2.6, 6)); const c = $('#card-' + id); if (c) c.scrollIntoView({ block: 'nearest' }); }
-function editLesion(id, change, rerender = true) {
-  const st = state.lesions[id]; if (!st) return; if (change.type && change.type in LESION_TYPES) st.type = change.type; if (change.longMm != null) st.longMm = clamp(Math.round(change.longMm), SIZE_MIN, SIZE_MAX);
-  rebuildLesions(); tourChanged(); writeHash(); if (rerender) renderFindings();
-  if (state.focus) { renderFocus(); applyCamera(); }   // focus mode: the text and the zoom range follow the new size
-}
-window.addEventListener('hashchange', () => { const before = JSON.stringify([state.look, state.layers, state.route, state.lesions, state.segment]); readHash(); if (before === JSON.stringify([state.look, state.layers, state.route, state.lesions, state.segment])) return; applyLook(); applyLayers(); setSegment(state.segment); renderAll(); tourChanged(); });
+/** Size and type of the finding: a change of the tumour. */
+function editLesion(id, change, rerender = true) { if (id === F.id) applyTumour({ type: change.type, sizeMm: change.longMm }, rerender); }
+window.addEventListener('hashchange', () => { const before = JSON.stringify([state.look, state.layers, state.route, state.segment]); readHash(); if (before === JSON.stringify([state.look, state.layers, state.route, state.segment])) return; applyLook(); applyLayers(); setSegment(state.segment); renderAll(); tourChanged(); });
 function renderAll() { renderFindings(); renderRoute(); renderLayers(); renderLooks(); renderSegments(); renderNode(); renderAbout(); }
+
+// ===== 54_tumour.js =====
+// ---------------------------------------------------------------- the tumour: facts, texts, the one function that changes it, the form
+// state.tumour = { lobe, zone, sizeMm, type } (see 00_core.js). tumourFacts() joins it with the case record; every text about the
+// tumour (finding card, form, focus bar, Oxia) is built from these facts, so no text holds a copy of the lobe, the size or the segment.
+const NEAR_SURFACE_MM = 10;   // an edge this near to the lobe surface gets the sentence about pneumothorax (an assumption of this page, not a published limit)
+const ACROSS = { RUL: 'LUL', RML: 'LUL', RLL: 'LLL', LUL: 'RUL', LLL: 'RLL' };   // the lobe that the form takes when the side changes
+const sideOf = (lobe) => DATA.lobes.find((l) => l.id === lobe).side;
+const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
+function tumourFacts() {
+  const t = state.tumour, r = ROUTES[F.id], s = SEG.find((x) => x.id === F.segment), edgeMm = Math.max(0, Math.round((F.distToLobeSurfaceMm - t.sizeMm / 2) * 10) / 10);
+  return { id: F.id, ...t, seg: F.segment, segWord: s ? s.word : null, edgeMm, nearSurface: edgeMm <= NEAR_SURFACE_MM, reachable: !!r.reachable, needleMm: r.needleMm, stopMm: r.distanceFromEndMm, scope: RP.scopeDiameterMm.value };
+}
+function tumourText() { const t = state.tumour; return `${cap(lobeName(t.lobe))}, ${ZONES[t.zone].word}, ${t.sizeMm} mm, ${LESION_TYPES[t.type].name.toLowerCase()}`; }
+// "Lobe surface" and not "chest wall": the nearest surface can be a fissure, the border to the next lobe.
+const EDGE_TEXT = {
+  en: (k, mm = 'mm') => (k.edgeMm > 0 ? `Its edge is ${fmt(k.edgeMm)} ${mm} from the lobe surface.` : 'It touches the lobe surface.'),
+  zh: (k) => (k.edgeMm > 0 ? `它的边缘距离肺叶表面 ${fmt(k.edgeMm)} 毫米。` : '它贴着肺叶表面。'),
+};
+const RISK_TEXT = {
+  en: 'A needle path this near the lobe surface, which is covered by the pleura, the thin skin of the lung, carries a higher risk of pneumothorax: air leaks into the space between the lung and the chest wall.',
+  zh: '穿刺针的路径离肺叶表面这么近，而肺叶表面盖着一层薄膜，叫胸膜，所以发生气胸的风险比较高：气胸就是空气漏进肺和胸壁之间的间隙。',
+};
+
+// ---------------------------------------------------------------- focus mode: the line from the tumour to the nearest point of the lobe surface
+const edgeGroup = new THREE.Group(); sceneOverlay.add(edgeGroup); const edgeMat = new THREE.MeshBasicMaterial({ color: '#FFFFFF', depthTest: false, depthWrite: false });
+const surfacePoints = {}; let edgeLabel = null;
+/** The point of the lobe surface nearest to the tumour centre (every triangle of the lobe is tested once per case). */
+function surfacePoint() {
+  const id = `${state.tumour.lobe}-${state.tumour.zone}`; if (surfacePoints[id]) return surfacePoints[id];
+  const { position: p, index } = GLB['lobe_' + state.tumour.lobe], c = V3(F.pos), tri = new THREE.Triangle(), q = new THREE.Vector3(), best = new THREE.Vector3(); let d = Infinity;
+  for (let i = 0; i < index.length; i += 3) { tri.a.fromArray(p, index[i] * 3); tri.b.fromArray(p, index[i + 1] * 3); tri.c.fromArray(p, index[i + 2] * 3); tri.closestPointToPoint(c, q); const dq = q.distanceToSquared(c); if (dq < d) { d = dq; best.copy(q); } }
+  return (surfacePoints[id] = best);
+}
+/** From the edge of the tumour (its radius is half the size) to the lobe surface. meshMm is the distance measured in the page; the label shows the one of the data file. */
+function edgeLine() { const c = V3(F.pos), to = surfacePoint(), meshMm = to.distanceTo(c) / MM; return { from: c.clone().lerp(to, Math.min(1, state.tumour.sizeMm / 2 / meshMm)), to, meshMm }; }
+function drawEdge() {
+  for (const o of [...edgeGroup.children]) { o.geometry.dispose(); edgeGroup.remove(o); } removeLabels('edge'); edgeLabel = null; invalidate(); if (!state.focus) return;
+  const k = tumourFacts(), { from, to } = edgeLine(), len = from.distanceTo(to);
+  for (const p of [from, to]) { const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0005, 12, 8), edgeMat); dot.position.copy(p); edgeGroup.add(dot); }
+  if (len > 0) { const g = new THREE.CylinderGeometry(0.00018, 0.00018, len, 6); g.translate(0, len / 2, 0); const m = new THREE.Mesh(g, edgeMat); m.position.copy(from); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize()); edgeGroup.add(m); }
+  const l = edgeLabel = addLabel(k.edgeMm > 0 ? `${fmt(k.edgeMm)} mm to the lobe surface` : 'touches the lobe surface', to, 'edge'); l.from = V3(F.pos); l.visible = edgeGroup.visible = state.layers.findings;
+}
+// The label stands beside the end of the line, on the side away from the tumour, so it does not cover the line.
+hooks.beforeFrame.push(() => { if (!edgeLabel) return; const side = edgeLabel.pos.clone().project(camera).x < edgeLabel.from.clone().project(camera).x ? -1 : 1; edgeLabel.e.style.translate = `calc(${side * 50}% + ${side * 12}px) 0`; });
+
+// ---------------------------------------------------------------- the one function that changes the tumour
+function saveTumour() {
+  const code = tumourCode(state.tumour), isDefault = code === tumourCode(TUMOUR_DEFAULT), u = new URL(location.href);
+  try { if (isDefault) localStorage.removeItem(TUMOUR_KEY); else localStorage.setItem(TUMOUR_KEY, code); } catch (e) { /* private mode: the address still carries the tumour */ }
+  if (isDefault) u.searchParams.delete('tumour'); else u.searchParams.set('tumour', code); if (u.href !== location.href) history.replaceState(null, '', u);
+}
+/** `change` holds the parts of the tumour that change. Returns false, and changes nothing, when the result is not a tumour of the model. */
+function applyTumour(change, card = true) {
+  const next = tumourOf({ ...state.tumour, ...Object.fromEntries(Object.entries(change).filter(([, v]) => v != null)) }); if (!next) return false;
+  const moved = next.lobe !== state.tumour.lobe || next.zone !== state.tumour.zone; if (moved && tourActive) tour.end();
+  state.tumour = next; setCase(next); saveTumour();
+  rebuildLesions(); tourChanged(); if (card) renderFindings(); renderRoute(); renderTumour();
+  if (state.focus && moved) setFocus(state.focus, true); else if (state.focus) { renderFocus(); applyCamera(); }
+  return true;
+}
+
+// ---------------------------------------------------------------- the form "Tumour" (for the doctor; opened from the menu)
+const tumourUi = { box: null, btn: null };
+function renderTumour() {
+  const b = tumourUi.box, t = state.tumour, k = tumourFacts(), side = sideOf(t.lobe), lobe = b.querySelector('#tuLobe');
+  b.querySelector('#tuSide').value = side;
+  if (lobe.dataset.side !== side) { lobe.dataset.side = side; lobe.replaceChildren(...DATA.lobes.filter((l) => l.side === side).map((l) => el('option', { value: l.id, text: cap(l.name.replace(/^\w+ /, '')) }))); }
+  lobe.value = t.lobe; b.querySelector('#tuZone').value = t.zone; b.querySelector('#tuType').value = t.type; b.querySelector('#tuSize').value = t.sizeMm; b.querySelector('.tu-mm').textContent = `${t.sizeMm} mm`;
+  b.querySelector('.tu-text').textContent = `${k.id}: ${tumourText()}.`;
+  b.querySelector('.tu-facts').textContent = `Segment ${k.seg}${k.segWord ? ` (${k.segWord})` : ''}. ${EDGE_TEXT.en(k)} ` + (k.reachable ? `The bronchoscope reaches it with a ${fmt(k.needleMm)} mm needle.` : `The bronchoscope stops ${fmt(k.stopMm, 0)} mm before it in this model.`);
+  b.querySelector('#tuReset').disabled = tumourCode(t) === tumourCode(TUMOUR_DEFAULT);
+}
+{
+  const field = (label, control) => el('label', { class: 'half' }, el('span', { text: label }), control);
+  const pick = (id, options, key) => el('select', { id, onchange: (e) => applyTumour({ [key]: e.target.value }) }, options.map(([value, text]) => el('option', { value, text })));
+  const open = (on = tumourUi.box.hidden) => { tumourUi.box.hidden = !on; tumourUi.btn.setAttribute('aria-expanded', String(on)); if (on) { renderTumour(); $('#tuSide').focus({ preventScroll: true }); } else focusInMenu(tumourUi.btn); };
+  const copied = el('span', { class: 'small', role: 'status' });
+  tumourUi.box = el('form', { id: 'tumourBox', 'aria-labelledby': 'tuTitle', hidden: true, onsubmit: (e) => e.preventDefault() },
+    el('div', { class: 'tu-head' }, el('h2', { id: 'tuTitle', text: 'Tumour' }), el('button', { type: 'button', id: 'tuClose', text: 'Close', onclick: () => open(false) })),
+    field('Side', el('select', { id: 'tuSide', onchange: (e) => { if (e.target.value !== sideOf(state.tumour.lobe)) applyTumour({ lobe: ACROSS[state.tumour.lobe] }); } }, el('option', { value: 'R', text: 'Right lung' }), el('option', { value: 'L', text: 'Left lung' }))),
+    field('Lobe', pick('tuLobe', [], 'lobe')),
+    field('Depth from the hilum', pick('tuZone', Object.entries(ZONES).map(([k, z]) => [k, z.name]), 'zone')),
+    field('Type', pick('tuType', Object.entries(LESION_TYPES).map(([k, v]) => [k, v.name]), 'type')),
+    el('label', {}, el('span', {}, `Size (${FORM_SIZE.min} to ${FORM_SIZE.max} mm): `, el('strong', { class: 'tu-mm' })), el('input', { type: 'range', id: 'tuSize', min: FORM_SIZE.min, max: FORM_SIZE.max, step: 1, oninput: (e) => applyTumour({ sizeMm: +e.target.value }) })),
+    el('p', { class: 'tu-text' }), el('p', { class: 'small tu-facts', role: 'status' }),
+    el('div', { class: 'tu-head' }, el('button', { type: 'button', id: 'tuReset', text: 'Back to the example', onclick: () => applyTumour(TUMOUR_DEFAULT) }),
+      el('button', { type: 'button', id: 'tuCopy', text: 'Copy link', onclick: () => (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(() => { copied.textContent = 'Copied.'; }, () => { copied.textContent = 'Copy the address of the page.'; }) }), copied));
+  tumourUi.box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); open(false); } });
+  tumourUi.btn = el('button', { type: 'button', id: 'tumourBtn', title: 'For the doctor: set the lobe, the depth, the size and the type of the tumour', 'aria-expanded': 'false', 'aria-controls': 'tumourBox', text: 'Tumour', onclick: () => open() });
+  $('#viewbtns').append(tumourUi.btn); $('#stage').append(tumourUi.box);
+  saveTumour(); renderTumour();
+  window.__tumour = { open: (on = true) => { open(on); return !tumourUi.box.hidden; } };
+}
 
 // ===== 55_focus.js =====
 // ---------------------------------------------------------------- focus mode: the camera stays on one finding
@@ -1061,8 +1231,9 @@ function renderAll() { renderFindings(); renderRoute(); renderLayers(); renderLo
 // (mouse, touch, keys, hand gestures) turns the view around the finding or zooms on it, and nothing can move it away
 // (see applyCamera). The view from before comes back when the mode ends.
 const focusUi = { bar: null, btn: null, scale: null, saved: null };
-function setFocus(id) {
-  if (id != null && !lesionInfo[id]) return; if (id === state.focus) return;
+/** `again`: the finding has moved (another lobe or depth), so the mode looks for its clearest view once more. */
+function setFocus(id, again = false) {
+  if (id != null && !lesionInfo[id]) return; if (id === state.focus && !again) return;
   if (id) {
     if (tourActive) tour.end();
     if (!state.focus) focusUi.saved = { az: orbit.az, pol: orbit.pol, dist35: orbit.dist35, target: orbit.target.toArray() };
@@ -1092,8 +1263,8 @@ function clearestView(id) {
 function renderFocus() {
   const id = state.focus, f = id && FIND.find((x) => x.id === id); document.body.classList.toggle('focusmode', !!id);
   focusUi.bar.hidden = !id; routeGroup.visible = needleGroup.visible = !id;   // the route is another subject: not shown in the focus mode
-   focusUi.btn.setAttribute('aria-pressed', id ? 'true' : 'false'); focusUi.btn.textContent = id ? 'Exit focus' : 'Focus ' + FIND[0].id;
-  if (f) { const st = state.lesions[id]; focusUi.bar.querySelector('.fx-title').textContent = `Focus: finding ${id}`; focusUi.bar.querySelector('.fx-text').textContent = `${lobeName(f.lobe).replace(/^./, (ch) => ch.toUpperCase())}, ${st.longMm} × ${fmt(shortOf(f))} mm, ${LESION_TYPES[st.type].name.toLowerCase()}. The view stays on this finding.`; }
+   focusUi.btn.setAttribute('aria-pressed', id ? 'true' : 'false'); focusUi.btn.textContent = id ? 'Exit focus' : 'Focus ' + FIND[0].id; drawEdge();
+  if (f) { const k = tumourFacts(); focusUi.bar.querySelector('.fx-title').textContent = `Focus: finding ${id}`; focusUi.bar.querySelector('.fx-text').textContent = `${cap(lobeName(k.lobe))}, ${ZONES[k.zone].word}, ${k.sizeMm} × ${fmt(shortOf(f))} mm, ${LESION_TYPES[k.type].name.toLowerCase()}. ${EDGE_TEXT.en(k)} ${k.nearSurface ? RISK_TEXT.en + ' ' : ''}The view stays on this finding.`; }
 }
 {
   focusUi.btn = el('button', { type: 'button', id: 'focusBtn', title: 'Keep the camera on the finding, for the talk about it', 'aria-pressed': 'false', onclick: () => setFocus(state.focus ? null : FIND[0].id) });
@@ -1108,8 +1279,8 @@ function renderFocus() {
 
 // ===== 57_howto.js =====
 // ---------------------------------------------------------------- "How to use this page": a popup for the first visit
-// Shown once per browser (localStorage 'lungHowToSeen'); the button "How to" opens it again. It is not shown in the film
-// mode and not in an automated browser (navigator.webdriver: the tests and the film recorder), which open it by the hook.
+// Shown once per browser (localStorage 'lungHowToSeen'); the button "How to" opens it again. It is not shown in an
+// automated browser (navigator.webdriver: the tests), which opens it by the hook.
 const howTo = { dlg: null, key: 'lungHowToSeen',
   seen() { try { return localStorage.getItem(this.key) === '1'; } catch (e) { return false; } },
   /** The steps of a page without hand control: mouse, touch and keys. */
@@ -1117,10 +1288,10 @@ const howTo = { dlg: null, key: 'lungHowToSeen',
     ['Turn', touch ? 'Drag with one finger on the model.' : 'Drag with the mouse on the model. The arrow keys also turn it.'],
     ['Zoom', touch ? 'Pinch with two fingers.' : 'Use the mouse wheel, or the keys + and −.'],
     ['Move', touch ? 'Drag with two fingers.' : 'Drag with the right mouse button, or hold Shift and drag.'],
-    ['Views', 'The buttons Front, Back, Right and Left show the lungs from that side. Right and left are the patient\'s sides.'],
+    ['Menu', 'The button at the top right opens the buttons. Front, Back, Right and Left show the lungs from that side. Right and left are the patient\'s sides.'],
     ...(f ? [[`Finding ${f.id}`, `The red label ${f.id} marks the finding of the report. "Focus ${f.id}" keeps the view on it: turning and zooming then stay on the finding. "Exit focus" goes back.`]] : []),
-    ['Guided tour', '"Play tour" flies along the bronchoscope route, from the windpipe to the finding. You can pause it or drag the slider.'],
-    ['Voice', 'Press "Voice", then "Start listening". Ask the assistant, Oxia: "Where is it?", "How big is it?", "Is it dangerous?", or say "Go there", "Rotate", "Zoom in". English and Chinese are understood, and the page answers aloud.'],
+    ['Guided tour', '"Play tour" flies along the bronchoscope route, from the windpipe to the finding, or to the place where the bronchoscope stops. You can pause it or drag the slider.'],
+    ['Voice', 'Tap the ball of Oxia at the lower left: a chime sounds, and Oxia listens to one request. Then the microphone is off again. Ask the assistant, Oxia: "Where is it?", "How big is it?", "What kind is it?", "Is it dangerous?". Or say: "Go there", "Rotate", "Zoom in", "Zoom out", "Reset", "Show menu". English and Chinese are understood, and the page answers aloud.'],
     ['Side panel', (touch ? 'Below the model' : 'On the right') + ': the finding and its size, the route, the layers (lobes, airways, names) and the looks.'],
   ]; },
   /** The steps of a page with hand control: they teach the hand gestures, each with its drawing (third entry). */
@@ -1131,7 +1302,7 @@ const howTo = { dlg: null, key: 'lungHowToSeen',
     ['Let go', 'Open the fingers. The model stays. Move the hand back, pinch again, and turn further.', 'release'],
     ['Zoom', 'Pinch with both hands. Hands apart = zoom in, hands together = zoom out. Both hands moved the same way = rotate.', 'zoom2'],
     ['Zoom, one hand', 'Touch the thumb with the middle finger and keep the index finger straight. Hand up = zoom in, hand down = zoom out.', 'zoom1'],
-    ...(f ? [[`Finding ${f.id}`, `Press "Focus ${f.id}". The view then stays on the finding, and every gesture turns or zooms around it.`, null]] : []),
+    ['Talk to Oxia', 'Bring both open palms together, like one clap. After the chime, ask one question or give one command.' + (f ? ` "Go there" shows the finding ${f.id}.` : ''), 'palms'],
   ]; },
   open() {
     const touch = window.matchMedia('(pointer:coarse)').matches, G = window.__gesture, hands = !!(G && G.drawing), f = FIND[0], d = this.dlg;
@@ -1139,8 +1310,8 @@ const howTo = { dlg: null, key: 'lungHowToSeen',
     d.querySelector('h2').textContent = hands ? 'Control the model with your hand' : 'How to use this page';
     d.querySelector('.howto-intro').textContent = hands ? 'The camera sees your hand, and the 3D model follows it. The camera picture is processed inside this browser; no video leaves your device.'
       : 'A 3D picture of the lungs and airways with the finding of the report. It is an illustration, not a diagnosis.';
-    d.querySelector('ol').replaceChildren(...steps.map(([h, t, g]) => el('li', {}, hands ? (g ? G.drawing(g) : el('span', { class: 'howto-nodraw', 'aria-hidden': 'true', text: f ? f.id : '' })) : null, el('strong', { text: h }), el('span', { text: t }))));
-    d.querySelector('.howto-note').textContent = hands ? 'The button "Gestures" in the hand control box shows these drawings again. Mouse and touch also work. This is an illustration, not a diagnosis.' : 'The button "How to" opens this again.';
+    d.querySelector('ol').replaceChildren(...steps.map(([h, t, g]) => el('li', {}, hands ? G.drawing(g) : null, el('strong', { text: h }), el('span', { text: t }))));
+    d.querySelector('.howto-note').textContent = hands ? 'You can also ask Oxia: "Where is it?", "Zoom in", "Show menu", "Stop hand control". Mouse and touch also work. For the doctor: "Tumour" in the menu sets the lobe, the depth, the size and the type of the tumour. This is an illustration, not a diagnosis.' : 'For the doctor: "Tumour" in the menu sets the lobe, the depth, the size and the type of the tumour. "How to" in the menu opens this again.';
     const running = hands && G.state().running; d.querySelector('#howToStart').hidden = !hands || running; d.querySelector('#howToOk').textContent = hands && !running ? 'Later' : 'Got it'; d.querySelector('#howToOk').classList.toggle('primary', !hands || running);
     if (!d.open) d.showModal(); d.querySelector(hands && !running ? '#howToStart' : '#howToOk').focus({ preventScroll: true }); d.scrollTop = 0;   // a long list on a phone starts at its top
   },
@@ -1158,22 +1329,30 @@ const howTo = { dlg: null, key: 'lungHowToSeen',
   document.body.append(howTo.dlg);
   $('#viewbtns').append(el('button', { type: 'button', id: 'howToBtn', title: 'How to use this page', text: 'How to', onclick: () => howTo.open() }));
   // First visit: the popup opens when the activation screen (see the voice part) is left with "Start without voice".
-  howTo.auto = () => { if (!document.body.classList.contains('filmmode') && !howTo.seen()) howTo.open(); };
+  howTo.auto = () => { if (!howTo.seen()) howTo.open(); };
 }
 
 // ===== 58_voice.js =====
 // ---------------------------------------------------------------- voice: spoken questions and commands, spoken answers
 // Speech recognition (speech -> text) and speech synthesis (text -> speech) are the Web Speech API of the browser.
 // The text is matched against fixed word patterns (an "intent" is what the speaker wants: a question or a command).
-// While listening is on, Oxia reacts to every question and command it hears; you do not need to say its name. The answers are built by fixed rules from the report text and the model data of the page; no language model is used.
+// The microphone is off until somebody asks for it (see voice.setMic): then Oxia takes one request and turns it off again. The answers are built by fixed rules from the report text and the model data of the page; no language model is used.
 // English and Chinese are understood. The answer uses the language of the question.
-const voice = { box: null, btn: null, rec: null, on: false, speaking: false, lang: /^zh/i.test(navigator.language || '') ? 'zh' : 'en', speak: true, anim: 0, awakeUntil: 0, ignored: 0, gate: false, woken: null, running: false, auto: false, wakes: 0, wakeEl: null, wakeTimer: 0, ac: null, hearTimer: 0, log: [], lastError: null,
+// mic: 'off' | 'wake' (the activation screen waits for the name) | 'once' (one request, then off) | 'always' (the choice "Keep listening"). Only voice.setMic() changes it.
+const voice = { box: null, btn: null, rec: null, mic: 'off', get on() { return this.mic !== 'off'; }, source: '', onceTimer: 0, speaking: false, lang: /^zh/i.test(navigator.language || '') ? 'zh' : 'en', speak: true, anim: 0, awakeUntil: 0, ignored: 0, gate: false, woken: null, running: false, auto: false, wakes: 0, wakeEl: null, wakeTimer: 0, ac: null, hearTimer: 0, log: [], lastError: null,
   SR: window.SpeechRecognition || window.webkitSpeechRecognition || null, TTS: 'speechSynthesis' in window ? window.speechSynthesis : null };
 const VOICE_ZH = { lobes: { RUL: '右肺上叶', RML: '右肺中叶', RLL: '右肺下叶', LUL: '左肺上叶', LLL: '左肺下叶' },
   segs: { apical: '尖段', posterior: '后段', anterior: '前段', lateral: '外侧段', medial: '内侧段', superior: '背段', apicoposterior: '尖后段', 'superior lingular': '上舌段', 'inferior lingular': '下舌段', 'medial basal': '内基底段', 'anterior basal': '前基底段', 'lateral basal': '外基底段', 'posterior basal': '后基底段', anteromedial: '前内基底段', 'anteromedial basal': '前内基底段' },
   types: { solid: '实性、边缘光滑', spiculated: '实性、有毛刺', lobulated: '实性、分叶状', partsolid: '部分实性', groundglass: '磨玻璃', cavitary: '有空洞', calcified: '钙化' } };
 /** The intents, in the order of the test. A text can hold several ("go there, rotate, zoom in"): they run in the order in which they were said. */
 const VOICE_INTENTS = [
+  ['tumour', /(show|put|move|set|place)\b.*\b(right|left) (upper|middle|lower)\b.*|(显示|放到|移到|设为|换成|改成).*[左右]肺?[上中下]叶.*/],
+  ['menuoff', /(隐藏|关闭|收起|关掉)菜单|(hide|close) (the )?(menu|buttons)/],
+  ['menuon', /(显示|打开|展开)菜单|(show|open) (the )?(menu|buttons)/],
+  ['paneloff', /(隐藏|关闭|收起|关掉)语音(面板|窗口)?|(hide|close) (the )?voice( panel| box)?/],
+  ['panelon', /(显示|打开|展开)语音(面板|窗口)?|(show|open) (the )?voice( panel| box)?/],
+  ['handsoff', /(停止|关闭|关掉|暂停|结束|停)手势(控制|识别)?|(stop|end|pause|turn off|switch off|disable) (the )?(hand|gesture)s?\b( control| tracking| gestures?)?/],
+  ['handson', /(开始|打开|启动|开启|恢复)手势(控制|识别)?|(start|resume|turn on|switch on|enable) (the )?(hand|gesture)s?\b( control| tracking| gestures?)?/],
   ['stop', /停|别说|安静|\bstop\b|\bquiet\b|\bsilence\b/],
   ['help', /帮助|你能做什么|可以问什么|怎么用|\bhelp\b|what can (you|i)/],
   ['tour', /导览|路线|支气管镜|气管镜|\btour\b|\broute\b|bronchoscop/],
@@ -1181,88 +1360,100 @@ const VOICE_INTENTS = [
   ['zoomout', /缩小|远一点|拉远|小一点|zoom ?out|smaller|farther|further away/],
   ['zoomin', /放大|近一点|拉近|大一点|靠近|zoom(?! ?out)|closer|bigger|enlarge|magnif/],
   ['rotate', /旋转|转动|转一|转个|转圈|[往向朝][左右上下]|[左右]转|rotate|\bturn\b|\bspin\b/],
-  ['go', /[到去][那哪]|[那哪][里儿边]去|过去|带我|去看|看看它|定位|聚焦|go there|go to|take me|show me|show it|\bfocus\b|find it/],
+  ['go', /[到去][那哪]|[那哪][里儿边]去|过去|带我|去看|看看它|定位|聚焦|go there|go to|take me|show me\b|show it|\bfocus\b|find it/],
   ['danger', /危险|严重|要紧|癌|恶性|良性|可怕|担心|风险|danger|\brisk|cancer|malignan|benign|serious|worr/],
   ['size', /多大|大小|尺寸|直径|几厘米|几毫米|多少厘米|多少毫米|how (big|large)|\bsize\b|diameter|how many (milli|centi)/],
   ['nature', /性质|什么样|类型|种类|毛刺|实性|是什么|什么东西|what (kind|type|sort)|what is (it|this|that)|nature|character|spiculat|\bsolid\b|describe/],
   ['where', /在哪|哪里|哪儿|位置|什么地方|哪个肺?叶|\bwhere\b|location|located|which (lobe|part|side)/],
 ];
+/** The intents that change what stands on the picture (see setChrome), with their answers. */
+const VOICE_CHROME = {
+  menuon: { set: { menu: 'open' }, en: 'The menu is open.', zh: '菜单已打开。' }, menuoff: { set: { menu: 'closed' }, en: 'The menu is closed.', zh: '菜单已收起。' },
+  panelon: { set: { voicePanel: 'full' }, en: 'The voice panel is open.', zh: '语音面板已打开。' }, paneloff: { set: { voicePanel: 'compact' }, en: 'The voice panel is closed.', zh: '语音面板已收起。' },
+};
+const VOICE_HANDS = {
+  handsoff: { en: 'Hand control is off, and the camera too. To turn it on again, tap my ball and say: start hand control.', zh: '手势控制已关闭，摄像头也关了。要再打开，请点一下光球，然后说“开始手势控制”。' },
+  handson: { en: 'Hand control starts. Show one open hand.', zh: '手势控制正在启动。请伸出一只张开的手。' },
+  none: { en: 'This page has no hand control.', zh: '这个页面没有手势控制。' },
+};
+const VOICE_LOBES = [['RUL', /right upper|右肺?上叶/], ['RML', /right middle|右肺?中叶/], ['RLL', /right lower|右肺?下叶/], ['LUL', /left upper|左肺?上叶/], ['LLL', /left lower|左肺?下叶/]];
+/** The parts of a tumour that a command names ("show the right lower lobe, outer third, 20 millimetres"), or null without a lobe. */
+function voiceTumour(t) { const lobe = VOICE_LOBES.find(([, re]) => re.test(t)); if (!lobe) return null; const rest = t.replace(lobe[1], ' '), size = /(\d+) ?(mm|millimet|毫米)/.exec(rest); return { lobe: lobe[0], zone: Object.keys(ZONES).find((z) => ZONES[z].says.test(rest)), sizeMm: size ? +size[1] : null }; }
 function voiceIntents(text) {
-  const t = String(text).toLowerCase(), found = [];
-  for (const [name, re] of VOICE_INTENTS) { const m = re.exec(t); if (m) found.push({ name, at: m.index, word: m[0] }); }
+  const t = String(text).toLowerCase(), found = []; let left = t;   // words that one intent has taken are blanked: "stop hand control" is not "stop" as well
+  for (const [name, re] of VOICE_INTENTS) { const m = re.exec(left); if (m) { found.push({ name, at: m.index, word: m[0] }); left = left.slice(0, m.index) + ' '.repeat(m[0].length) + left.slice(m.index + m[0].length); } }
   found.sort((a, b) => a.at - b.at);
   let dir = null; const d = /左|右|上|下|\bleft\b|\bright\b|\bup\b|\bdown\b/.exec(t.replace(/上叶|下叶|放大|缩小/g, '  '));
   if (d) dir = { 左: 'left', 右: 'right', 上: 'up', 下: 'down' }[d[0]] || d[0];
-  return { found: found.slice(0, 4), dir };
+  return { found: found.slice(0, 4), dir, tumour: voiceTumour(t) };
 }
 /** The wake word: the assistant is called "Oxia". The name may be said before a question or a command; it is taken out of the text
  *  (the name is optional: questions and commands are handled with or without it; the name alone gets "Yes?"). Speech recognition does not know the name and writes it in many ways,
  *  so the patterns hold the spellings that sound like it, in Latin letters and in Chinese characters. */
 const VOICE_WAKE = /(?:\b(?:hey|hi|hello|ok|okay)[ ,]+|(?:你好|您好|哈[喽啰]|嗨|嘿|喂)[\s,，、]*)?(?:\b(?:o[xk]+s?[iey]+[ -]?[aeo]+h?|oxia|ox[ -]?ya|oxy[ -]?a|oxi|oxier|auxia|aux[iy]a|alexia|a[xk]s?ia|o[ck]+[sc][iy]a|oh[ ,]+see[ -]?y?a|ok[ ,]+see[ -]?y?a|ox[ ,]+see[ -]?y?a)\b|[奥欧噢哦澳偶凹][克可科刻]?[西希夕茜熙洗细][亚呀雅娅牙啊压])[\s,.!?，。！？、:：]*/i;
 const VOICE_WAKE_MS = 8000;
+const VOICE_ONCE_MS = 8000;   // "listen once" ends after this long without speech
+const CHIME_WAKE = [[523.25, 0], [783.99, 0.13], [1046.5, 0.26]], CHIME_LISTEN = [[783.99, 0], [1046.5, 0.11]];
 function voiceWake(text) { const m = VOICE_WAKE.exec(String(text)); if (!m) return { woke: false, rest: String(text).trim() }; return { woke: true, rest: (text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length)).trim() }; }
-/** A short chime of three notes, played when Oxia wakes from the activation screen. */
-function voiceChime() {
+/** A short chime: three notes when Oxia wakes from the activation screen, two when it starts to listen. */
+function voiceChime(notes) {
   if (!voice.speak) return;
   try { const AC = window.AudioContext || window.webkitAudioContext; const C = voice.ac || (voice.ac = new AC()); if (C.state === 'suspended') C.resume(); const t = C.currentTime + 0.02;
-    for (const [f, d] of [[523.25, 0], [783.99, 0.13], [1046.5, 0.26]]) { const o = C.createOscillator(), g = C.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + d); g.gain.linearRampToValueAtTime(0.11, t + d + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.9); o.connect(g).connect(C.destination); o.start(t + d); o.stop(t + d + 1); }
+    for (const [f, d] of notes) { const o = C.createOscillator(), g = C.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + d); g.gain.linearRampToValueAtTime(0.11, t + d + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.9); o.connect(g).connect(C.destination); o.start(t + d); o.stop(t + d + 1); }
   } catch (e) { /* no sound */ }
 }
-/** Words from the microphone. The name is not needed. Talk with no question and no command in it is ignored (with the name it gets the help answer). */
+/** Words from the microphone. The name is not needed. With "Keep listening", talk with no question and no command in it is ignored (with the name it gets the help answer).
+ *  After "listen once" every text is a request: it is answered, and the microphone goes off (the name alone gets "Yes?" and time for the request). */
 function voiceHear(text, opts) {
   if (voice.gate) {   // the activation screen: only the name counts
     const g = voiceWake(text); if (!g.woke) { voice.ignored++; voice.wakeEl.querySelector('.ox-heard').textContent = voice.T('Heard: ', '听到：') + text; return Promise.resolve({ heard: text, ignored: true }); }
     const rest = g.rest.replace(/[\s,.!?，。！？]/g, '') ? g.rest : ''; voice.wakeUp('voice', !!rest || !!(opts && opts.instant));
     return rest ? voiceAsk(rest, opts) : Promise.resolve({ heard: text, wake: true, intents: [], replies: [] });
   }
-  const w = voiceWake(text), now = performance.now(), open = now < voice.awakeUntil;
+  const w = voiceWake(text), now = performance.now(), once = voice.mic === 'once', open = once || now < voice.awakeUntil;
   if (!w.woke && !open && !voiceIntents(text).found.length) {   // talk that holds no question and no command, and not the name: no reaction
     voice.ignored++; voice.note(voice.T('Heard, but no question or command in it: ', '听到了，但是里面没有问题或指令：') + text); return Promise.resolve({ heard: text, ignored: true }); }
   voice.awakeUntil = 0;
   if (w.woke && !w.rest.replace(/[\s,.!?，。！？]/g, '')) {   // the name alone: answer, and take the next words as the request
-    const zh = voice.lang === 'zh', reply = zh ? '我在。' : 'Yes?'; voice.show('Oxia', reply, false); voice.awakeUntil = now + VOICE_WAKE_MS + 1500;
-    const out = { heard: text, wake: true, intents: [], replies: [reply] }; return (opts && opts.instant ? Promise.resolve() : voiceSay(reply, zh)).then(() => { if (voice.awakeUntil) voice.awakeUntil = performance.now() + VOICE_WAKE_MS; voice.ui(); return out; });
+    const zh = voice.lang === 'zh', reply = zh ? '我在。' : 'Yes?'; voice.show('Oxia', reply, false); voice.awakeUntil = now + VOICE_WAKE_MS + 1500; if (once) voice.armOnce(VOICE_WAKE_MS + 1500);
+    const out = { heard: text, wake: true, intents: [], replies: [reply] }; return (opts && opts.instant ? Promise.resolve() : voiceSay(reply, zh)).then(() => { if (voice.awakeUntil) { voice.awakeUntil = performance.now() + VOICE_WAKE_MS; if (voice.mic === 'once') voice.armOnce(VOICE_WAKE_MS); } voice.ui(); return out; });
   }
+  if (once) voice.setMic('off', 'answered');   // the recognition is off while Oxia speaks anyway: one request, then nothing more is heard
   return voiceAsk(w.rest, opts);
 }
-/** Facts about the finding, from the report text and the model data. */
-function voiceFacts() {
-  const f = FIND[0]; if (!f) return null; const st = state.lesions[f.id], r = ROUTES[f.id];
-  let seg = null, best = Infinity;   // the segment whose bronchus (centre line of the tree) is nearest to the finding
-  for (const b of BR) { if (b.lobe !== f.lobe || !b.seg) continue; for (let i = 0; i < b.pts.length; i += 2) { const q = b.pts[i], d = (q[0] - f.pos[0]) ** 2 + (q[1] - f.pos[1]) ** 2 + (q[2] - f.pos[2]) ** 2; if (d < best) { best = d; seg = b.seg; } } }
-  const s = SEG.find((x) => x.id === seg);
-  return { f, id: f.id, lobe: f.lobe, type: st.type, longMm: st.longMm, cm: fmt(st.longMm / 10), peripheral: /peripheral/i.test(f.text), seg, segWord: s ? s.word : null, depthMm: Math.round(f.distToLobeSurfaceMm), reachable: !!(r && r.reachable), stopMm: r && r.distanceFromEndMm != null ? Math.round(r.distanceFromEndMm / 5) * 5 : null, scope: RP.scopeDiameterMm.value };
-}
-const VOICE_HELP = { en: 'You can ask: where is it, how big is it, what kind of nodule is it, is it dangerous. You can say: go there, rotate, zoom in, zoom out, reset, play the tour, stop.', zh: '您可以问：它在哪里，多大，什么性质，危险吗。也可以说：到那里去，旋转，放大，缩小，复位，开始导览，停。' };
+const VOICE_HELP = { en: 'You can ask: where is it, how big is it, what kind of nodule is it, is it dangerous. You can say: go there, rotate, zoom in, zoom out, reset, play the tour, show menu, stop.', zh: '您可以问：它在哪里，多大，什么性质，危险吗。也可以说：到那里去，旋转，放大，缩小，复位，开始导览，显示菜单，停。' };
 const VOICE_SOURCES = 'Sources: Lung-RADS v2022 (American College of Radiology): a solid nodule of 15 mm or more is category 4B, probability of cancer above 15 %. Fleischner Society 2017 (MacMahon et al., Radiology): for a solid nodule above 8 mm, consider CT after 3 months, PET-CT or a tissue sample. McWilliams et al., N Engl J Med 2013: spiculation and an upper lobe raise the probability of cancer.';
 /** The answer text for one intent. `x` holds what the action did (for example that the zoom is at its limit). */
 function voiceReply(name, zh, x = {}) {
-  const k = voiceFacts(); if (!k) return zh ? '这个页面里没有病灶。' : 'There is no finding in this page.';
+  if (VOICE_CHROME[name]) return VOICE_CHROME[name][zh ? 'zh' : 'en'];
+  if (name === 'handsoff' || name === 'handson') return VOICE_HANDS[x.hands ? name : 'none'][zh ? 'zh' : 'en'];
+  const k = tumourFacts(), zone = ZONES[k.zone];
   const lobeEn = lobeName(k.lobe), lobeZh = VOICE_ZH.lobes[k.lobe], segZh = VOICE_ZH.segs[k.segWord] || k.seg, typeEn = LESION_TYPES[k.type].name.toLowerCase(), typeZh = VOICE_ZH.types[k.type];
-  const spic = k.type === 'spiculated', big = k.longMm >= 15, upper = /UL$/.test(k.lobe);
+  const spic = k.type === 'spiculated', big = k.sizeMm >= 15, upper = /UL$/.test(k.lobe);
   switch (name) {
     case 'where': return zh
-      ? `结节 ${k.id} 在${lobeZh}${k.peripheral ? '，属于周围型，也就是在肺的外三分之一，靠近胸壁' : ''}。在这个模型里它画在${segZh}，中心距离肺表面大约 ${k.depthMm} 毫米。报告只写了肺叶${k.peripheral ? '和“周围型”' : ''}，肺叶里面的具体位置是按规则画的示意。`
-      : `Finding ${k.id} is in the ${lobeEn}${k.peripheral ? ', in the peripheral part of the lung. That is the outer third, near the chest wall' : ''}. In this model it is drawn in the ${k.segWord || k.seg} segment, and its centre lies about ${k.depthMm} millimetres under the lung surface. The report names only the lobe${k.peripheral ? ' and the word peripheral' : ''}; the exact place inside the lobe is an illustration.`;
+      ? `结节 ${k.id} 在${lobeZh}，${zone.zh}。在这个模型里它画在${segZh}。${EDGE_TEXT.zh(k)}肺叶这一部分里面的具体位置是按规则画的示意。`
+      : `Finding ${k.id} is in the ${lobeEn}, in the ${zone.part} of the lobe. ${zone.more} In this model it is drawn in the ${k.segWord || k.seg} segment. ${EDGE_TEXT.en(k, 'millimetres')} The exact place inside this part of the lobe is an illustration.`;
     case 'size': return zh
-      ? `它的最长径是 ${k.longMm} 毫米，也就是 ${k.cm} 厘米。${k.longMm <= 30 ? '3 厘米以下叫结节，超过 3 厘米叫肿块。' : '超过 3 厘米，所以叫肿块，不叫结节。'}`
-      : `Its longest diameter is ${k.longMm} millimetres, that is ${k.cm} centimetres. ${k.longMm <= 30 ? 'Up to 3 centimetres it is called a nodule; above 3 centimetres it is called a mass.' : 'Above 3 centimetres it is called a mass, not a nodule.'}`;
+      ? `它的最长径是 ${k.sizeMm} 毫米，也就是 ${fmt(k.sizeMm / 10)} 厘米。${k.sizeMm <= 30 ? '3 厘米以下叫结节，超过 3 厘米叫肿块。' : '超过 3 厘米，所以叫肿块，不叫结节。'}`
+      : `Its longest diameter is ${k.sizeMm} millimetres, that is ${fmt(k.sizeMm / 10)} centimetres. ${k.sizeMm <= 30 ? 'Up to 3 centimetres it is called a nodule; above 3 centimetres it is called a mass.' : 'Above 3 centimetres it is called a mass, not a nodule.'}`;
     case 'nature': return zh
       ? (spic ? '报告描述它是实性、有毛刺的结节。实性是指整个结节都是致密的组织，没有磨玻璃成分。毛刺是指从结节边缘伸进周围肺组织的细线，像短刺一样，在模型上可以看到。' : `报告描述它是${typeZh}的结节。`)
       : (spic ? 'The report describes a solid, spiculated nodule. Solid means that it is dense tissue all through, with no ground-glass part. Spiculated means that fine lines run from its edge into the lung around it, like short spikes. You can see them in the model.' : `The report describes it as: ${typeEn}. ${LESION_TYPES[k.type].text}`);
     case 'danger': {
-      const whyEn = [spic && 'the spiculated edge', `the size of ${k.longMm} millimetres`, upper && 'the place in an upper lobe'].filter(Boolean), whyZh = [spic && '毛刺边缘', `${k.longMm} 毫米的大小`, upper && '位于上叶'].filter(Boolean);
+      const whyEn = [spic && 'the spiculated edge', `the size of ${k.sizeMm} millimetres`, upper && 'the place in an upper lobe'].filter(Boolean), whyZh = [spic && '毛刺边缘', `${k.sizeMm} 毫米的大小`, upper && '位于上叶'].filter(Boolean);
       return zh
-        ? `这个结节需要进一步检查，但是只凭 CT 图像不能确诊。${spic ? `${whyZh.join('、')}，这几点都会提高肺癌的可能性。` : ''}${spic && big ? '按照 Lung-RADS 分类，15 毫米以上的实性结节属于 4B 类，恶性概率高于百分之十五，毛刺会让它更可疑。' : ''}通常下一步是 PET-CT 或者取一点组织做活检，具体由您的医生和您一起决定。`
-        : `This nodule must be examined further, but the CT picture alone is not a diagnosis. ${spic ? `${whyEn.join(', ').replace(/^./, (c) => c.toUpperCase())}: each of these raises the probability of lung cancer. ` : ''}${spic && big ? 'In the Lung-RADS system, a solid nodule of 15 millimetres or more is category 4B: the probability of cancer is above 15 percent, and spiculation makes it more suspicious. ' : ''}The usual next step is a PET-CT or a tissue sample, called a biopsy. Your doctor decides this together with you.`; }
+        ? `这个结节需要进一步检查，但是只凭 CT 图像不能确诊。${spic ? `${whyZh.join('、')}，这几点都会提高肺癌的可能性。` : ''}${spic && big ? '按照 Lung-RADS 分类，15 毫米以上的实性结节属于 4B 类，恶性概率高于百分之十五，毛刺会让它更可疑。' : ''}通常下一步是 PET-CT 或者取一点组织做活检。取组织的时候位置很重要：它${zone.zh}。${EDGE_TEXT.zh(k)}${k.nearSurface ? RISK_TEXT.zh : ''}具体由您的医生和您一起决定。`
+        : `This nodule must be examined further, but the CT picture alone is not a diagnosis. ${spic ? `${whyEn.join(', ').replace(/^./, (c) => c.toUpperCase())}: each of these raises the probability of lung cancer. ` : ''}${spic && big ? 'In the Lung-RADS system, a solid nodule of 15 millimetres or more is category 4B: the probability of cancer is above 15 percent, and spiculation makes it more suspicious. ' : ''}The usual next step is a PET-CT or a tissue sample, called a biopsy. For a biopsy the place matters: the nodule lies in the ${zone.part} of the lobe. ${EDGE_TEXT.en(k, 'millimetres')} ${k.nearSurface ? RISK_TEXT.en + ' ' : ''}Your doctor decides this together with you.`; }
     case 'go': return zh ? `好的，这就是结节 ${k.id}。现在视角一直对着它。` : `Here is finding ${k.id}. The view now stays on it.`;
     case 'rotate': return zh ? (x.dir ? `向${{ left: '左', right: '右', up: '上', down: '下' }[x.dir]}转。` : '好的，转一圈。') : (x.dir ? `Turning ${x.dir}.` : 'Turning once around.');
     case 'zoomin': return zh ? (x.limit ? '已经是最近的视角了。' : '放大。') : (x.limit ? 'This is the closest view.' : 'Zooming in.');
     case 'zoomout': return zh ? (x.limit ? '已经是最远的视角了。' : '缩小。') : (x.limit ? 'This is the farthest view.' : 'Zooming out.');
     case 'reset': return zh ? '回到整个肺的正面。' : 'Back to the front view of both lungs.';
     case 'tour': return zh
-      ? `开始导览：沿着支气管镜的路线，从气管飞向结节。${k.reachable ? '' : `在这个模型里，${k.scope} 毫米的支气管镜在距离结节大约 ${k.stopMm} 毫米的地方就过不去了，因为气道太细。`}`
-      : `The tour starts: it flies along the bronchoscope route, from the windpipe towards the nodule. ${k.reachable ? '' : `In this model the ${k.scope} millimetre bronchoscope stops about ${k.stopMm} millimetres before the nodule, because the airways become too narrow.`}`;
+      ? `开始导览：沿着支气管镜的路线，从气管飞向结节。${k.reachable ? '' : `在这个模型里，${k.scope} 毫米的支气管镜在距离结节大约 ${Math.round(k.stopMm / 5) * 5} 毫米的地方就过不去了，因为气道太细。`}`
+      : `The tour starts: it flies along the bronchoscope route, from the windpipe towards the nodule. ${k.reachable ? '' : `In this model the ${k.scope} millimetre bronchoscope stops about ${Math.round(k.stopMm / 5) * 5} millimetres before the nodule, because the airways become too narrow.`}`;
+    case 'tumour': return x.ok ? (zh ? `现在显示：${lobeZh}，${zone.zh}，${k.sizeMm} 毫米。` : `The model now shows: ${tumourText()}.`) : (zh ? '这个模型没有这个肺叶。可以说：显示右肺下叶，外三分之一，20 毫米。' : 'This model has no such lobe. Say, for example: show the right lower lobe, outer third, 20 millimetres.');
     case 'stop': return zh ? '好的。' : 'OK.';
     case 'help': return VOICE_HELP[zh ? 'zh' : 'en'];
     default: return (zh ? '我没有听懂。' : 'I did not understand that. ') + VOICE_HELP[zh ? 'zh' : 'en'];
@@ -1278,10 +1469,16 @@ function voiceAnimate(ms, step, instant) {
   });
 }
 /** The action of one intent. Returns what it did (used by the answer) and a promise that ends when the movement ends. */
-function voiceAct(name, dir, instant) {
-  const id = FIND[0] && FIND[0].id, x = { dir: null, limit: false, wait: Promise.resolve() };
+function voiceAct(name, dir, instant, tumour) {
+  const id = FIND[0] && FIND[0].id, x = { dir: null, limit: false, hands: false, wait: Promise.resolve() };
   if (['go', 'rotate', 'zoomin', 'zoomout', 'reset', 'where'].includes(name) && tourActive) tour.end();
   if (name === 'stop') { voice.anim++; if (tourActive) tour.pause(); }
+  else if (VOICE_CHROME[name]) setChrome(VOICE_CHROME[name].set);
+  else if (name === 'handsoff' || name === 'handson') {
+    const G = window.__gesture; x.hands = !!(G && G.start);
+    if (x.hands) { const st = G.state(), on = st.running || st.loading; if (name === 'handsoff' && on) G.stop(); if (name === 'handson' && !on) Promise.resolve().then(() => G.start()).catch(() => {}); }
+  }
+  else if (name === 'tumour') { x.ok = !!tumour && applyTumour(tumour); if (x.ok && !state.focus) setView('front'); }
   else if (name === 'go' && id) setFocus(id);
   else if (name === 'where') { if (state.focus) setFocus(null); setView('front'); }   // the whole lung from the front shows where the finding lies
   else if (name === 'reset') { setFocus(null); setView('front'); }
@@ -1315,12 +1512,12 @@ function voiceSay(text, zh) {
 async function voiceAsk(text, opts = {}) {
   text = String(text || '').trim(); if (!text) return null;
   const zh = opts.lang ? opts.lang === 'zh' : /[㐀-鿿]/.test(text) || (voice.lang === 'zh' && !/[a-z]{3}/i.test(text));
-  const { found, dir } = voiceIntents(text); const names = opts.only || (found.length ? found.map((f) => f.name) : ['unknown']);
+  const { found, dir, tumour } = voiceIntents(text); const names = opts.only || (found.length ? found.map((f) => f.name) : ['unknown']);
   if (voice.TTS) voice.TTS.cancel(); voice.anim++;
   const out = { heard: text, lang: zh ? 'zh' : 'en', intents: names, replies: [], limit: false, silent: !!opts.silent }; voice.log.push(out); if (voice.log.length > 30) voice.log.shift();
   voice.show(text, '', names.includes('danger'));
   for (const name of names) {
-    const x = voiceAct(name, dir, opts.instant); const reply = voiceReply(name, zh, x); out.replies.push(reply); out.limit = out.limit || x.limit;
+    const x = voiceAct(name, dir, opts.instant, tumour); const reply = voiceReply(name, zh, x); out.replies.push(reply); out.limit = out.limit || x.limit;
     voice.show(text, out.replies.join(' '), names.includes('danger'));
     if (name === 'stop') break;
     await Promise.all([opts.instant || opts.silent ? null : voiceSay(reply, zh), x.wait]);
@@ -1336,12 +1533,35 @@ Object.assign(voice, {
     // The microphone starts by itself only when this page already has the permission; otherwise the button asks for it.
     if (voice.SR && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'microphone' }).then((st) => { if (voice.gate && st.state === 'granted') voice.standby(true); }, () => {});
   },
-  standby(auto = false) { voice.lastError = null; voice.auto = auto; voice.on = true; voice.listen(); voice.gateUi(); },
+  standby(auto = false) { voice.auto = auto; voice.setMic('wake', 'gate'); },
+  /** The one place that turns the microphone on and off. */
+  setMic(mode, source = '') {
+    if (!voice.SR) mode = 'off';
+    clearTimeout(voice.onceTimer); voice.mic = mode; voice.source = source; voice.awakeUntil = 0;
+    if (mode === 'off') { if (voice.rec) try { voice.rec.abort(); } catch (e) { /* not running */ } }
+    else { voice.lastError = null; voice.listen(); if (mode === 'once') voice.armOnce(); }
+    document.body.dataset.mic = mode; voice.ui();
+  },
+  armOnce(ms = VOICE_ONCE_MS) {
+    clearTimeout(voice.onceTimer);
+    voice.onceTimer = setTimeout(() => { if (voice.mic === 'once') voice.setMic('off', 'silence'); }, ms);
+  },
+  /** Listen for one request. Every trigger ends here: the palms brought together, the hand cursor on the line of Oxia or on "Voice", a tap on the ball, the microphone button. */
+  listenOnce(source) {
+    if (voice.gate || !voice.SR) { voice.ui(); return false; }
+    if (voice.mic === 'always') return true;
+    if (voice.TTS) voice.TTS.cancel(); voice.speaking = false;
+    voice.auto = source === 'palms' || source === 'dwell';   // no tap came before this start: a phone browser may refuse it (see onerror)
+    voiceChime(CHIME_LISTEN); voice.setMic('once', source); return true;
+  },
+  /** The button "Stop listening": the microphone off, and Oxia silent. */
+  stop() { voice.setMic('off', 'button'); if (voice.TTS) voice.TTS.cancel(); voice.speaking = false; voice.ui(); },
   /** What an error of the speech recognition means, with the error code of the browser, and what to do. */
   errText() {
-    const e = voice.lastError, T = voice.T, code = ` [${e}]`;
-    if (e === 'service-not-allowed') return T('Speech recognition is not available in this browser. On an iPhone or iPad: open the page in Safari, and turn on Dictation (Settings, General, Keyboard, Enable Dictation). Chrome on iPhone and browsers inside other apps (WeChat and others) do not offer it. You can tap the ball and use the buttons.', '这个浏览器不能用语音识别。iPhone 或 iPad：请用 Safari 打开，并打开“听写”（设置、通用、键盘、启用听写）。iPhone 上的 Chrome 和其他 App 里的浏览器（微信等）不支持。您可以点一下光球，用按钮操作。') + code;
-    if (e === 'not-allowed') return T('The browser refused the microphone for speech recognition. Check the microphone permission of this site. On Android, the Google app also needs the microphone permission, because the recognition runs there. You can tap the ball and use the buttons.', '浏览器拒绝把麦克风用于语音识别。请检查这个网站的麦克风权限。在安卓上，Google App 也需要麦克风权限，因为识别在它里面运行。您可以点一下光球，用按钮操作。') + code;
+    const e = voice.lastError, T = voice.T, code = ` [${e}]`, tail = voice.gate ? T(' You can tap the ball and use the buttons.', '您可以点一下光球，用按钮操作。') : T(' You can type the question: "Voice" in the menu opens the text field.', '您也可以打字提问：菜单里的“Voice”会打开输入框。');
+    if (e === 'tap-needed') return T('The browser wants a tap before it turns on the microphone. Tap this ball, then speak.', '浏览器要求先点一下才能打开麦克风。请点一下这个光球，然后说话。');
+    if (e === 'service-not-allowed') return T('Speech recognition is not available in this browser. On an iPhone or iPad: open the page in Safari, and turn on Dictation (Settings, General, Keyboard, Enable Dictation). Chrome on iPhone and browsers inside other apps (WeChat and others) do not offer it.', '这个浏览器不能用语音识别。iPhone 或 iPad：请用 Safari 打开，并打开“听写”（设置、通用、键盘、启用听写）。iPhone 上的 Chrome 和其他 App 里的浏览器（微信等）不支持。') + tail + code;
+    if (e === 'not-allowed') return T('The browser refused the microphone for speech recognition. Check the microphone permission of this site. On Android, the Google app also needs the microphone permission, because the recognition runs there.', '浏览器拒绝把麦克风用于语音识别。请检查这个网站的麦克风权限。在安卓上，Google App 也需要麦克风权限，因为识别在它里面运行。') + tail + code;
     if (e === 'audio-capture') return T('No microphone was found.', '没有找到麦克风。') + code;
     if (e === 'network') return T('Speech recognition needs the internet and did not get an answer.', '语音识别需要联网，现在没有连上。') + code;
     if (e === 'language-not-supported') return T('Speech recognition does not offer this language here. Choose the other language.', '这里的语音识别不支持这种语言，请换另一种语言。') + code;
@@ -1356,25 +1576,24 @@ Object.assign(voice, {
   gateEnd() { voice.gate = false; const w = voice.wakeEl; w.classList.remove('gate'); w.setAttribute('aria-hidden', 'true'); document.body.classList.remove('oxia-gate'); w.querySelector('.ox-heard').textContent = ''; },
   wakeUp(how, quiet) {
     if (!voice.gate) return; voice.gateEnd(); voice.woken = how; const G = window.__gesture, zh = voice.lang === 'zh';
-    voice.open(true); if (voice.SR && !voice.running) voice.standby();
-    voiceChime();   // the screen fades away by itself when the class 'gate' goes
+    voice.setMic('off', how);   // from here on the microphone is on only when somebody asks for it
+    voiceChime(CHIME_WAKE);   // the screen fades away by itself when the class 'gate' goes
     if (G && G.start && !G.state().running) Promise.resolve().then(() => G.start()).catch(() => {});   // the hand control asks for the camera
-    if (!quiet) setTimeout(() => voiceSay(zh ? '你好，我是 Oxia。' : 'Hello, I am Oxia.', zh), 500); voice.ui();
+    if (!quiet) setTimeout(() => voiceSay(zh ? '你好，我是 Oxia。' + (G ? '想和我说话的时候，请把两只手掌合在一起。' : '想和我说话的时候，请点一下我的光球。') : 'Hello, I am Oxia. ' + (G ? 'When you want to talk to me, bring your palms together.' : 'When you want to talk to me, tap my ball.'), zh), 500); voice.ui();
   },
-  gateSkip() { if (!voice.gate) return; voice.gateEnd(); voice.mic(false); if (howTo.auto) howTo.auto(); },
+  gateSkip() { if (!voice.gate) return; voice.gateEnd(); voice.setMic('off', 'skip'); if (howTo.auto) howTo.auto(); },
   note(text) { if (voice.box) voice.box.querySelector('.vx-status').textContent = text; },
   show(heard, answer, sources) { const b = voice.box; if (!b) return; b.querySelector('.vx-heard').textContent = heard ? voice.T('You: ', '您：') + heard : ''; b.querySelector('.vx-answer').textContent = answer; const s = b.querySelector('.vx-src'); s.hidden = !sources; const h = b.querySelector('.vx-heard'); if (heard && b.scrollHeight > b.clientHeight) b.scrollTop = h.offsetTop - b.offsetTop - 6; },
   listen() {
     if (!voice.SR) { voice.note(voice.T('This browser has no speech recognition. Use Chrome, Edge or Safari, or type the question.', '这个浏览器不支持语音识别。请用 Chrome、Edge 或 Safari，或者直接打字。')); return false; }
     if (!voice.rec) {
       const r = voice.rec = new voice.SR(); r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-      r.onresult = (e) => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) voiceHear(t); else interim += t; } if (interim) { voice.box.classList.add('hearing'); clearTimeout(voice.hearTimer); voice.hearTimer = setTimeout(() => voice.box.classList.remove('hearing'), 700); } if (interim) voice.note(voice.T('Hearing: ', '听到：') + interim); };
+      r.onresult = (e) => { voice.lastError = null; let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) voiceHear(t); else interim += t; } if (interim) { voice.box.classList.add('hearing'); clearTimeout(voice.hearTimer); voice.hearTimer = setTimeout(() => voice.box.classList.remove('hearing'), 700); } if (interim) { voice.note(voice.T('Hearing: ', '听到：') + interim); if (voice.mic === 'once') voice.armOnce(); } };
       r.onerror = (e) => {
         if (e.error === 'no-speech' || e.error === 'aborted') return;
         // A start that the page made by itself (no tap before it) may be refused by a phone browser: that is not a blocked microphone. The button asks again.
-        if (voice.auto && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) { voice.auto = false; voice.on = false; voice.lastError = null; voice.ui(); return; }
-        voice.lastError = e.error; if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(e.error)) voice.on = false;
-        voice.note(voice.errText()); voice.ui(); };
+        if (voice.auto && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) { voice.auto = false; voice.setMic('off', 'refused'); voice.lastError = voice.gate ? null : 'tap-needed'; voice.ui(); return; }
+        voice.lastError = e.error; if (voice.mic === 'once' || ['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(e.error)) voice.setMic('off', 'error'); else voice.ui(); };
       r.onstart = () => { voice.running = true; voice.auto = false; voice.ui(); };
       r.onend = () => { voice.running = false; if (voice.on && !voice.speaking) setTimeout(() => { if (voice.on && !voice.speaking && !voice.running) voice.listen(); }, 250); voice.ui(); };   // the browser ends the recognition after a silence: start it again
     }
@@ -1382,59 +1601,62 @@ Object.assign(voice, {
     try { voice.rec.start(); } catch (e) { /* already running */ }
     return true;
   },
-  mic(on = !voice.on) { voice.on = on && !!voice.SR; if (on) { voice.lastError = null; voice.listen(); } else { if (voice.rec) try { voice.rec.abort(); } catch (e) { /* not running */ } if (voice.TTS) voice.TTS.cancel(); voice.speaking = false; } voice.ui(); },
-  open(on = voice.box.hidden) { voice.box.hidden = !on; voice.btn.setAttribute('aria-pressed', String(on)); document.body.classList.toggle('voice-open', on); if (!on) voice.mic(false); else voice.ui(); },
+  /** The whole box, or the ball and a few lines (see setChrome). The microphone does not depend on it. */
+  open(on = chrome.voicePanel !== 'full') { setChrome({ voicePanel: on ? 'full' : 'compact' }); voice.ui(); },
   setLang(l) { voice.lang = l; if (voice.on) { try { voice.rec.abort(); } catch (e) { /* not running */ } } voice.texts(); voice.ui(); },
   /** The texts of the box, in the chosen language. */
   texts() {
     const b = voice.box, T = voice.T; b.querySelector('.vx-title').textContent = T('Voice assistant Oxia', '语音助手 Oxia'); b.querySelector('.vx-close').textContent = T('Close', '关闭');
-    b.querySelector('.vx-speak span').textContent = T('Speak the answers', '朗读回答'); b.querySelector('.vx-ask').textContent = T('Ask', '提问');
+    b.querySelector('.vx-speak span').textContent = T('Speak the answers', '朗读回答'); b.querySelector('.vx-keep span').textContent = T('Keep listening', '一直收听'); b.querySelector('.vx-orb').setAttribute('aria-label', T('Talk to Oxia: listen for one request', '和 Oxia 说话：听一次')); b.querySelector('.vx-ask').textContent = T('Ask', '提问');
     const inp = b.querySelector('.vx-text'); inp.placeholder = T('Type a question or a command', '输入问题或者指令'); inp.setAttribute('aria-label', inp.placeholder);
-    const chips = b.querySelector('.vx-chips'); chips.replaceChildren();
-    for (const q of voice.lang === 'zh' ? ['它在哪里？', '多大？', '什么性质？', '危险吗？', '到那里去', '旋转', '放大', '缩小', '复位'] : ['Where is it?', 'How big is it?', 'What kind is it?', 'Is it dangerous?', 'Go there', 'Rotate', 'Zoom in', 'Zoom out', 'Reset'])
-      chips.append(el('button', { type: 'button', class: 'vx-chip', text: q, onclick: () => voiceAsk(q) }));
-    b.querySelector('.vx-priv').textContent = T('The answers are built by fixed rules from the report data in this page. They are an explanation, not medical advice. Speech recognition in Chrome sends the microphone sound to Google to turn it into text.', '开始收听以后，Oxia 听到问题或指令就会回应，不需要叫它的名字。回答是按固定规则从本页的报告数据生成的，只是讲解，不是医疗建议。Chrome 的语音识别会把麦克风的声音发送给 Google 转成文字。');
+    b.querySelector('.vx-priv').textContent = T('The microphone is on only when you ask for it, for one request. With "Keep listening" it stays on, and Oxia reacts to every question and command it hears. The answers are built by fixed rules from the report data in this page. They are an explanation, not medical advice. Speech recognition in Chrome sends the microphone sound to Google to turn it into text.', '麦克风只在您要求的时候打开，听一次请求就关闭。选了“一直收听”，麦克风会一直开着，Oxia 听到问题或指令就会回应。回答是按固定规则从本页的报告数据生成的，只是讲解，不是医疗建议。Chrome 的语音识别会把麦克风的声音发送给 Google 转成文字。');
     b.querySelector('.vx-src').textContent = VOICE_SOURCES;
   },
   ui() {
-    voice.gateUi(); const b = voice.box; if (!b) return; const m = b.querySelector('.vx-mic'), T = voice.T; m.textContent = voice.on ? T('Stop listening', '停止收听') : T('Start listening', '开始收听'); m.setAttribute('aria-pressed', String(voice.on)); m.disabled = !voice.SR;
-    b.classList.toggle('on', voice.on); b.classList.toggle('speaking', voice.speaking);
-    if (!voice.SR) voice.note(T('This browser has no speech recognition. Use Chrome, Edge or Safari, or type the question.', '这个浏览器不支持语音识别。请用 Chrome、Edge 或 Safari，或者直接打字。'));
-    else if (voice.on) voice.note(voice.speaking ? T('Speaking …', '正在回答 …') : (performance.now() < voice.awakeUntil ? T('Yes? I am listening …', '我在，请说 …') : T('Listening … ask a question or give a command.', '正在听 … 请提问或者说指令。')));
-    else if (!voice.lastError) voice.note(T('Press "Start listening" and allow the microphone, or type below.', '点“开始收听”并允许使用麦克风，或者在下面打字。'));
+    voice.gateUi(); const b = voice.box; if (!b) return; const m = b.querySelector('.vx-mic'), keep = b.querySelector('.vx-keep input'), T = voice.T, on = voice.on, error = !!voice.lastError && !on;
+    m.textContent = on ? T('Stop listening', '停止收听') : T('Listen once', '听一次'); m.setAttribute('aria-pressed', String(on)); m.disabled = keep.disabled = !voice.SR; keep.checked = voice.mic === 'always';
+    b.classList.toggle('on', on); b.classList.toggle('speaking', voice.speaking); b.classList.toggle('error', error);
+    const how = window.__gesture ? T('To talk to me, bring your palms together or tap this ball.', '想和我说话，请把两只手掌合在一起，或者点一下这个光球。') : T('To talk to me, tap this ball.', '想和我说话，请点一下这个光球。');
+    voice.note(!voice.SR ? T('This browser has no speech recognition. Use Chrome, Edge or Safari, or type the question.', '这个浏览器不支持语音识别。请用 Chrome、Edge 或 Safari，或者直接打字。')
+      : voice.lastError ? voice.errText()
+      : voice.speaking ? T('Speaking …', '正在回答 …')
+      : performance.now() < voice.awakeUntil ? T('Yes? I am listening …', '我在，请说 …')
+      : voice.mic === 'once' ? T('Listening … ask one question or give one command.', '正在听 … 请说一个问题或者指令。')
+      : on ? T('Listening … ask a question or give a command.', '正在听 … 请提问或者说指令。')
+      : (voice.source === 'silence' ? T('I heard nothing. ', '我没有听到声音。') : '') + T('The microphone is off. ', '麦克风已关闭。') + how);
   },
 });
 {
   const text = el('input', { type: 'text', class: 'vx-text', autocomplete: 'off', enterkeyhint: 'send' });
-  const lang = el('select', { class: 'vx-lang', 'aria-label': 'Language of the voice control', onchange: (e) => voice.setLang(e.target.value) }, el('option', { value: 'en', text: 'English' }), el('option', { value: 'zh', text: '中文' })); lang.value = voice.lang;
+  const lang = el('select', { class: 'vx-lang vx-full', 'aria-label': 'Language of the voice control', onchange: (e) => voice.setLang(e.target.value) }, el('option', { value: 'en', text: 'English' }), el('option', { value: 'zh', text: '中文' })); lang.value = voice.lang;
   const speak = el('input', { type: 'checkbox', onchange: (e) => { voice.speak = e.target.checked; if (!voice.speak && voice.TTS) voice.TTS.cancel(); } }); speak.checked = true;
-  voice.box = el('form', { id: 'voiceBox', hidden: true, 'aria-label': 'Voice control', onsubmit: (e) => { e.preventDefault(); const t = text.value; text.value = ''; voiceAsk(t); } },
-    el('div', { class: 'vx-row' }, el('span', { class: 'vx-orb', 'aria-hidden': 'true' }), el('strong', { class: 'vx-title' }), lang, el('button', { type: 'button', class: 'vx-close', onclick: () => voice.open(false) })),
-    el('div', { class: 'vx-row' }, el('button', { type: 'button', class: 'vx-mic primary', 'aria-pressed': 'false', onclick: () => voice.mic() }), el('label', { class: 'vx-speak' }, speak, el('span', {}))),
+  voice.box = el('form', { id: 'voiceBox', 'aria-label': 'Voice control', onsubmit: (e) => { e.preventDefault(); const t = text.value; text.value = ''; voiceAsk(t); } },
+    el('div', { class: 'vx-row' }, el('button', { type: 'button', class: 'vx-orb', onclick: () => (voice.mic === 'once' ? voice.setMic('off', 'tap') : voice.listenOnce('tap')) }), el('strong', { class: 'vx-title vx-full' }), lang, el('button', { type: 'button', class: 'vx-close vx-full', onclick: () => voice.open(false) })),
+    el('div', { class: 'vx-row vx-full' }, el('button', { type: 'button', class: 'vx-mic primary', 'aria-pressed': 'false', onclick: () => (voice.on ? voice.stop() : voice.listenOnce('button')) }), el('label', { class: 'vx-speak' }, speak, el('span', {})),
+      el('label', { class: 'vx-speak vx-keep' }, el('input', { type: 'checkbox', onchange: (e) => voice.setMic(e.target.checked ? 'always' : 'off', 'keep') }), el('span', {}))),
     el('div', { class: 'vx-status', role: 'status' }),
-    el('div', { class: 'vx-row' }, text, el('button', { type: 'submit', class: 'vx-ask' })),
-    el('div', { class: 'vx-chips' }),
-    el('div', { class: 'vx-heard' }), el('div', { class: 'vx-answer', role: 'status', 'aria-live': 'polite' }), el('div', { class: 'vx-src small', hidden: true }), el('div', { class: 'vx-priv small' }));
+    el('div', { class: 'vx-row vx-full' }, text, el('button', { type: 'submit', class: 'vx-ask' })),
+    el('div', { class: 'vx-heard' }), el('div', { class: 'vx-answer', role: 'status', 'aria-live': 'polite' }), el('div', { class: 'vx-src small vx-full', hidden: true }), el('div', { class: 'vx-priv small vx-full' }));
   voice.btn = el('button', { type: 'button', id: 'voiceBtn', title: 'Ask questions and give commands by voice', 'aria-pressed': 'false', text: 'Voice', onclick: () => voice.open() });
   $('#viewbtns').append(voice.btn);
-  // The box stands in one column with the bar of the focus mode, at the lower left of the picture.
-  const stack = el('div', { id: 'lowStack' }); $('#stage').append(stack); stack.append(voice.box, $('#focusBar'));
+  // The box stands in one column with the caption of the tour and the bar of the focus mode, at the lower border of the picture: they cannot cover each other.
+  const stack = el('div', { id: 'lowStack' }); $('#stage').append(stack); stack.append($('#caption'), voice.box, $('#focusBar'));
   voice.wakeEl = el('div', { id: 'oxiaWake', 'aria-hidden': 'true' }, el('div', { class: 'ox-orb' }, ...['ox-wave w1', 'ox-wave w2', 'ox-wave w3', 'ox-ring r1', 'ox-ring r2', 'ox-ring r3', 'ox-core'].map((c) => el('i', { class: c }))), el('div', { class: 'ox-name', text: 'OXIA' }), el('div', { class: 'ox-sub' }),
     el('div', { class: 'ox-gate' }, el('div', { class: 'ox-status', role: 'status' }), el('div', { class: 'ox-heard' }), el('div', { class: 'ox-btns' }, el('button', { type: 'button', id: 'oxMic', class: 'primary', onclick: () => voice.standby() }), el('button', { type: 'button', id: 'oxSkip', onclick: () => voice.gateSkip() }))));
   { const orb = voice.wakeEl.querySelector('.ox-orb'); orb.setAttribute('role', 'button'); orb.setAttribute('aria-label', 'Start Oxia'); orb.tabIndex = 0; orb.addEventListener('click', () => voice.wakeUp('tap')); orb.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); voice.wakeUp('tap'); } }); }
   $('#stage').append(voice.wakeEl);
-  voice.texts(); voice.ui();
+  setChrome({}); document.body.dataset.mic = voice.mic; voice.texts(); voice.ui();
   if (voice.TTS) voice.TTS.getVoices();   // Chrome loads the list of voices only after the first request
-  // The activation screen is the first thing a visitor sees. Not in the film mode and not in an automated browser (tests, film recorder).
-  if (!navigator.webdriver) { const first = () => setTimeout(() => { if (!document.body.classList.contains('filmmode')) voice.gateShow(); }, 300); if (document.readyState === 'complete') first(); else window.addEventListener('load', first); }
-  window.__voice = { supported: { recognition: !!voice.SR, speech: !!voice.TTS }, ask: (t, o = { instant: true }) => voiceAsk(t, o), hear: (t, o = { instant: true }) => voiceHear(t, o), wake: (t) => voiceWake(t), gate: (on = true) => { if (on) voice.gateShow(); else voice.gateSkip(); return voice.gate; }, tapWake: () => voice.wakeUp('tap', true), sleep: () => { voice.awakeUntil = 0; }, intents: (t) => voiceIntents(t), reply: (n, l = 'en', x) => voiceReply(n, l === 'zh', x), facts: () => { const { f, ...k } = voiceFacts(); return k; }, open: (on) => { voice.open(on); return !voice.box.hidden; }, setLang: (l) => { lang.value = l; voice.setLang(l); }, state: () => ({ open: !voice.box.hidden, on: voice.on, speaking: voice.speaking, lang: voice.lang, awake: performance.now() < voice.awakeUntil, gate: voice.gate, woken: voice.woken, screen: getComputedStyle(voice.wakeEl).visibility !== 'hidden' && +getComputedStyle(voice.wakeEl).opacity > 0.02, ignored: voice.ignored, log: voice.log.slice(-5), error: voice.lastError }) };
+  // The activation screen is the first thing a visitor sees. Not in an automated browser (tests).
+  if (!navigator.webdriver) { const first = () => setTimeout(() => voice.gateShow(), 300); if (document.readyState === 'complete') first(); else window.addEventListener('load', first); }
+  window.__voice = { supported: { recognition: !!voice.SR, speech: !!voice.TTS }, ask: (t, o = { instant: true }) => voiceAsk(t, o), hear: (t, o = { instant: true }) => voiceHear(t, o), wake: (t) => voiceWake(t), gate: (on = true) => { if (on) voice.gateShow(); else voice.gateSkip(); return voice.gate; }, tapWake: () => voice.wakeUp('tap', true), sleep: () => { voice.awakeUntil = 0; }, intents: (t) => voiceIntents(t), reply: (n, l = 'en', x) => voiceReply(n, l === 'zh', x), facts: () => tumourFacts(), open: (on) => { voice.open(on); return chrome.voicePanel === 'full'; }, setLang: (l) => { lang.value = l; voice.setLang(l); }, listenOnce: (source = 'test') => voice.listenOnce(source), setMic: (mode, source = 'test') => { voice.setMic(mode, source); return voice.mic; },
+    state: () => ({ open: chrome.voicePanel === 'full', mic: voice.mic, source: voice.source, on: voice.on, speaking: voice.speaking, lang: voice.lang, awake: performance.now() < voice.awakeUntil, gate: voice.gate, woken: voice.woken, screen: getComputedStyle(voice.wakeEl).visibility !== 'hidden' && +getComputedStyle(voice.wakeEl).opacity > 0.02, ignored: voice.ignored, log: voice.log.slice(-5), error: voice.lastError }) };
 }
 
 // ===== 60_main.js =====
 // ---------------------------------------------------------------- start
 new ResizeObserver(() => { resize(); applyCamera(); tourChanged(); }).observe(stage);
 resize(); orbit.dist35 = fitDistance(); applyLook(); applyLayers(); setSegment(state.segment); renderAll(); applyCamera(); tour.ensure(); tour.ui(); writeHash();
-if (DATA.meta.film) { $('#film').src = DATA.meta.film; $('#filmSection').hidden = false; }
 $('#loading').remove(); requestAnimationFrame(loop);
 
 // ---------------------------------------------------------------- test hook: every visual state can be reached from a program
@@ -1443,12 +1665,12 @@ window.__lung = {
   setView(v) { if (tourActive) tour.end(); setView(v); this.render(); }, setFocus(id) { setFocus(id); this.render(); }, howTo: (on = true) => { if (on) howTo.open(); else howTo.close(); return { open: howTo.dlg.open, seen: howTo.seen() }; }, clearestView: (id) => clearestView(id), focusRange: (id) => { const r = focusRange(id); return { pos: r.pos.toArray(), start: r.start, min: r.min, max: r.max }; }, focus(id, zoom) { const i = lesionInfo[id]; focusOn(i.pos, zoom || 4); this.render(); },
   setLook(k) { setLook(k); this.render(); }, setLayer(k, on) { setLayer(k, on); this.render(); },
   selectSegment(id) { selectSegment(id); this.render(); }, selectNode(i) { selectNode(i); this.render(); },
-  editLesion(id, change) { editLesion(id, change); this.render(); }, setRoute(id) { setRoute(id); this.render(); },
+  editLesion(id, change) { editLesion(id, change); this.render(); }, setTumour(change) { const ok = applyTumour(change); this.render(); return ok; }, tumour: () => ({ ...tumourFacts(), text: tumourText(), code: tumourCode(state.tumour), edge: edgeLine() }), setRoute(id) { setRoute(id); this.render(); },
   openEditor(id) { state.editing = id; updateFocus(); renderFindings(); this.render(); },
   tour: { seek: (t) => { tour.pause(); tour.seek(t); window.__lung.render(); }, play: () => tour.play(), pause: () => tour.pause(), end: () => { tour.end(); window.__lung.render(); }, duration: () => tour.duration(), time: () => tour.t, active: () => tourActive, plan: () => { const p = tour.ensure(); return { total: p.total, hasFlight: p.hasFlight, isFinding: !!p.isFinding, sStopMm: p.sStop * 1000, flightLengthMm: (p.L || 0) * 1000, fovEnd: p.fovEnd, dStopMm: (p.dStop || 0) * 1000 }; }, pose: (t) => { const p = tour.pose(t); return { pos: p.pos.toArray(), quat: p.quat.toArray(), fov: p.fov, outside: p.outside, win: p.win, needle: p.needle, lesionFade: p.lesionFade, phase: p.phase, caption: p.caption, sMm: (p.s || 0) * 1000 }; } },
   /** Draw now (not at the next animation frame). */
   render() { dirty = false; drawFrame(); },
-  state() { return JSON.parse(JSON.stringify({ ...state, orbit: { az: orbit.az, pol: orbit.pol, dist35: orbit.dist35, target: orbit.target.toArray() }, tourActive, hash: location.hash, uniforms: { outside: U.uOutside.value, win: airwayMat.uniforms.uWinOn.value, twigLevel: twigMat.uniforms.uLevel.value, lesionFade: lesionMats[0] ? lesionMats[0].uniforms.uFade.value : 1, airwayTransparent: airwayMat.transparent, needleVisible: needleGroup.visible, routeVisible: routeGroup.visible }, camera: { pos: camera.position.toArray(), quat: camera.quaternion.toArray(), fov: camera.fov, near: camera.near, far: camera.far } })); },
+  state() { return JSON.parse(JSON.stringify({ ...state, orbit: { az: orbit.az, pol: orbit.pol, dist35: orbit.dist35, target: orbit.target.toArray() }, tourActive, hash: location.hash, lung: LUNG_LEVEL, uniforms: { lobeAlpha: lobeMats[LOBE_KEYS[0]].uniforms.uAlpha.value, outside: U.uOutside.value, win: airwayMat.uniforms.uWinOn.value, twigLevel: twigMat.uniforms.uLevel.value, lesionFade: lesionMats[0] ? lesionMats[0].uniforms.uFade.value : 1, airwayTransparent: airwayMat.transparent, needleVisible: needleGroup.visible, routeVisible: routeGroup.visible }, camera: { pos: camera.position.toArray(), quat: camera.quaternion.toArray(), fov: camera.fov, near: camera.near, far: camera.far } })); },
   /** Where a lesion is on screen: centre and radius in pixels, and whether the whole lesion is inside the picture. */
   lesionOnScreen(id) { const i = lesionInfo[id]; camera.updateMatrixWorld(); const c = i.pos.clone().project(camera); const d = camera.position.distanceTo(i.pos); const rPx = i.radius / (d * tanHalf(camera.fov)) * view.h / 2; const x = (c.x + 1) / 2 * view.w, y = (1 - c.y) / 2 * view.h; return { x, y, rPx, radiusMm: i.radius * 1000, distanceMm: d * 1000, inFront: c.z < 1 && c.z > -1, inside: x - rPx >= 0 && x + rPx <= view.w && y - rPx >= 0 && y + rPx <= view.h, shareOfHeight: 2 * rPx / view.h }; },
   /** Frame time: average GPU time of the last frames in ms (timer query), and CPU time of the last draw. */
