@@ -388,9 +388,12 @@ const airwayMat = new THREE.ShaderMaterial({
       float ringMask = 1.0 - smoothstep(0.30, 0.72, back);
       float tri = abs(fract(s) - 0.5)*2.0; float ring = smoothstep(0.22, 0.78, tri);   // s = ring phase (a running ring count), made offline
       float ringFade = (1.0 - smoothstep(period*0.10, period*0.40, foot))*big*smoothstep(0.05, 0.9, vAx.w);   // no rings where they would shimmer, and none at forks
+      // The ring phase jumps where two branches meet, and a thin triangle there holds many rings: striped zigzag lines along the mesh edges.
+      // ds = rings per pixel. On a wall it is at most foot/period, so a much larger value is such a jump. Rings thinner than about 4 pixels are dropped too.
+      float ds = fwidth(s); ringFade *= (1.0 - smoothstep(1.6, 3.0, ds*period/max(foot, 1e-7)))*(1.0 - smoothstep(0.12, 0.3, ds));
       float ang = acos(clamp(back, -1.0, 1.0));
       float fold = sin(ang*13.0 + sin(s*0.35)*0.5)*(1.0 - ringMask)*smoothstep(0.004, 0.0065, rad);
-      float foldFade = 1.0 - smoothstep(0.0003, 0.0012, foot);
+      float foldFade = (1.0 - smoothstep(0.0003, 0.0012, foot))*(1.0 - smoothstep(1.6, 3.0, fwidth(back)*rad/max(foot, 1e-7)))*(1.0 - smoothstep(0.5, 1.2, fwidth(ang*13.0)));   // the same at a jump of the wall angle
       vec3 q = vW - uOrigin; float grain = vnoise(q*2600.0), grainFade = 1.0 - smoothstep(0.00012, 0.0005, foot);
       float h = ring*ringMask*0.00042*ringFade*clamp(rad/0.007, 0.35, 1.0) + fold*0.00007*foldFade + grain*0.00005*grainFade;
       if (uDbg > 3.5 && uDbg < 4.5) h = ring*ringMask*0.00042*ringFade*clamp(rad/0.007, 0.35, 1.0);
