@@ -742,24 +742,12 @@ function lobulatedGeo(seed) {
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); let m = 0; for (const q of c) m = Math.max(m, Math.exp(-7 * (1 - v.dot(q)))); const s = 0.72 + 0.3 * m; sh[i] = (1 - m) * 0.5; p.setXYZ(i, v.x * s, v.y * s, v.z * s); }
   g.computeVertexNormals(); g.setAttribute('aShade', new THREE.BufferAttribute(sh, 1)); return g;
 }
-// A spiculated mass: an uneven body (three noise scales, so no two sides match) and thin strands of uneven length that start on its surface.
-function massRadius(seed) { const w1 = wobble(seed, 4), w2 = wobble(seed + 5, 6), w3 = wobble(seed + 9, 6); const r = rng(seed + 1), ax = [0.82 + 0.3 * r(), 0.82 + 0.3 * r(), 0.82 + 0.3 * r()]; return (x, y, z) => (0.66 + 0.42 * w1(x, y, z, 1.5) + 0.26 * w2(x, y, z, 3.4) + 0.09 * w3(x, y, z, 7.5)) / Math.hypot(x / ax[0], y / ax[1], z / ax[2]); }
+// A spiculated mass: a gently uneven, smooth body (three noise scales, so no two sides match). Its spicules are the fine strands of buildStrands; the body carries no cones.
+function massRadius(seed) { const w1 = wobble(seed, 4), w2 = wobble(seed + 5, 6), w3 = wobble(seed + 9, 6); const r = rng(seed + 1), ax = [0.82 + 0.3 * r(), 0.82 + 0.3 * r(), 0.82 + 0.3 * r()]; return (x, y, z) => (0.7 + 0.3 * w1(x, y, z, 1.5) + 0.12 * w2(x, y, z, 3.4) + 0.025 * w3(x, y, z, 7.5)) / Math.hypot(x / ax[0], y / ax[1], z / ax[2]); }
 function massGeo(seed) {
   const g = new THREE.SphereGeometry(1, 64, 44); const p = g.getAttribute('position'); const rad = massRadius(seed); const sh = new Float32Array(p.count);
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const s = rad(x, y, z); sh[i] = clamp((0.66 - s) * 1.4, -0.2, 0.45); p.setXYZ(i, x * s, y * s, z * s); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const s = rad(x, y, z); sh[i] = clamp((0.7 - s) * 1.4, -0.2, 0.45); p.setXYZ(i, x * s, y * s, z * s); }
   g.computeVertexNormals(); g.setAttribute('aShade', new THREE.BufferAttribute(sh, 1)); return g;
-}
-function spikesGeo(seed, count) {
-  const r = rng(seed + 3); const rad = massRadius(seed); const pos = [], idx = [], shade = []; const up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), v = new THREE.Vector3();
-  for (let i = 0; i < count; i++) {
-    const d = new THREE.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1); if (d.lengthSq() < 0.05) d.set(0, 1, 0); d.normalize();
-    const start = rad(d.x, d.y, d.z) - 0.08, len = Math.max(0.1, Math.min(0.14 + 0.75 * r() * r(), 1.05 - start)), base = 0.03 + r() * 0.045; const cone = new THREE.ConeGeometry(base, len, 5, 1, true); cone.translate(0, len / 2 + start, 0);
-    q.setFromUnitVectors(up, d.clone().add(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.5)).normalize());
-    const cp = cone.getAttribute('position'), ci = cone.getIndex(), off = pos.length / 3;
-    for (let k = 0; k < cp.count; k++) { v.fromBufferAttribute(cp, k); const t = clamp((v.y - start) / len, 0, 1); v.applyQuaternion(q); pos.push(v.x, v.y, v.z); shade.push(-0.25 * t); }
-    for (let k = 0; k < ci.count; k++) idx.push(ci.getX(k) + off);
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.setAttribute('aShade', new THREE.Float32BufferAttribute(shade, 1)); return g;
 }
 function craterGeo(seed) {
   const g = new THREE.SphereGeometry(1, 56, 40); const p = g.getAttribute('position'); const pole = new THREE.Vector3(0.25, 0.3, 1).normalize(); const v = new THREE.Vector3(); const sh = new Float32Array(p.count); const w = wobble(seed);
@@ -779,7 +767,7 @@ function buildLesion(f) {
   const mesh = (geo, mat, s = 1, order = 0) => { const m = new THREE.Mesh(geo, mat); m.scale.setScalar(s); m.renderOrder = order; lesionMats.push(mat); g.add(m); parts.push(m); return m; };
   if (type === 'solid') mesh(blob(seed, 0.05, 1.6), litMaterial({ color: L.lesion }));
   else if (type === 'lobulated') mesh(lobulatedGeo(seed), litMaterial({ color: L.lesion }));
-  else if (type === 'spiculated') { mesh(massGeo(seed), litMaterial({ color: L.lesion })); mesh(spikesGeo(seed, 64), litMaterial({ color: L.lesion })); }
+  else if (type === 'spiculated') { mesh(massGeo(seed), litMaterial({ color: L.lesion })); }
   else if (type === 'partsolid') { mesh(blob(seed, 0.08, 2), litMaterial({ color: L.lesion }), 0.5); mesh(blob(seed + 1, 0.06, 1.7), litMaterial({ color: hazeCol, haze: true, alpha: 0.42 }), 1, 2); mesh(blob(seed + 2, 0.05, 1.5), litMaterial({ color: hazeCol, haze: true, alpha: 0.3 }), 0.8, 1); }
   else if (type === 'groundglass') { mesh(blob(seed + 1, 0.07, 1.7), litMaterial({ color: hazeCol, haze: true, alpha: 0.34 }), 1, 3); mesh(blob(seed + 2, 0.06, 1.5), litMaterial({ color: hazeCol, haze: true, alpha: 0.26 }), 0.78, 2); mesh(blob(seed + 3, 0.05, 1.3), litMaterial({ color: hazeCol, haze: true, alpha: 0.2 }), 0.55, 1); }
   else if (type === 'cavitary') mesh(craterGeo(seed), litMaterial({ color: L.lesion }));
