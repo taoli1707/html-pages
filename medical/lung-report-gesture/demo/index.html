@@ -916,24 +916,24 @@ const tour = {
       return out;
     }
     const start = this.sample(plan, 0); const fwd0 = plan.axis; const inQuat = (pos, dir, up) => look(pos, pos.clone().add(dir), up);
+    const flightPose = (s) => { const a = this.sample(plan, s), b = this.sample(plan, Math.min(plan.L, s + 0.012)); const dir = b.pos.clone().sub(a.pos); if (dir.lengthSq() < 1e-10) dir.copy(this.sample(plan, s).pos).sub(this.sample(plan, Math.max(0, s - 0.004)).pos); return { pos: a.pos, quat: inQuat(a.pos, dir.normalize(), a.up), up: a.up }; };
     let tt = t - T_ORBIT;
     if (tt <= T_ENTRY) {            // --- rise to the open top of the trachea and fly in
       out.phase = 'entry'; const o = orbitPose(1); const split = T_ENTRY * 0.72;
       out.lesionFade = 1 - sstep(0.1, T_ENTRY * 0.5, tt);
       if (tt <= split) {
-        // The camera swings on an arc around the top of the trachea, from the front view to straight above it, and comes closer on the way:
-        // it never passes through the chest. It looks at the lungs, then at the opening of the trachea, so the lungs stay in the picture until the camera is above them.
-        // Over the top, the upper border of the picture turns towards the patient's back (a camera that tips forward does that). The flight needs the patient's front
-        // at the top (cartilage arch above, back wall below), so on the way down the picture turns half a circle around the line of sight, slowly: a spiral down.
-        const u = sstep(0, 1, tt / split); const v0 = o.pos.clone().sub(start.pos), d0 = v0.length(), n0 = v0.clone().divideScalar(d0), n1 = plan.axis.clone().negate();
-        const arc = (a, bq, x) => { const om = Math.acos(clamp(a.dot(bq), -1, 1)); if (om < 1e-4) return a.clone(); return a.clone().multiplyScalar(Math.sin((1 - x) * om) / Math.sin(om)).addScaledVector(bq, Math.sin(x * om) / Math.sin(om)); };
-        out.pos.copy(start.pos).addScaledVector(arc(n0, n1, u), mixn(d0, 0.06, sstep(0.35, 1, u)));
-        const tgt = CENTRE.clone().lerp(start.pos.clone().addScaledVector(fwd0, 0.03), sstep(0.3, 0.9, u)), upB = arc(new THREE.Vector3(0, 1, 0), start.up.clone().negate(), sstep(0, 0.7, u)).normalize();
-        out.quat.copy(look(out.pos, tgt, upB)).slerp(look(out.pos, tgt, start.up), sstep(0.5, 0.97, u)).slerp(inQuat(plan.entry, fwd0, start.up), sstep(0.85, 1, u)); out.fov = mixn(out.fov, FOV_INSIDE, sstep(0.55, 1, u));
+        // One smooth turn. The direction of the camera goes from the last view of the orbit to the view down the trachea in a single rotation about
+        // one fixed axis (a slerp of the two quaternions), with an eased angle: the picture never turns back, and never turns in two ways at once.
+        // The camera always looks at one point, which moves from the middle of the lungs to the opening of the trachea, and it comes closer on the way.
+        // So the position follows from the direction (position = that point - distance x direction of view); the camera stays outside the chest.
+        const u = sstep(0, 1, tt / split), q1 = inQuat(plan.entry, fwd0, start.up), tgt1 = start.pos.clone().addScaledVector(fwd0, 0.03);
+        out.quat.copy(o.quat).slerp(q1, u); const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(out.quat);
+        const tgt = CENTRE.clone().lerp(tgt1, sstep(0.15, 0.85, u)), dist = mixn(o.pos.distanceTo(CENTRE), plan.entry.distanceTo(tgt1), sstep(0.3, 1, u));
+        out.pos.copy(tgt).addScaledVector(dir, -dist); out.fov = mixn(out.fov, FOV_INSIDE, sstep(0.55, 1, u));
         const d = out.pos.distanceTo(start.pos); out.near = clamp(d * 0.2, 0.002, 0.05); out.far = d + 1.2;
         out.caption = 'The camera rises to the top of the windpipe (trachea).';
       } else {
-        const u = (tt - split) / (T_ENTRY - split); out.pos.copy(plan.entry).lerp(start.pos, u * u * (2 - u) * 0.999 + 0.001 * u); out.quat.copy(inQuat(out.pos, fwd0, start.up)); out.fov = FOV_INSIDE;
+        const u = (tt - split) / (T_ENTRY - split); out.pos.copy(plan.entry).lerp(start.pos, u * u * (2 - u) * 0.999 + 0.001 * u); out.quat.copy(inQuat(out.pos, fwd0, start.up)).slerp(flightPose(0).quat, sstep(0, 1, u)); out.fov = FOV_INSIDE;   // ends with the direction of the first moment of the flight
         out.near = 0.0006; out.far = 3; out.caption = 'The camera enters the windpipe (trachea). From here the view is the view of a bronchoscope.';
       }
       // Cross-fade from the outside look to the inside look over the last 12 mm before the flight starts.
@@ -946,7 +946,6 @@ const tour = {
     const sAt = (u) => { const e = 0.12, x = clamp(u, 0, 1), vm = 1 / (1 - e); const v = x < e ? vm * x * x / (2 * e) : x > 1 - e ? 1 - vm * (1 - x) * (1 - x) / (2 * e) : vm * (x - e / 2);
       const c = plan.clock, M = c.length - 1; let lo = 0, hi = M; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] <= v) lo = m; else hi = m; }   // v = share of the flight time; the table gives the place
       return (lo + (c[hi] > c[lo] ? (v - c[lo]) / (c[hi] - c[lo]) : 0)) / M * plan.sStop; };
-    const flightPose = (s) => { const a = this.sample(plan, s), b = this.sample(plan, Math.min(plan.L, s + 0.012)); const dir = b.pos.clone().sub(a.pos); if (dir.lengthSq() < 1e-10) dir.copy(this.sample(plan, s).pos).sub(this.sample(plan, Math.max(0, s - 0.004)).pos); return { pos: a.pos, quat: inQuat(a.pos, dir.normalize(), a.up), up: a.up }; };
     // Captions of the flight: where the camera is, what the picture shows, and where the route goes next.
     const captionAt = (s) => {
       const low = (k) => k.text.charAt(0).toLowerCase() + k.text.slice(1); let i = 0; plan.caps.forEach((k, j) => { if (k.atMm <= s * 1000 + 1) i = j; }); const c = plan.caps[i], next = r.captions[r.captions.indexOf(c) + 1]; if (!c) return '';
@@ -1694,20 +1693,21 @@ window.__lung = {
   lungsOnScreen() { camera.updateMatrixWorld(); const c = CENTRE.clone().project(camera); return { x: +((c.x + 1) / 2).toFixed(3), y: +((1 - c.y) / 2).toFixed(3), inFront: c.z < 1 && c.z > -1 }; },
   /** How smooth the wall of the wide airways is (radius of 6.5 mm or more: the trachea): the mean angle between neighbour triangles in degrees, and the share of
    *  the wall where that angle is above 20 degrees (a visible crease), for the source mesh and for the smoothed wall of the inside look; how far the smoothing
-   *  moved the wall (mm). And for the ring pattern of the whole airway: the share of the wall area where rings are drawn (weight above 0.5) and the ring count
-   *  changes more than 3 times as fast as on a plain tube: there the rings break into zigzag pieces. */
+   *  moved the wall (mm). And for the ring pattern of the whole airway: the share of the wall area where rings are drawn (weight above 0.5), the same for the
+   *  bronchi alone (wall 2.5 to 6.5 mm from the centre line). */
   wallStats() { const idx = airwayGeo.getIndex().array, raw = airwayGeo.getAttribute('position').array, sm = airwayGeo.getAttribute('aSmooth').array, ax = airwayGeo.getAttribute('aAxial').array, radMax = airwayMat.uniforms.uRadMax.value; const wide = (i) => ax[i * 4 + 2] / 65535 * radMax >= 0.0065; const nv = raw.length / 3;
     const rough = (P) => { const edges = new Map(); let sum = 0, wsum = 0, sharp = 0; const nrm = (t) => { const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3; const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2]; const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const l = Math.hypot(...n); return l > 1e-14 ? [n[0] / l, n[1] / l, n[2] / l, l] : null; };
       for (let t = 0; t < idx.length; t += 3) { if (!wide(idx[t]) || !wide(idx[t + 1]) || !wide(idx[t + 2])) continue; const n = nrm(t); if (!n) continue; for (let k = 0; k < 3; k++) { const a = idx[t + k], b = idx[t + (k + 1) % 3], key = a < b ? a * nv + b : b * nv + a, o = edges.get(key); if (o) { const d = clamp(o[0] * n[0] + o[1] * n[1] + o[2] * n[2], -1, 1), wgt = Math.min(o[3], n[3]); const an = Math.acos(d); sum += an * wgt; wsum += wgt; if (an > 0.349) sharp += wgt; } else edges.set(key, n); } }
       return { meanAngleDeg: +(sum / Math.max(wsum, 1e-12) * 180 / Math.PI).toFixed(2), creaseShare: +(sharp / Math.max(wsum, 1e-12)).toFixed(4) }; };
     let mv = 0, mx = 0, n = 0, far = 0; for (let i = 0; i < nv; i++) if (wide(i)) { const d = Math.hypot(sm[i * 3] - raw[i * 3], sm[i * 3 + 1] - raw[i * 3 + 1], sm[i * 3 + 2] - raw[i * 3 + 2]) * 1000; mv += d; n++; if (d > mx) mx = d; if (d > 3) far++; }
-    const sMax = airwayMat.uniforms.uAxMax.value; let area = 0, bad = 0, drawn = 0;
+    const sMax = airwayMat.uniforms.uAxMax.value; let area = 0, drawn = 0, bArea = 0, bDrawn = 0;
     for (let t = 0; t < idx.length; t += 3) { const ia = idx[t], ib = idx[t + 1], ic = idx[t + 2]; const e1 = [0, 1, 2].map((k) => raw[ib * 3 + k] - raw[ia * 3 + k]), e2 = [0, 1, 2].map((k) => raw[ic * 3 + k] - raw[ia * 3 + k]);
       const a11 = e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2], a12 = e1[0] * e2[0] + e1[1] * e2[1] + e1[2] * e2[2], a22 = e2[0] * e2[0] + e2[1] * e2[1] + e2[2] * e2[2], det = a11 * a22 - a12 * a12; if (det < 1e-24) continue;
       const sv = (i) => ax[i * 4] / 65535 * sMax, d1 = sv(ib) - sv(ia), d2 = sv(ic) - sv(ia), u = (a22 * d1 - a12 * d2) / det, v = (a11 * d2 - a12 * d1) / det, g = Math.hypot(...[0, 1, 2].map((k) => u * e1[k] + v * e2[k])), A = Math.sqrt(det) / 2;
       const rad = (ax[ia * 4 + 2] + ax[ib * 4 + 2] + ax[ic * 4 + 2]) / 3 / 65535 * radMax, period = clamp(rad * 0.85, 0.0026, 0.0052), wgt = Math.min(ax[ia * 4 + 3], ax[ib * 4 + 3], ax[ic * 4 + 3]) / 65535;
-      area += A; if (wgt > 0.5) { drawn += A; if (g * period > 3) bad += A; } }
-    return { vertices: n, source: rough(raw), smooth: rough(sm), movedMeanMm: +(mv / n).toFixed(2), movedMaxMm: +mx.toFixed(2), movedOver3mm: far, ringsDrawnShare: +(drawn / area).toFixed(3), ringsBrokenShare: +(bad / area).toFixed(4) }; },
+      area += A; const bronchus = rad >= 0.0025 && rad < 0.0065; if (bronchus) bArea += A; void period; void g; void d1; void d2;
+      if (wgt > 0.5) { drawn += A; if (bronchus) bDrawn += A; } }
+    return { vertices: n, source: rough(raw), smooth: rough(sm), movedMeanMm: +(mv / n).toFixed(2), movedMaxMm: +mx.toFixed(2), movedOver3mm: far, ringsDrawnShare: +(drawn / area).toFixed(3), ringsDrawnShareBronchi: +(bDrawn / Math.max(bArea, 1e-12)).toFixed(3) }; },
   /** The 3D picture as a PNG data address, read from the drawing buffer right after a draw. */
   canvasPng() { this.grab('_png'); return this.grabPng('_png'); },
   /** A kept picture (see grab) as a PNG data address. */
