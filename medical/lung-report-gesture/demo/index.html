@@ -835,10 +835,13 @@ for (const b of BR) { if (!/^(Trachea|RMB|LMB|BI|[RL][UML]L bronchus)$/.test(b.n
 const routeMat = new THREE.MeshBasicMaterial({ color: '#BFEFC2', depthTest: false, depthWrite: false, transparent: true, opacity: 0.95 });
 const needleMat = litMaterial({ color: '#DCE3EA', glow: 0.15 });
 const routeGroup = new THREE.Group(); sceneOverlay.add(routeGroup); const needleGroup = new THREE.Group(); sceneOpaque.add(needleGroup);
+// The needle of the tour ending for a finding that the bronchoscope does not reach: it points from the place where the bronchoscope stops to the finding.
+// It is shown only in the ending of the tour (the page says 'no needle path' for such a finding, so the still views show none).
+const pointerGroup = new THREE.Group(); pointerGroup.visible = false; sceneOpaque.add(pointerGroup);
 const ROUTE_TUBE_R = 0.0015; let routeCurve = null;
 function currentRoute() { return state.route ? ROUTES[state.route] : null; }
 function updateRouteObjects() {
-  for (const grp of [routeGroup, needleGroup]) for (const o of [...grp.children]) { o.geometry.dispose(); grp.remove(o); }
+  for (const grp of [routeGroup, needleGroup, pointerGroup]) for (const o of [...grp.children]) { o.geometry.dispose(); grp.remove(o); }
   const r = currentRoute(); routeCurve = null; if (!r || !r.pts || r.pts.length < 2) { invalidate(); return; }
   const pts = r.pts.map(V3); routeCurve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
   routeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(routeCurve, pts.length * 3, ROUTE_TUBE_R, 8, false), routeMat));
@@ -847,6 +850,10 @@ function updateRouteObjects() {
     const a = pts[pts.length - 1], b = V3(r.target); const len = a.distanceTo(b); const g = withShade(new THREE.CylinderGeometry(0.00045, 0.00045, 1, 10)); g.translate(0, 0.5, 0);
     const m = new THREE.Mesh(g, needleMat); m.position.copy(a); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); m.scale.set(1, len, 1); m.userData.fullLength = len; needleGroup.add(m);
     const mo = new THREE.Mesh(g.clone(), routeMat); mo.position.copy(a); mo.quaternion.copy(m.quaternion); mo.scale.set(0.8, len, 0.8); routeGroup.add(mo);
+  }
+  if (r.kind === 'finding' && !r.reachable && lesionInfo[r.id] && state.layers.findings) {
+    const a = pts[pts.length - 1], info = lesionInfo[r.id], dir = info.pos.clone().sub(a), d = dir.length(); dir.divideScalar(d || 1); const len = Math.max(0.001, d - 0.4 * info.radius);   // the tip ends inside the body of the tumour
+    const g = withShade(new THREE.CylinderGeometry(0.00045, 0.00045, 1, 12)); g.translate(0, 0.5, 0); const m = new THREE.Mesh(g, needleMat); m.position.copy(a); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.scale.set(1, len, 1); m.userData.fullLength = len; pointerGroup.add(m);
   }
   invalidate();
 }
@@ -964,8 +971,8 @@ const tour = {
     } else if (plan.farFinding) {   // --- stop, turn to the finding that is out of reach, and show it through the wall
       out.phase = 'ending'; const info = lesionInfo[r.id]; const turn = sstep(0.3, 2.6, tt);
       out.quat.copy(f.quat).slerp(look(out.pos, info.pos, f.up), turn); out.fov = mixn(FOV_INSIDE, plan.fovEnd, sstep(1.2, 3.6, tt));
-      out.win = sstep(0.8, 2.8, tt); out.lesionFade = sstep(0.8, 2.4, tt); out.far = plan.dStop + 0.5;
-      out.caption = tt < 2 ? `The bronchoscope stops just ahead, ${fmt(r.distanceFromEndMm, 0)} mm before finding ${r.id}.` : `Finding ${r.id} lies behind the airway wall, ${fmt(r.distanceFromEndMm, 0)} mm from where the bronchoscope stops. It is shown here through the wall, as if the wall were glass. ${r.message}.`;
+      out.win = sstep(0.8, 2.8, tt); out.lesionFade = sstep(0.8, 2.4, tt); out.far = plan.dStop + 0.5; out.pointer = sstep(3.2, 5.2, tt);   // the needle grows from the bronchoscope to the finding
+      out.caption = tt < 2 ? `The bronchoscope stops just ahead, ${fmt(r.distanceFromEndMm, 0)} mm before finding ${r.id}.` : tt < 3.8 ? `The wall of the airway is shown as glass: finding ${r.id} lies behind it.` : `Finding ${r.id} lies behind the airway wall, ${fmt(r.distanceFromEndMm, 0)} mm from where the bronchoscope stops. The needle shows the straight line to it. ${r.message}.`;
     } else {                        // --- plain stop
       out.phase = 'stop'; out.quat.copy(f.quat);
       out.caption = r.kind === 'segment' ? (r.message || `The view down the bronchus of segment ${r.id}.`) : `${r.message}. The bronchoscope stops here, ${fmt(r.distanceFromEndMm, 0)} mm before finding ${r.id}.`;
@@ -979,6 +986,7 @@ const tour = {
     if (info) airwayMat.uniforms.uWin.value.set(info.pos.x, info.pos.y, info.pos.z, info.radius * 1.08 + 0.003);
     for (const m of lesionMats) m.uniforms.uFade.value = p.lesionFade;
     for (const m of needleGroup.children) m.scale.y = Math.max(1e-5, m.userData.fullLength * p.needle); needleGroup.visible = p.needle > 0.001;
+    for (const m of pointerGroup.children) m.scale.y = Math.max(1e-5, m.userData.fullLength * (p.pointer || 0)); pointerGroup.visible = (p.pointer || 0) > 0.001;
     routeGroup.visible = p.routeVisible; nodeMesh.visible = state.layers.nodes && p.outside > 0.5;
     twigMat.uniforms.uLevel.value = p.outside > 0.5 && state.look !== 'film' ? 4 : 0;   // inside: only the fine structure around the finding twigMat.uniforms.uStrength.value = mixn(0.55, 1, p.outside); strandMat.uniforms.uStrength.value = 0.95 * Math.max(p.outside, p.lesionFade);
     for (const l of labels) if (l.e.classList.contains('find')) l.visible = state.layers.findings && p.lesionFade > 0.5 && p.outside > 0.5;
@@ -1006,7 +1014,7 @@ const tour = {
     this.playing = false; if (!tourActive) { this.t = 0; this.ui(); return; }
     tourActive = false; this.t = 0;
     airwayMat.uniforms.uWinOn.value = 0; if (airwayMat.transparent) { airwayMat.transparent = false; airwayMat.needsUpdate = true; }
-    for (const m of lesionMats) m.uniforms.uFade.value = 1; for (const m of needleGroup.children) m.scale.y = m.userData.fullLength; needleGroup.visible = true; routeGroup.visible = true;
+    for (const m of lesionMats) m.uniforms.uFade.value = 1; for (const m of needleGroup.children) m.scale.y = m.userData.fullLength; needleGroup.visible = true; routeGroup.visible = true; pointerGroup.visible = false;
     twigMat.uniforms.uStrength.value = 1; strandMat.uniforms.uStrength.value = 0.95; $('#caption').textContent = '';
     if (this.saved) { orbit.az = this.saved.az; orbit.pol = this.saved.pol; orbit.dist35 = this.saved.dist35; orbit.target.copy(this.saved.target); this.saved = null; }
     applyLayers(); applyCamera(); this.ui();
@@ -1672,7 +1680,7 @@ window.__lung = {
   tour: { seek: (t) => { tour.pause(); tour.seek(t); window.__lung.render(); }, play: () => tour.play(), pause: () => tour.pause(), end: () => { tour.end(); window.__lung.render(); }, duration: () => tour.duration(), time: () => tour.t, active: () => tourActive, plan: () => { const p = tour.ensure(); return { total: p.total, hasFlight: p.hasFlight, isFinding: !!p.isFinding, sStopMm: p.sStop * 1000, flightLengthMm: (p.L || 0) * 1000, fovEnd: p.fovEnd, dStopMm: (p.dStop || 0) * 1000 }; }, pose: (t) => { const p = tour.pose(t); return { pos: p.pos.toArray(), quat: p.quat.toArray(), fov: p.fov, outside: p.outside, win: p.win, needle: p.needle, lesionFade: p.lesionFade, phase: p.phase, caption: p.caption, sMm: (p.s || 0) * 1000 }; } },
   /** Draw now (not at the next animation frame). */
   render() { dirty = false; drawFrame(); },
-  state() { return JSON.parse(JSON.stringify({ ...state, orbit: { az: orbit.az, pol: orbit.pol, dist35: orbit.dist35, target: orbit.target.toArray() }, tourActive, hash: location.hash, lung: LUNG_LEVEL, uniforms: { lobeAlpha: lobeMats[LOBE_KEYS[0]].uniforms.uAlpha.value, outside: U.uOutside.value, win: airwayMat.uniforms.uWinOn.value, twigLevel: twigMat.uniforms.uLevel.value, lesionFade: lesionMats[0] ? lesionMats[0].uniforms.uFade.value : 1, airwayTransparent: airwayMat.transparent, needleVisible: needleGroup.visible, routeVisible: routeGroup.visible }, camera: { pos: camera.position.toArray(), quat: camera.quaternion.toArray(), fov: camera.fov, near: camera.near, far: camera.far } })); },
+  state() { return JSON.parse(JSON.stringify({ ...state, orbit: { az: orbit.az, pol: orbit.pol, dist35: orbit.dist35, target: orbit.target.toArray() }, tourActive, hash: location.hash, lung: LUNG_LEVEL, uniforms: { lobeAlpha: lobeMats[LOBE_KEYS[0]].uniforms.uAlpha.value, outside: U.uOutside.value, win: airwayMat.uniforms.uWinOn.value, twigLevel: twigMat.uniforms.uLevel.value, lesionFade: lesionMats[0] ? lesionMats[0].uniforms.uFade.value : 1, airwayTransparent: airwayMat.transparent, needleVisible: needleGroup.visible, pointerVisible: pointerGroup.visible, routeVisible: routeGroup.visible }, camera: { pos: camera.position.toArray(), quat: camera.quaternion.toArray(), fov: camera.fov, near: camera.near, far: camera.far } })); },
   /** Where a lesion is on screen: centre and radius in pixels, and whether the whole lesion is inside the picture. */
   lesionOnScreen(id) { const i = lesionInfo[id]; camera.updateMatrixWorld(); const c = i.pos.clone().project(camera); const d = camera.position.distanceTo(i.pos); const rPx = i.radius / (d * tanHalf(camera.fov)) * view.h / 2; const x = (c.x + 1) / 2 * view.w, y = (1 - c.y) / 2 * view.h; return { x, y, rPx, radiusMm: i.radius * 1000, distanceMm: d * 1000, inFront: c.z < 1 && c.z > -1, inside: x - rPx >= 0 && x + rPx <= view.w && y - rPx >= 0 && y + rPx <= view.h, shareOfHeight: 2 * rPx / view.h }; },
   /** Frame time: average GPU time of the last frames in ms (timer query), and CPU time of the last draw. */
@@ -1680,6 +1688,8 @@ window.__lung = {
   /** True when the tip of the needle (the route target) lies inside the body of the lesion: rays from the tip in 14 directions all hit the main mesh of the lesion. */
   needleTipInside(id) { const r = ROUTES[id], g = lesionInfo[id].group; g.updateMatrixWorld(true); const body = g.children[g.children.length > 1 && state.lesions[id].type === 'spiculated' ? 0 : 0]; const rc = new THREE.Raycaster(); const o = V3(r.target); let hit = 0, n = 0; const prev = body.material.side; body.material.side = THREE.DoubleSide;
     for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1], [-1, -1, -1]]) { rc.set(o, new THREE.Vector3(...d).normalize()); n++; if (rc.intersectObject(body, false).length) hit++; } body.material.side = prev; return { rays: n, hits: hit, inside: hit === n, tipToCentreMm: o.distanceTo(lesionInfo[id].pos) * 1000 }; },
+  /** The needle of the tour ending for a finding out of reach: show or hide it (to compare the picture with and without it), and where its tip is. */
+  pointer(show) { if (show !== undefined) { pointerGroup.visible = !!show; this.render(); } const m = pointerGroup.children[0]; if (!m) return null; const tip = new THREE.Vector3(0, m.scale.y, 0).applyQuaternion(m.quaternion).add(m.position), i = lesionInfo[state.route]; return { visible: pointerGroup.visible, lengthMm: m.scale.y * 1000, tipToCentreMm: i ? tip.distanceTo(i.pos) * 1000 : null, radiusMm: i ? i.radius * 1000 : null }; },
   /** Draw and keep the pixels of the drawing buffer under a name; diff() compares two kept pictures (a pixel differs when a channel differs by more than `threshold`). */
   grab(name) { drawFrame(); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); (this._grabs ||= {})[name] = { w, h, px }; return { w, h }; },
   diff(a, b, threshold = 2) { const A = this._grabs[a], B = this._grabs[b]; if (A.w !== B.w || A.h !== B.h) return { sizeDiffers: true }; let n = 0, max = 0; for (let i = 0; i < A.px.length; i += 4) { const d = Math.max(Math.abs(A.px[i] - B.px[i]), Math.abs(A.px[i + 1] - B.px[i + 1]), Math.abs(A.px[i + 2] - B.px[i + 2])); if (d > threshold) n++; if (d > max) max = d; } return { pixels: A.w * A.h, different: n, maxDifference: max }; },
