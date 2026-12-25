@@ -1509,7 +1509,7 @@ function voiceHear(text, opts) {
   return voiceAsk(w.rest, opts);
 }
 const VOICE_HELP = { en: 'You can ask: where is it, how big is it, what kind of nodule is it, is it dangerous. You can say: go there, rotate, zoom in, zoom out, reset, play the tour, show menu, stop.', zh: '您可以问：它在哪里，多大，什么性质，危险吗。也可以说：到那里去，旋转，放大，缩小，复位，开始导览，显示菜单，停。' };
-const VOICE_SOURCES = 'Sources: Lung-RADS v2022 (American College of Radiology): a solid nodule of 15 mm or more is category 4B, probability of cancer above 15 %. Fleischner Society 2017 (MacMahon et al., Radiology): for a solid nodule above 8 mm, consider CT after 3 months, PET-CT or a tissue sample. McWilliams et al., N Engl J Med 2013: spiculation and an upper lobe raise the probability of cancer.';
+const VOICE_SOURCES = 'Sources: Fleischner Society 2017 (MacMahon et al., Radiology), for a solid nodule found by chance: below 6 mm, no routine follow-up at low risk and an optional CT after 12 months at high risk; 6 to 8 mm, CT after 6 to 12 months; above 8 mm, consider CT after 3 months, PET-CT or a tissue sample. Lung-RADS v2022 (American College of Radiology), for screening CT: a solid nodule below 6 mm is category 2, from 6 to below 8 mm category 3, from 8 to below 15 mm category 4A. McWilliams et al., N Engl J Med 2013: spiculation and an upper lobe raise the probability of cancer.';
 /** The answer text for one intent. `x` holds what the action did (for example that the zoom is at its limit). */
 function voiceReply(name, zh, x = {}) {
   if (VOICE_CHROME[name]) return VOICE_CHROME[name][zh ? 'zh' : 'en'];
@@ -1530,9 +1530,18 @@ function voiceReply(name, zh, x = {}) {
     case 'danger': {
       const sized = k.sizeMm >= 8;   // a size below 8 mm does not raise the probability (Lung-RADS: a solid nodule from 8 mm on is category 4A)
       const whyEn = [spic && 'the spiculated edge', sized && `the size of ${k.sizeMm} millimetres`, upper && 'the place in an upper lobe'].filter(Boolean), whyZh = [spic && '毛刺边缘', sized && `${k.sizeMm} 毫米的大小`, upper && '位于上叶'].filter(Boolean);
+      // The next step follows the size (Fleischner Society 2017, solid nodule): below 6 mm, 6 to 8 mm, above 8 mm.
+      const small = k.sizeMm < 6, mid = !small && k.sizeMm <= 8 && !sized;
+      const headEn = small || mid ? 'The CT picture alone is not a diagnosis. ' : 'This nodule must be examined further, but the CT picture alone is not a diagnosis. ', headZh = small || mid ? '只凭 CT 图像不能确诊。' : '这个结节需要进一步检查，但是只凭 CT 图像不能确诊。';
+      const nextEn = small ? 'For a solid nodule below 6 millimetres, often no further test is needed; for a person at higher risk, a follow-up CT after 12 months is an option. When the doctor finds the nodule suspicious, a tissue sample, called a biopsy, is possible. '
+        : mid ? 'For a solid nodule of 6 to 8 millimetres, the usual next step is a follow-up CT after 6 to 12 months. When the doctor finds the nodule suspicious, a tissue sample, called a biopsy, is possible. '
+        : 'The usual next step is a PET-CT or a tissue sample, called a biopsy. ';
+      const nextZh = small ? '6 毫米以下的实性结节，通常不需要进一步检查；风险较高的人可以在 12 个月后复查 CT。如果医生认为结节可疑，也可以取一点组织做活检。'
+        : mid ? '6 到 8 毫米的实性结节，通常下一步是在 6 到 12 个月后复查 CT。如果医生认为结节可疑，也可以取一点组织做活检。'
+        : '通常下一步是 PET-CT 或者取一点组织做活检。';
       return zh
-        ? `这个结节需要进一步检查，但是只凭 CT 图像不能确诊。${spic ? `${whyZh.join('、')}，这几点都会提高肺癌的可能性。` : ''}${spic && big ? '按照 Lung-RADS 分类，15 毫米以上的实性结节属于 4B 类，恶性概率高于百分之十五，毛刺会让它更可疑。' : ''}通常下一步是 PET-CT 或者取一点组织做活检。取组织的时候位置很重要：它${zone.zh}。${EDGE_TEXT.zh(k)}${k.nearSurface ? RISK_TEXT.zh : ''}具体由您的医生和您一起决定。`
-        : `This nodule must be examined further, but the CT picture alone is not a diagnosis. ${spic ? `${whyEn.join(', ').replace(/^./, (c) => c.toUpperCase())}: each of these raises the probability of lung cancer. ` : ''}${spic && big ? 'In the Lung-RADS system, a solid nodule of 15 millimetres or more is category 4B: the probability of cancer is above 15 percent, and spiculation makes it more suspicious. ' : ''}The usual next step is a PET-CT or a tissue sample, called a biopsy. For a biopsy the place matters: the nodule lies in the ${zone.part} of the lobe. ${EDGE_TEXT.en(k, 'millimetres')} ${k.nearSurface ? RISK_TEXT.en + ' ' : ''}Your doctor decides this together with you.`; }
+        ? `${headZh}${spic ? `${whyZh.join('、')}，这几点都会提高肺癌的可能性。` : ''}${spic && big ? '按照 Lung-RADS 分类，15 毫米以上的实性结节属于 4B 类，恶性概率高于百分之十五，毛刺会让它更可疑。' : ''}${nextZh}取组织的时候位置很重要：它${zone.zh}。${EDGE_TEXT.zh(k)}${k.nearSurface ? RISK_TEXT.zh : ''}具体由您的医生和您一起决定。`
+        : `${headEn}${spic ? `${whyEn.join(', ').replace(/^./, (c) => c.toUpperCase())}: each of these raises the probability of lung cancer. ` : ''}${spic && big ? 'In the Lung-RADS system, a solid nodule of 15 millimetres or more is category 4B: the probability of cancer is above 15 percent, and spiculation makes it more suspicious. ' : ''}${nextEn}For a biopsy the place matters: the nodule lies in the ${zone.part} of the lobe. ${EDGE_TEXT.en(k, 'millimetres')} ${k.nearSurface ? RISK_TEXT.en + ' ' : ''}Your doctor decides this together with you.`; }
     case 'go': return zh ? `好的，这就是结节 ${k.id}。现在视角一直对着它。` : `Here is finding ${k.id}. The view now stays on it.`;
     case 'rotate': return zh ? (x.dir ? `向${{ left: '左', right: '右', up: '上', down: '下' }[x.dir]}转。` : '好的，转一圈。') : (x.dir ? `Turning ${x.dir}.` : 'Turning once around.');
     case 'zoomin': return zh ? (x.limit ? '已经是最近的视角了。' : '放大。') : (x.limit ? 'This is the closest view.' : 'Zooming in.');
@@ -2369,7 +2378,7 @@ document.documentElement.dataset.ready = '1';
     const from = viewNow(); putView(u.view); applyCamera(); showMove(from, P.resetShowMs); R.undone++; announce('reset-undone', t == null ? 0 : t); return true;
   }
 
-  /** Palms together: Oxia listens once. The tracker usually loses a hand when the palms touch, so the rule looks at the approach.
+  /** Palms together: the microphone goes on, and off the next time. The tracker usually loses a hand when the palms touch, so the rule looks at the approach.
    *  One sample per frame: d = distance of the two palm centres in hand sizes (null unless exactly two hands are seen), ratio = larger / smaller hand size,
    *  open = both hands open and ready to grab, inside = both palm centres away from the border of the picture, grab = a hand holds a pinch. */
   function palmsSample(t) {
@@ -2406,7 +2415,7 @@ document.documentElement.dataset.ready = '1';
   }
 
   /** Places where an open hand that rests for menuDwellMs acts like a click (the cursor shows the countdown): the menu handle opens the menu;
-   *  the line of Oxia, and the button "Voice" of the open menu, make Oxia listen once. The hand must leave the place before it counts again.
+   *  the line of Oxia, and the button "Voice" of the open menu, turn the microphone on, or off when it is on. The hand must leave the place before it counts again.
    *  A hand over the open menu counts as use of the menu, so the menu stays open. */
   const DWELL = [
     { key: 'menu', el: () => chrome.menu !== 'open' && $('#menuBtn'), fire: () => setChrome({ menu: 'open' }) },
