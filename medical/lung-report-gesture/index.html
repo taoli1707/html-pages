@@ -47,8 +47,11 @@ input[type=range]{width:100%;min-height:34px;accent-color:var(--accent)}
 #menuBtn{position:absolute;right:12px;top:8px;z-index:5;width:40px;min-height:40px;padding:0;display:grid;place-items:center;background:rgba(28,35,52,.85)}
 #menuBtn[aria-expanded=true]{border-color:var(--accent)}
 #menuBtn svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-body[data-menu=closed] #viewbtns,body[data-menu=closed]:not(.touring) #tourbar{display:none}
-body[data-menu=closed]:not(.touring) #lowStack{bottom:12px}
+body[data-menu=closed] #viewbtns{display:none}
+/* The button "Play tour" is always at the lower border. The progress bar (slider, time, "End") is there only during the tour. */
+body:not(.touring) #tourbar{left:50%;right:auto;transform:translateX(-50%);background:none;border:0;padding:0}
+body:not(.touring) #tourbar>:not(#tourPlay){display:none}
+body:not(.touring) #tourPlay{padding:9px 22px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
 #tumourBox{position:absolute;left:12px;top:84px;z-index:5;width:204px;max-height:calc(100% - 96px);overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;background:#10141F;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
 #tumourBox[hidden]{display:none}#tumourBox>*{grid-column:1 / -1}#tumourBox h2{margin:0;flex:1}#tumourBox p{margin:0}#tumourBox .tu-text{color:var(--ink);font-size:14px}#tumourBox .tu-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #tumourBox label{display:grid;gap:2px;color:var(--muted)}#tumourBox select{width:100%;color:var(--ink)}#tumourBox .tu-mm{color:var(--ink)}
@@ -90,6 +93,18 @@ body[data-voice-panel=compact] #voiceBox.error .vx-status{display:block;color:va
 #howTo.hands li>:first-child{grid-row:1 / span 2;align-self:center}#howTo.hands li strong{align-self:end}
 @media (max-width:480px){#howTo{padding:16px}#howTo li{grid-template-columns:1fr;gap:2px}#howTo.hands li{grid-template-columns:72px 1fr;gap:0 10px}#howTo .howto-foot{flex-direction:column;align-items:stretch}#howTo .howto-btns{justify-content:flex-end}}
 body.focusmode #stage{box-shadow:inset 0 0 0 2px #E8927C}
+/* The opening screen: 5 seconds, then it fades away by itself. It asks nothing. */
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;background:radial-gradient(circle at 50% 42%,#18305C,#080A12 68%);transition:opacity .6s;opacity:0;pointer-events:none}
+#splash.on{opacity:1;pointer-events:auto}
+#splash .sp-orb{position:relative;width:min(200px,44vw);aspect-ratio:1}#splash .sp-orb i{position:absolute;border-radius:50%}
+#splash .sp-core{inset:24%;background:radial-gradient(circle at 34% 30%,#fff,#A8ECFF 16%,#4C8DFF 44%,#7B4DFF 70%,#1A1040);box-shadow:0 0 44px #4C8DFF,0 0 100px rgba(123,77,255,.75),inset 0 0 28px rgba(255,255,255,.5);animation:oxBreath 2.4s ease-in-out infinite}
+#splash .sp-ring{border:2px solid transparent;filter:drop-shadow(0 0 6px #5BC8FF);animation:spSpin 4s linear infinite}
+#splash .r1{inset:9%;border-top-color:#7FE3FF;border-right-color:rgba(127,227,255,.25)}#splash .r2{inset:0;border-top-color:#B79BFF;border-left-color:rgba(183,155,255,.25);animation-duration:6s;animation-direction:reverse}#splash .r3{inset:16%;border-bottom-color:#7FD1A0;border-right-color:rgba(127,209,160,.25);animation-duration:3s}
+#splash .sp-name{font:600 44px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.42em;padding-left:.42em;color:#EAF2FF}
+#splash .sp-sub{color:#D3DEF0;font-size:17px;max-width:min(440px,84vw);line-height:1.4}
+#splash .sp-bar{width:min(220px,50vw);height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}#splash .sp-bar i{display:block;height:100%;width:100%;background:#7FE3FF;transform-origin:left;animation:spFill var(--splash-ms,5000ms) linear both}
+@keyframes spSpin{to{transform:rotate(360deg)}}@keyframes spFill{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){#splash .sp-core,#splash .sp-ring{animation:none}}
 #loading{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);font-size:16px;color:var(--muted);z-index:5}
 #panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 28px;display:flex;flex-direction:column;gap:18px}
 section{border-top:1px solid var(--line);padding-top:14px}
@@ -128,10 +143,10 @@ footer{font-size:12.5px;color:var(--muted)}
   #panel{border-left:0;border-top:1px solid var(--line);overflow:visible}
   #viewbtns{top:52px}
   #focusBar{left:8px;bottom:64px;max-width:calc(100% - 16px);font-size:13px;padding:6px 10px}
-  #lowStack{left:8px;right:8px;bottom:64px}body[data-menu=closed]:not(.touring) #lowStack{bottom:8px}body[data-voice-panel=compact] #voiceBox .vx-answer{-webkit-line-clamp:4}#voiceBox{font-size:13px;padding:8px;width:min(400px,calc(100vw - 112px));max-height:42dvh}#voiceBox .vx-answer{font-size:14px}
+  #lowStack{left:8px;right:8px;bottom:64px}body[data-voice-panel=compact] #voiceBox .vx-answer{-webkit-line-clamp:4}#voiceBox{font-size:13px;padding:8px;width:min(400px,calc(100vw - 112px));max-height:42dvh}#voiceBox .vx-answer{font-size:14px}
   #caption{font-size:14px}
   #tumourBox{left:8px;width:calc(100% - 116px)}#tumourBox .half{grid-column:auto}
-  #tourbar{left:8px;right:8px;bottom:8px;padding:6px;gap:6px}
+  #tourbar{left:8px;right:8px;bottom:8px;padding:6px;gap:6px}body:not(.touring) #tourbar{left:50%;right:auto;padding:0}
   #tourbar .time{min-width:62px}
 }
 @media (orientation:landscape) and (max-height:500px){#viewbtns{display:grid;grid-template-columns:auto auto}#focusBtn{margin-top:0}}
@@ -159,6 +174,7 @@ footer{font-size:12.5px;color:var(--muted)}
     <button type="button" id="tourEnd" title="Stop the tour and go back to the model">End</button>
   </div>
   <div id="loading">Loading the lung model…</div>
+  <div id="splash" class="on" role="img" aria-label="Oxia, lung report model: the page opens in a few seconds"><div class="sp-orb"><i class="sp-ring r2"></i><i class="sp-ring r1"></i><i class="sp-ring r3"></i><i class="sp-core"></i></div><div class="sp-name">OXIA</div><div class="sp-sub">Lung report model: a 3D picture of the finding, with hand and voice control.</div><div class="sp-bar"><i></i></div></div>
 </main>
 <aside id="panel" aria-label="Report and controls">
   <section>
@@ -252,14 +268,14 @@ const LESION_TYPES = {
 // The data file has one case record for every lobe and zone (place, route, distances). setCase() puts the record of the tumour behind the finding F1,
 // which the rest of the page reads. `says` holds the words of a voice command; applyTumour() (54_tumour.js) is the only function that changes the tumour after the start.
 const ZONES = {
-  inner: { name: 'Inner third', word: 'central', part: 'central part', more: 'That is the inner third, near the hilum, where the bronchus enters the lobe.', zh: '属于中央型，也就是在肺叶的内三分之一，靠近肺门', says: /inner|central|内|中央/ },
-  middle: { name: 'Middle third', word: 'middle third', part: 'middle third', more: 'That is half way between the hilum, where the bronchus enters the lobe, and the far end of the lobe.', zh: '在肺叶的中间三分之一', says: /middle|中/ },
-  outer: { name: 'Outer third', word: 'peripheral', part: 'peripheral part', more: 'That is the outer third, far from the hilum, where the bronchus enters the lobe.', zh: '属于周围型，也就是在肺叶的外三分之一，离肺门远', says: /outer|peripheral|外|周围/ },
+  inner: { name: 'Inner third', word: 'central', part: 'central part', more: 'On a CT slice that is the inner third of the way from the hilum, where the bronchi enter the lung, to the chest wall.', zh: '属于中央型，也就是在 CT 横断面上从肺门到胸壁的内三分之一，靠近肺门', says: /inner|central|内|中央/ },
+  middle: { name: 'Middle third', word: 'middle third', part: 'middle third', more: 'On a CT slice that is the middle third of the way from the hilum, where the bronchi enter the lung, to the chest wall.', zh: '在 CT 横断面上从肺门到胸壁的中间三分之一', says: /middle|中/ },
+  outer: { name: 'Outer third', word: 'peripheral', part: 'peripheral part', more: 'On a CT slice that is the outer third of the way from the hilum, where the bronchi enter the lung, to the chest wall: the part under the pleura, the skin of the lung.', zh: '属于周围型，也就是在 CT 横断面上从肺门到胸壁的外三分之一，靠近胸膜', says: /outer|peripheral|外|周围/ },
 };
 const CASES = Object.fromEntries(DATA.cases.map((c) => [c.id, c]));
 const F = FIND[0];
-const SIZE_MIN = 3, SIZE_MAX = 52, FORM_SIZE = { min: 5, max: 30 };   // SIZE: what the model draws (the editor of the finding card, the address); FORM_SIZE: what the form "Tumour" offers
-const TUMOUR_DEFAULT = { lobe: 'RUL', zone: 'outer', sizeMm: 15, type: 'spiculated' }, TUMOUR_KEY = 'lungTumour';
+const SIZE_MIN = 2, SIZE_MAX = 7, FORM_SIZE = { min: 2, max: 7 };   // SIZE: what the model draws (the editor of the finding card, the address); FORM_SIZE: what the form "Tumour" offers
+const TUMOUR_DEFAULT = { lobe: 'RUL', zone: 'outer', sizeMm: 7, type: 'spiculated' }, TUMOUR_KEY = 'lungTumour';
 /** A checked tumour, or null. */
 function tumourOf(t) { if (!t || !CASES[`${t.lobe}-${t.zone}`] || !(t.type in LESION_TYPES) || !Number.isFinite(+t.sizeMm)) return null; return { lobe: t.lobe, zone: t.zone, sizeMm: clamp(Math.round(+t.sizeMm), SIZE_MIN, SIZE_MAX), type: t.type }; }
 const tumourCode = (t) => [t.lobe, t.zone, t.sizeMm, t.type].join('-');
@@ -827,6 +843,53 @@ for (const b of BR) { if (!/^(Trachea|RMB|LMB|BI|[RL][UML]L bronchus)$/.test(b.n
 // ---------------------------------------------------------------- route, needle
 const routeMat = new THREE.MeshBasicMaterial({ color: '#BFEFC2', depthTest: false, depthWrite: false, transparent: true, opacity: 0.95 });
 const needleMat = litMaterial({ color: '#DCE3EA', glow: 0.15 });
+// ---- The needle: drawn like a real aspiration needle for bronchoscopy (as used for EBUS-TBNA): a polished steel tube with a slanted, sharp tip (the bevel;
+// the dark oval on it is the opening of the tube), rings of dimples behind the tip (on a real needle these small pits reflect ultrasound, so the needle shows
+// in the ultrasound picture: "echogenic"), and a light blue sheath (the plastic catheter that guides the needle out of the bronchoscope).
+// Local frame: the needle runs along +y, from the place where it leaves the bronchoscope (y = 0) to the tip (y = length). uExt (0 to 1) pushes it out of the sheath.
+const NEEDLE_R = 0.00045, NEEDLE_BEVEL = 0.0042;
+function needleGeometry(len) {
+  const N = 28, pos = [], nor = [], part = [], idx = []; const yb = (c) => len - NEEDLE_BEVEL * (1 - c) / 2;   // the point of the tip is at the side x = +R
+  for (let k = 0; k <= N; k++) { const t = k / N * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); pos.push(NEEDLE_R * c, 0, NEEDLE_R * s, NEEDLE_R * c, yb(c), NEEDLE_R * s); nor.push(c, 0, s, c, 0, s); part.push(0, 0, 0, 0); }
+  for (let k = 0; k < N; k++) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const fn = new THREE.Vector3(-NEEDLE_BEVEL, 2 * NEEDLE_R, 0).normalize(), c0 = pos.length / 3; pos.push(0, len - NEEDLE_BEVEL / 2, 0); nor.push(fn.x, fn.y, fn.z); part.push(1, 0);   // the flat face of the bevel
+  for (let k = 0; k <= N; k++) { const t = k / N * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); pos.push(NEEDLE_R * c, yb(c), NEEDLE_R * s); nor.push(fn.x, fn.y, fn.z); part.push(1, 1); }
+  for (let k = 0; k < N; k++) idx.push(c0, c0 + 1 + k, c0 + 2 + k);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 2)); g.setIndex(idx); return g;
+}
+/** How far the sheath reaches out of the airway (m): 4 mm, less for a short needle, so that steel stays visible between the sheath and the finding. */
+const sheathOut = (len) => clamp(len * 0.22, 0.0012, 0.004);
+function needleMaterial(len, ghost = false) {
+  return new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: ghost, depthTest: !ghost, depthWrite: !ghost, uniforms: { ...U, uExt: { value: 1 }, uLen: { value: len }, uOpacity: { value: ghost ? 0.5 : 1 }, uSheath: { value: sheathOut(len) + 0.0005 } },
+    vertexShader: `attribute vec2 aPart; uniform float uExt, uLen; varying vec3 vW, vN, vL; varying vec2 vPart; void main(){ vec3 p = position; vL = p; p.y -= (1.0 - uExt)*uLen; vL.z = p.y; vL.x = atan(position.z, position.x); vL.y = position.y; vPart = aPart; vec4 w = modelMatrix*vec4(p,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uCam; uniform float uLen, uOpacity, uSheath; varying vec3 vW, vN, vL; varying vec2 vPart;
+      void main(){ if (vL.z < (uOpacity < 1.0 ? uSheath : 0.0)) discard;                                    // the part that is still inside the sheath
+        vec3 V = normalize(uCam - vW), N = normalize(vN); if (dot(N, V) < 0.0) N = -N;
+        // dimples: a staggered pattern of small round pits, from 1 mm behind the bevel over 16 mm
+        float back = uLen - ${NEEDLE_BEVEL.toFixed(5)} - vL.y, zone = step(0.001, back)*step(back, 0.017)*(1.0 - vPart.x);
+        float row = floor(back/0.0008), along = fract(back/0.0008) - 0.5, col = vL.x/6.28318*6.0 + 0.5*mod(row, 2.0), around = fract(col) - 0.5;
+        float d = length(vec2(along*0.0008, around*${(2 * Math.PI * NEEDLE_R / 6).toFixed(6)})), pit = (1.0 - smoothstep(0.00014, 0.00018, d))*zone, rim = (1.0 - smoothstep(0.00002, 0.00005, abs(d - 0.00017)))*zone*(0.5 + 0.5*along*2.0);
+        // polished steel: it mirrors a dark room with one long light, so it is dark with a bright streak, and bright at grazing angles
+        vec3 L = normalize(V + vec3(0.3, 0.6, 0.2)), R = reflect(-V, N); float streak = pow(max(dot(N, normalize(L + V)), 0.0), 60.0), sky = smoothstep(-0.2, 0.75, dot(R, L)), fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+        vec3 c = mix(vec3(0.20, 0.22, 0.25), vec3(0.86, 0.89, 0.93), sky) + streak*0.8 + fres*vec3(0.35, 0.38, 0.42);
+        c = mix(c, c*0.45, pit*0.8) + rim*vec3(0.45, 0.48, 0.52);
+        if (vPart.x > 0.5) { c = mix(vec3(0.03, 0.03, 0.04), vec3(0.72, 0.76, 0.8)*(0.6 + 0.4*sky) + streak*0.5, smoothstep(0.55, 0.66, vPart.y)); }   // bevel: ground steel face around the dark opening of the tube
+        gl_FragColor = vec4(c, uOpacity); }` });
+}
+const sheathMat = litMaterial({ color: '#AFC6DE', glow: 0.1 });
+/** Add a needle (with its sheath) to a group: from point a, in direction dir, `len` long. Returns the needle mesh. */
+function addNeedle(group, a, dir, len) {
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const m = new THREE.Mesh(needleGeometry(len), needleMaterial(len)); m.position.copy(a); m.quaternion.copy(q); m.frustumCulled = false; Object.assign(m.userData, { fullLength: len, isNeedle: true, dir: dir.clone(), ownMaterial: true }); group.add(m);
+  // a faint second drawing on top of everything: the tip stays visible inside the tumour (as if the tumour were a little transparent)
+  const gm = new THREE.Mesh(m.geometry.clone(), needleMaterial(len, true)); gm.position.copy(a); gm.quaternion.copy(q); gm.frustumCulled = false; gm.renderOrder = 50; Object.assign(gm.userData, { isNeedle: true, ownMaterial: true }); group.add(gm);
+  const so = sheathOut(len); const sg = withShade(new THREE.CylinderGeometry(0.00085, 0.00095, 0.002 + so, 20)); sg.translate(0, (so - 0.002) / 2, 0); const sh = new THREE.Mesh(sg, sheathMat); sh.position.copy(a); sh.quaternion.copy(q); group.add(sh);
+  const cap = withShade(new THREE.RingGeometry(NEEDLE_R * 1.05, 0.00085, 20)); cap.rotateX(-Math.PI / 2); cap.translate(0, so, 0); const cm = new THREE.Mesh(cap, sheathMat); cm.position.copy(a); cm.quaternion.copy(q); group.add(cm);
+  return m;
+}
+/** How far the needles of a group are out of the sheath: 0 = hidden in it, 1 = at full length. */
+function extendNeedles(group, x) { for (const m of group.children) if (m.userData.isNeedle) m.material.uniforms.uExt.value = clamp(x, 0, 1); }
 const routeGroup = new THREE.Group(); sceneOverlay.add(routeGroup); const needleGroup = new THREE.Group(); sceneOpaque.add(needleGroup);
 // The needle of the tour ending for a finding that the bronchoscope does not reach: it points from the place where the bronchoscope stops to the finding.
 // It is shown only in the ending of the tour (the page says 'no needle path' for such a finding, so the still views show none).
@@ -834,19 +897,19 @@ const pointerGroup = new THREE.Group(); pointerGroup.visible = false; sceneOpaqu
 const ROUTE_TUBE_R = 0.0015; let routeCurve = null;
 function currentRoute() { return state.route ? ROUTES[state.route] : null; }
 function updateRouteObjects() {
-  for (const grp of [routeGroup, needleGroup, pointerGroup]) for (const o of [...grp.children]) { o.geometry.dispose(); grp.remove(o); }
+  for (const grp of [routeGroup, needleGroup, pointerGroup]) for (const o of [...grp.children]) { o.geometry.dispose(); if (o.userData.ownMaterial) o.material.dispose(); grp.remove(o); }
   const r = currentRoute(); routeCurve = null; if (!r || !r.pts || r.pts.length < 2) { invalidate(); return; }
   const pts = r.pts.map(V3); routeCurve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
   routeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(routeCurve, pts.length * 3, ROUTE_TUBE_R, 8, false), routeMat));
   const tip = new THREE.Mesh(new THREE.SphereGeometry(ROUTE_TUBE_R * 1.9, 14, 10), routeMat); tip.position.copy(pts[pts.length - 1]); routeGroup.add(tip);
   if (r.kind === 'finding' && r.reachable && state.layers.findings) {
-    const a = pts[pts.length - 1], b = V3(r.target); const len = a.distanceTo(b); const g = withShade(new THREE.CylinderGeometry(0.00045, 0.00045, 1, 10)); g.translate(0, 0.5, 0);
-    const m = new THREE.Mesh(g, needleMat); m.position.copy(a); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); m.scale.set(1, len, 1); m.userData.fullLength = len; needleGroup.add(m);
+    const a = pts[pts.length - 1], b = V3(r.target); const len = a.distanceTo(b); const m = addNeedle(needleGroup, a, b.clone().sub(a).normalize(), len);
+    const g = new THREE.CylinderGeometry(0.00045, 0.00045, 1, 10); g.translate(0, 0.5, 0);
     const mo = new THREE.Mesh(g.clone(), routeMat); mo.position.copy(a); mo.quaternion.copy(m.quaternion); mo.scale.set(0.8, len, 0.8); routeGroup.add(mo);
   }
   if (r.kind === 'finding' && !r.reachable && lesionInfo[r.id] && state.layers.findings) {
     const a = pts[pts.length - 1], info = lesionInfo[r.id], dir = info.pos.clone().sub(a), d = dir.length(); dir.divideScalar(d || 1); const len = Math.max(0.001, d - 0.4 * info.radius);   // the tip ends inside the body of the tumour
-    const g = withShade(new THREE.CylinderGeometry(0.00045, 0.00045, 1, 12)); g.translate(0, 0.5, 0); const m = new THREE.Mesh(g, needleMat); m.position.copy(a); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.scale.set(1, len, 1); m.userData.fullLength = len; pointerGroup.add(m);
+    addNeedle(pointerGroup, a, dir, len);
   }
   invalidate();
 }
@@ -863,7 +926,8 @@ function setSegment(id) {
 // ---------------------------------------------------------------- guided tour
 // The picture at time t depends on t only (and on the chosen route, the lesion edits and the window size).
 // pose(t) computes everything from t; apply() sets everything. Nothing is carried over from frame to frame.
-const T_ORBIT = 5, T_ENTRY = 4, T_FLIGHT = 14, T_END_FINDING = 6, T_END_PLAIN = 3; const FOV_INSIDE = 78;
+const T_ORBIT = 5, T_ENTRY = 4, T_FLIGHT = 14, T_FLIGHT_MAX = 19, T_END_FINDING = 6, T_END_PLAIN = 3; const FOV_INSIDE = 78;
+const TOUR_MAX_TO_FINDING = 0.0195;   // m: the largest distance from the camera to the centre of the finding when the tour stops for the needle
 const tour = {
   plan: null, t: 0, playing: false, saved: null, lastClock: 0,
   duration() { return this.ensure().total; },
@@ -887,18 +951,21 @@ const tour = {
       if (isFinding) {
         const info = lesionInfo[r.id]; const asp = Math.min(1, view.w / view.h); const need = Math.max(0.012, 1.9 * info.radius / Math.pow(asp, 0.8));
         let i = Math.floor(Math.min(sFly, L - 0.008) / ds); while (i > 4 && P[i].distanceTo(info.pos) < need) i--;
+        { const last = Math.floor(sFly / ds); while (i < last && P[i].distanceTo(info.pos) > TOUR_MAX_TO_FINDING) i++; }   // the camera stops close to the finding: at most 20 mm from its centre
         sStop = i * ds; dStop = P[i].distanceTo(info.pos); fovEnd = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(1.5 * info.radius / (dStop * asp))), 22, 100);
       }
       const axis = P[6].clone().sub(P[0]).normalize(); const entry = P[0].clone().addScaledVector(axis, -0.06);
       // Pace of the flight. The trachea is long and looks the same all the way, so the camera is about three times as fast there and slows down
       // before the carina. clock[i] = share of the flight time at which the camera is at i/M of the way to the stop.
       const trachea = (r.captions[1] ? r.captions[1].atMm : 0) * MM, M = 400, clock = new Float32Array(M + 1);
-      for (let i = 1; i <= M; i++) { const s = (i - 0.5) / M * sStop; clock[i] = clock[i - 1] + 1 / mixn(3.2, 1, sstep(trachea - 0.03, trachea - 0.01, s)); }
+      const fast = 3.2, tFlight = clamp(T_FLIGHT + (sStop - 0.15) * 60, T_FLIGHT, T_FLIGHT_MAX);   // a route longer than 150 mm gets more time (6 s for every 100 mm more), so that the captions can still be read
+      for (let i = 1; i <= M; i++) { const s = (i - 0.5) / M * sStop; clock[i] = clock[i - 1] + 1 / mixn(fast, 1, sstep(trachea - 0.03, trachea - 0.01, s)); }
       for (let i = 1; i <= M; i++) clock[i] /= clock[M];
       // A caption needs time to be read: an airway that the camera is in for less than 2.5 s gets no caption of its own (the caption before it stays).
       const clockAt = (s) => { const f = clamp(s / sStop, 0, 1) * M, i = Math.min(M - 1, Math.floor(f)); return clock[i] + (clock[i + 1] - clock[i]) * (f - i); };
-      const caps = r.captions.filter((k, j) => { if (j === 0) return true; const end = r.captions[j + 1] ? r.captions[j + 1].atMm * MM : sStop; return (clockAt(end) - clockAt(k.atMm * MM)) * T_FLIGHT >= 2.5; });
-      Object.assign(plan, { hasFlight: true, P, ups, ds, n, L, sStop, sFly, fovEnd, dStop, axis, entry, isFinding, farFinding, trachea, clock, caps, total: T_ORBIT + T_ENTRY + T_FLIGHT + (isFinding || farFinding ? T_END_FINDING : T_END_PLAIN) });
+      let carinaFrom = trachea - 0.03; while (carinaFrom > 0.02 && (clockAt(trachea) - clockAt(carinaFrom)) * tFlight < 2) carinaFrom -= 0.002;   // the caption of the carina stays 2 s
+      const caps = r.captions.filter((k, j) => { if (j === 0) return true; const end = r.captions[j + 1] ? r.captions[j + 1].atMm * MM : sStop; return (clockAt(end) - clockAt(k.atMm * MM)) * tFlight >= 2.5; });
+      Object.assign(plan, { hasFlight: true, P, ups, ds, n, L, sStop, sFly, fovEnd, dStop, axis, entry, isFinding, farFinding, trachea, carinaFrom, clock, caps, tFlight, total: T_ORBIT + T_ENTRY + tFlight + (isFinding || farFinding ? T_END_FINDING : T_END_PLAIN) });
     }
     this.plan = plan; const slider = $('#tourTime'); slider.max = plan.total.toFixed(2); return plan;
   },
@@ -949,13 +1016,13 @@ const tour = {
     // Captions of the flight: where the camera is, what the picture shows, and where the route goes next.
     const captionAt = (s) => {
       const low = (k) => k.text.charAt(0).toLowerCase() + k.text.slice(1); let i = 0; plan.caps.forEach((k, j) => { if (k.atMm <= s * 1000 + 1) i = j; }); const c = plan.caps[i], next = r.captions[r.captions.indexOf(c) + 1]; if (!c) return '';
-      if (i === 0 && next && s > plan.trachea - 0.03) return `The windpipe divides at the carina into the right and the left main bronchus. The route takes the ${/left/i.test(next.text) ? 'left' : 'right'} one.`;
+      if (i === 0 && next && s > plan.carinaFrom) return `The windpipe divides at the carina into the right and the left main bronchus. The route takes the ${/left/i.test(next.text) ? 'left' : 'right'} one.`;
       if (i === 0) return 'In the windpipe (trachea). The arches are rings of cartilage that keep it open. The flat wall below is its back wall.';
       return `In the ${low(c)}.` + (next ? ` The route goes on into the ${low(next)}.` : ''); };
-    if (tt <= T_FLIGHT) {           // --- flight along the centre line, looking ahead
-      out.phase = 'flight'; const s = sAt(tt / T_FLIGHT); const f = flightPose(s); out.pos.copy(f.pos); out.quat.copy(f.quat); out.caption = captionAt(s); out.s = s; return out;
+    if (tt <= plan.tFlight) {           // --- flight along the centre line, looking ahead
+      out.phase = 'flight'; const s = sAt(tt / plan.tFlight); const f = flightPose(s); out.pos.copy(f.pos); out.quat.copy(f.quat); out.caption = captionAt(s); out.s = s; return out;
     }
-    tt -= T_FLIGHT; const f = flightPose(plan.sStop); out.pos.copy(f.pos); out.s = plan.sStop;
+    tt -= plan.tFlight; const f = flightPose(plan.sStop); out.pos.copy(f.pos); out.s = plan.sStop;
     if (plan.isFinding) {           // --- stop, turn to the lesion, glass window, needle
       out.phase = 'ending'; const info = lesionInfo[r.id]; const turn = sstep(0, 2, tt);
       out.quat.copy(f.quat).slerp(look(out.pos, info.pos, f.up), turn); out.fov = mixn(FOV_INSIDE, plan.fovEnd, turn);
@@ -978,8 +1045,8 @@ const tour = {
     airwayMat.uniforms.uWinOn.value = p.win; if (airwayMat.transparent !== p.win > 0) { airwayMat.transparent = p.win > 0; airwayMat.needsUpdate = true; }
     if (info) airwayMat.uniforms.uWin.value.set(info.pos.x, info.pos.y, info.pos.z, info.radius * 1.08 + 0.003);
     for (const m of lesionMats) m.uniforms.uFade.value = p.lesionFade;
-    for (const m of needleGroup.children) m.scale.y = Math.max(1e-5, m.userData.fullLength * p.needle); needleGroup.visible = p.needle > 0.001;
-    for (const m of pointerGroup.children) m.scale.y = Math.max(1e-5, m.userData.fullLength * (p.pointer || 0)); pointerGroup.visible = (p.pointer || 0) > 0.001;
+    extendNeedles(needleGroup, p.needle); needleGroup.visible = p.needle > 0.001;
+    extendNeedles(pointerGroup, p.pointer || 0); pointerGroup.visible = (p.pointer || 0) > 0.001;
     routeGroup.visible = p.routeVisible; nodeMesh.visible = state.layers.nodes && p.outside > 0.5;
     twigMat.uniforms.uLevel.value = p.outside > 0.5 && state.look !== 'film' ? 4 : 0;   // inside: only the fine structure around the finding twigMat.uniforms.uStrength.value = mixn(0.55, 1, p.outside); strandMat.uniforms.uStrength.value = 0.95 * Math.max(p.outside, p.lesionFade);
     for (const l of labels) if (l.e.classList.contains('find')) l.visible = state.layers.findings && p.lesionFade > 0.5 && p.outside > 0.5;
@@ -1001,13 +1068,13 @@ const tour = {
     };
     requestAnimationFrame(tick); this.ui();
   },
-  stops() { const p = this.ensure(); if (!p.hasFlight) return [0, p.total]; const a = T_ORBIT + T_ENTRY; return [0, T_ORBIT, a, a + T_FLIGHT * 0.33, a + T_FLIGHT * 0.66, a + T_FLIGHT, p.total]; },
+  stops() { const p = this.ensure(); if (!p.hasFlight) return [0, p.total]; const a = T_ORBIT + T_ENTRY; return [0, T_ORBIT, a, a + p.tFlight * 0.33, a + p.tFlight * 0.66, a + p.tFlight, p.total]; },
   pause() { this.playing = false; this.ui(); },
   end() {
     this.playing = false; if (!tourActive) { this.t = 0; this.ui(); return; }
     tourActive = false; this.t = 0;
     airwayMat.uniforms.uWinOn.value = 0; if (airwayMat.transparent) { airwayMat.transparent = false; airwayMat.needsUpdate = true; }
-    for (const m of lesionMats) m.uniforms.uFade.value = 1; for (const m of needleGroup.children) m.scale.y = m.userData.fullLength; needleGroup.visible = true; routeGroup.visible = true; pointerGroup.visible = false;
+    for (const m of lesionMats) m.uniforms.uFade.value = 1; extendNeedles(needleGroup, 1); needleGroup.visible = true; routeGroup.visible = true; pointerGroup.visible = false;
     twigMat.uniforms.uStrength.value = 1; strandMat.uniforms.uStrength.value = 0.95; $('#caption').textContent = '';
     if (this.saved) { orbit.az = this.saved.az; orbit.pol = this.saved.pol; orbit.dist35 = this.saved.dist35; orbit.target.copy(this.saved.target); this.saved = null; }
     applyLayers(); applyCamera(); this.ui();
@@ -1098,10 +1165,10 @@ function renderRoute() {
   if (r.message) box.append(el('p', { class: 'msg', style: 'margin-top:8px', text: r.message.replace(/\.$/, '') + '.' + (r.reason ? ` Reason: ${r.reason}.` : '') }));
   const btns = el('div', { class: 'row', style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:10px' }); if (state.route !== 'F1') btns.append(el('button', { type: 'button', onclick: () => setRoute('F1'), text: 'Back to the route to F1' })); btns.append(el('button', { type: 'button', onclick: () => setRoute(null), text: 'Hide route' })); box.append(btns);
   const rules = el('details', { style: 'margin-top:10px' }, el('summary', { text: 'How the route is planned' }),
-    el('p', { class: 'small', text: `Every millimetre of every airway in the lobe is tested as the place where the needle leaves. A place is allowed when: (1) the airway up to there is at least ${RP.minLumenMm.value} mm wide inside; (2) the straight needle crosses the airway wall once; (3) the needle stays inside the lobe; (4) the needle leaves at no more than ${RP.maxExitAngleDeg.value}° to the airway. The allowed place with the shortest needle wins. A needle longer than ${RP.maxNeedleMm.value} mm counts as not reachable. The path keeps a bend radius of at least ${RP.minBendRadiusMm.value} mm.` }),
+    el('p', { class: 'small', text: `Every millimetre of every airway in the lobe is tested as the place where the needle leaves. A place is allowed when: (1) ${RP.minLumenMm.value > 0 ? `the airway up to there is at least ${RP.minLumenMm.value} mm wide inside` : 'it lies on an airway that the model contains (this model sets no smallest airway width)'}; (2) the straight needle crosses the airway wall once; (3) the needle stays inside the lobe; (4) the needle leaves at no more than ${RP.maxExitAngleDeg.value}° to the airway. The allowed place with the shortest needle wins. A needle longer than ${RP.maxNeedleMm.value} mm counts as not reachable. The path keeps a bend radius of at least ${RP.minBendRadiusMm.value} mm.` }),
     el('div', { class: 'tablewrap' }, el('table', {}, el('tr', {}, el('th', { text: 'Number' }), el('th', { text: 'Value' }), el('th', { text: 'From' })),
-      [['Bronchoscope diameter', RP.scopeDiameterMm, 'mm'], ['Free space on each side', RP.scopeSideMarginMm, 'mm'], ['Airway wall, subtracted on each side', RP.wallMm, 'mm'], ['Longest needle', RP.maxNeedleMm, 'mm'], ['Largest needle angle', RP.maxExitAngleDeg, '°'], ['Smallest bend radius', RP.minBendRadiusMm, 'mm']].map(([n, p, u]) => el('tr', {}, el('td', { text: n }), el('td', { text: `${p.value} ${u}` }), el('td', { class: p.origin === 'source' ? 'pass' : 'borderline', title: p.note, text: p.origin === 'source' ? 'a source' : 'an assumption' }))))),
-    el('p', { class: 'small', text: 'Sources: product pages of 4.8 mm bronchoscopes (Olympus BF-Q190, Fujifilm EB-840S); wall thickness from Montaudon et al., J Anat 2007. Published needles are 13 mm and 18 mm long (conventional) and up to 40 mm (with ultrasound). No published bend radius was found.' }));
+      [['Catheter diameter', RP.scopeDiameterMm, 'mm'], ['Narrowest airway that the catheter enters', RP.minLumenMm, 'mm', 'no limit'], ['Airway wall, subtracted on each side', RP.wallMm, 'mm'], ['Longest needle', RP.maxNeedleMm, 'mm'], ['Largest needle angle', RP.maxExitAngleDeg, '°'], ['Smallest bend radius', RP.minBendRadiusMm, 'mm']].map(([n, p, u, zero]) => el('tr', {}, el('td', { text: n }), el('td', { text: zero && !p.value ? zero : `${p.value} ${u}` }), el('td', { class: p.origin === 'source' ? 'pass' : 'borderline', title: p.note, text: p.origin === 'source' ? 'a source' : 'an assumption' }))))),
+    el('p', { class: 'small', text: 'Sources: the catheter of the Intuitive Ion robotic bronchoscopy system is 3.5 mm wide, with a 2.0 mm working channel (product brochure); an ultrathin bronchoscope, the Olympus BF-MP190F, is 3.0 mm at its tip (product page); wall thickness from Montaudon et al., J Anat 2007. Simplification of this model: the catheter follows every airway of the model to within needle reach of the finding. In a patient the outer airways are narrower than the catheter, so it stops earlier and a thinner tool goes on. Published needles are 13 mm and 18 mm long (conventional) and up to 40 mm (with ultrasound). No published bend radius was found.' }));
   box.append(rules);
 }
 const LAYER_NAMES = { lobes: 'Lobes', airway: 'Airway', twigs: 'Fine twigs', findings: 'Findings', names: 'Airway names', nodes: 'Lymph nodes' };
@@ -1238,7 +1305,7 @@ function renderTumour() {
     el('div', { class: 'tu-head' }, el('h2', { id: 'tuTitle', text: 'Tumour' }), el('button', { type: 'button', id: 'tuClose', text: 'Close', onclick: () => open(false) })),
     field('Side', el('select', { id: 'tuSide', onchange: (e) => { if (e.target.value !== sideOf(state.tumour.lobe)) applyTumour({ lobe: ACROSS[state.tumour.lobe] }); } }, el('option', { value: 'R', text: 'Right lung' }), el('option', { value: 'L', text: 'Left lung' }))),
     field('Lobe', pick('tuLobe', [], 'lobe')),
-    field('Depth from the hilum', pick('tuZone', Object.entries(ZONES).map(([k, z]) => [k, z.name]), 'zone')),
+    field('Depth on a CT slice, from the hilum to the chest wall', pick('tuZone', Object.entries(ZONES).map(([k, z]) => [k, z.name]), 'zone')),
     field('Type', pick('tuType', Object.entries(LESION_TYPES).map(([k, v]) => [k, v.name]), 'type')),
     el('label', {}, el('span', {}, `Size (${FORM_SIZE.min} to ${FORM_SIZE.max} mm): `, el('strong', { class: 'tu-mm' })), el('input', { type: 'range', id: 'tuSize', min: FORM_SIZE.min, max: FORM_SIZE.max, step: 1, oninput: (e) => applyTumour({ sizeMm: +e.target.value }) })),
     el('p', { class: 'tu-text' }), el('p', { class: 'small tu-facts', role: 'status' }),
@@ -1317,7 +1384,7 @@ const howTo = { dlg: null, key: 'lungHowToSeen',
     ['Menu', 'The button at the top right opens the buttons. Front, Back, Right and Left show the lungs from that side. Right and left are the patient\'s sides.'],
     ...(f ? [[`Finding ${f.id}`, `The red label ${f.id} marks the finding of the report. "Focus ${f.id}" keeps the view on it: turning and zooming then stay on the finding. "Exit focus" goes back.`]] : []),
     ['Guided tour', '"Play tour" flies along the bronchoscope route, from the windpipe to the finding, or to the place where the bronchoscope stops. You can pause it or drag the slider.'],
-    ['Voice', 'The microphone is on from the start: ask the assistant, Oxia: "Where is it?", "How big is it?", "What kind is it?", "Is it dangerous?". Or say: "Go there", "Rotate", "Zoom in", "Zoom out", "Reset", "Show menu". English and Chinese are understood, and the page answers aloud. A tap on the ball of Oxia turns the microphone off; the next tap listens to one request.'],
+    ['Voice', 'Tap the ball of Oxia to turn the microphone on, then ask the assistant: "Where is it?", "How big is it?", "What kind is it?", "Is it dangerous?". Or say: "Go there", "Rotate", "Zoom in", "Zoom out", "Reset", "Show menu". English and Chinese are understood, and the page answers aloud. The next tap on the ball turns the microphone off.'],
     ['Side panel', (touch ? 'Below the model' : 'On the right') + ': the finding and its size, the route, the layers (lobes, airways, names) and the looks.'],
   ]; },
   /** The steps of a page with hand control: they teach the hand gestures, each with its drawing (third entry). */
@@ -1328,7 +1395,7 @@ const howTo = { dlg: null, key: 'lungHowToSeen',
     ['Let go', 'Open the fingers. The model stays. Move the hand back, pinch again, and turn further.', 'release'],
     ['Zoom', 'Pinch with both hands. Hands apart = zoom in, hands together = zoom out. Both hands moved the same way = rotate.', 'zoom2'],
     ['Zoom, one hand', 'Touch the thumb with the middle finger and keep the index finger straight. Hand up = zoom in, hand down = zoom out.', 'zoom1'],
-    ['Talk to Oxia', 'Microphone off? Bring both palms together, like one clap. After the chime, ask one question.' + (f ? ` "Go there" shows the finding ${f.id}.` : ''), 'palms'],
+    ['Talk to Oxia', 'Bring both palms together, like one clap: the microphone goes on. Do it again to turn it off.' + (f ? ` "Go there" shows the finding ${f.id}.` : ''), 'palms'],
   ]; },
   open() {
     const touch = window.matchMedia('(pointer:coarse)').matches, G = window.__gesture, hands = !!(G && G.drawing), f = FIND[0], d = this.dlg;
@@ -1362,10 +1429,11 @@ const howTo = { dlg: null, key: 'lungHowToSeen',
 // ---------------------------------------------------------------- voice: spoken questions and commands, spoken answers
 // Speech recognition (speech -> text) and speech synthesis (text -> speech) are the Web Speech API of the browser.
 // The text is matched against fixed word patterns (an "intent" is what the speaker wants: a question or a command).
-// The microphone is off until somebody asks for it (see voice.setMic): then Oxia takes one request and turns it off again. The answers are built by fixed rules from the report text and the model data of the page; no language model is used.
+// The microphone is off when the page opens. Somebody turns it on (palms together, a tap on the ball of Oxia, the microphone button): then it stays on
+// and Oxia reacts to every question and command, until the same action turns it off again (see voice.toggle). The answers are built by fixed rules from the report text and the model data of the page; no language model is used.
 // English and Chinese are understood. The answer uses the language of the question.
-// mic: 'off' | 'once' (one request, then off) | 'always' ("Keep listening": the state in which a page opens for a person). Only voice.setMic() changes it.
-const voice = { box: null, btn: null, rec: null, mic: 'off', get on() { return this.mic !== 'off'; }, source: '', onceTimer: 0, speaking: false, lang: /^zh/i.test(navigator.language || '') ? 'zh' : 'en', speak: true, anim: 0, awakeUntil: 0, ignored: 0, running: false, auto: false, wakes: 0, wakeEl: null, wakeTimer: 0, ac: null, hearTimer: 0, log: [], lastError: null,
+// mic: 'off' | 'always' (listening until it is turned off). There is no other mode. Only voice.setMic() changes it.
+const voice = { box: null, btn: null, rec: null, mic: 'off', get on() { return this.mic !== 'off'; }, source: '', speaking: false, lang: /^zh/i.test(navigator.language || '') ? 'zh' : 'en', speak: true, anim: 0, awakeUntil: 0, ignored: 0, running: false, auto: false, wakes: 0, wakeEl: null, wakeTimer: 0, ac: null, hearTimer: 0, log: [], lastError: null,
   SR: window.SpeechRecognition || window.webkitSpeechRecognition || null, TTS: 'speechSynthesis' in window ? window.speechSynthesis : null };
 const VOICE_ZH = { lobes: { RUL: '右肺上叶', RML: '右肺中叶', RLL: '右肺下叶', LUL: '左肺上叶', LLL: '左肺下叶' },
   segs: { apical: '尖段', posterior: '后段', anterior: '前段', lateral: '外侧段', medial: '内侧段', superior: '背段', apicoposterior: '尖后段', 'superior lingular': '上舌段', 'inferior lingular': '下舌段', 'medial basal': '内基底段', 'anterior basal': '前基底段', 'lateral basal': '外基底段', 'posterior basal': '后基底段', anteromedial: '前内基底段', 'anteromedial basal': '前内基底段' },
@@ -1403,7 +1471,7 @@ const VOICE_HANDS = {
   none: { en: 'This page has no hand control.', zh: '这个页面没有手势控制。' },
 };
 const VOICE_LOBES = [['RUL', /right upper|右肺?上叶/], ['RML', /right middle|右肺?中叶/], ['RLL', /right lower|右肺?下叶/], ['LUL', /left upper|左肺?上叶/], ['LLL', /left lower|左肺?下叶/]];
-/** The parts of a tumour that a command names ("show the right lower lobe, outer third, 20 millimetres"), or null without a lobe. */
+/** The parts of a tumour that a command names ("show the right lower lobe, outer third, 5 millimetres"), or null without a lobe. */
 function voiceTumour(t) { const lobe = VOICE_LOBES.find(([, re]) => re.test(t)); if (!lobe) return null; const rest = t.replace(lobe[1], ' '), size = /(\d+) ?(mm|millimet|毫米)/.exec(rest); return { lobe: lobe[0], zone: Object.keys(ZONES).find((z) => ZONES[z].says.test(rest)), sizeMm: size ? +size[1] : null }; }
 function voiceIntents(text) {
   const t = String(text).toLowerCase(), found = []; let left = t;   // words that one intent has taken are blanked: "stop hand control" is not "stop" as well
@@ -1418,7 +1486,6 @@ function voiceIntents(text) {
  *  so the patterns hold the spellings that sound like it, in Latin letters and in Chinese characters. */
 const VOICE_WAKE = /(?:\b(?:hey|hi|hello|ok|okay)[ ,]+|(?:你好|您好|哈[喽啰]|嗨|嘿|喂)[\s,，、]*)?(?:\b(?:o[xk]+s?[iey]+[ -]?[aeo]+h?|oxia|ox[ -]?ya|oxy[ -]?a|oxi|oxier|auxia|aux[iy]a|alexia|a[xk]s?ia|o[ck]+[sc][iy]a|oh[ ,]+see[ -]?y?a|ok[ ,]+see[ -]?y?a|ox[ ,]+see[ -]?y?a)\b|[奥欧噢哦澳偶凹][克可科刻]?[西希夕茜熙洗细][亚呀雅娅牙啊压])[\s,.!?，。！？、:：]*/i;
 const VOICE_WAKE_MS = 8000;
-const VOICE_ONCE_MS = 8000;   // "listen once" ends after this long without speech
 const CHIME_LISTEN = [[783.99, 0], [1046.5, 0.11]];
 function voiceWake(text) { const m = VOICE_WAKE.exec(String(text)); if (!m) return { woke: false, rest: String(text).trim() }; return { woke: true, rest: (text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length)).trim() }; }
 /** A short chime of two notes when Oxia starts to listen for one request. */
@@ -1428,18 +1495,17 @@ function voiceChime(notes) {
     for (const [f, d] of notes) { const o = C.createOscillator(), g = C.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + d); g.gain.linearRampToValueAtTime(0.11, t + d + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.9); o.connect(g).connect(C.destination); o.start(t + d); o.stop(t + d + 1); }
   } catch (e) { /* no sound */ }
 }
-/** Words from the microphone. The name is not needed. With "Keep listening", talk with no question and no command in it is ignored (with the name it gets the help answer).
- *  After "listen once" every text is a request: it is answered, and the microphone goes off (the name alone gets "Yes?" and time for the request). */
+/** Words from the microphone. The name is not needed. Talk with no question and no command in it is ignored (with the name it gets the help answer).
+ *  The name alone gets "Yes?", and the next words are taken as the request. */
 function voiceHear(text, opts) {
-  const w = voiceWake(text), now = performance.now(), once = voice.mic === 'once', open = once || now < voice.awakeUntil;
+  const w = voiceWake(text), now = performance.now(), open = now < voice.awakeUntil;
   if (!w.woke && !open && !voiceIntents(text).found.length) {   // talk that holds no question and no command, and not the name: no reaction
     voice.ignored++; voice.note(voice.T('Heard, but no question or command in it: ', '听到了，但是里面没有问题或指令：') + text); return Promise.resolve({ heard: text, ignored: true }); }
   voice.awakeUntil = 0;
   if (w.woke && !w.rest.replace(/[\s,.!?，。！？]/g, '')) {   // the name alone: answer, and take the next words as the request
-    const zh = voice.lang === 'zh', reply = zh ? '我在。' : 'Yes?'; voice.show('Oxia', reply, false); voice.awakeUntil = now + VOICE_WAKE_MS + 1500; if (once) voice.armOnce(VOICE_WAKE_MS + 1500);
-    const out = { heard: text, wake: true, intents: [], replies: [reply] }; return (opts && opts.instant ? Promise.resolve() : voiceSay(reply, zh)).then(() => { if (voice.awakeUntil) { voice.awakeUntil = performance.now() + VOICE_WAKE_MS; if (voice.mic === 'once') voice.armOnce(VOICE_WAKE_MS); } voice.ui(); return out; });
+    const zh = voice.lang === 'zh', reply = zh ? '我在。' : 'Yes?'; voice.show('Oxia', reply, false); voice.awakeUntil = now + VOICE_WAKE_MS + 1500;
+    const out = { heard: text, wake: true, intents: [], replies: [reply] }; return (opts && opts.instant ? Promise.resolve() : voiceSay(reply, zh)).then(() => { if (voice.awakeUntil) { voice.awakeUntil = performance.now() + VOICE_WAKE_MS; } voice.ui(); return out; });
   }
-  if (once) voice.setMic('off', 'answered');   // the recognition is off while Oxia speaks anyway: one request, then nothing more is heard
   return voiceAsk(w.rest, opts);
 }
 const VOICE_HELP = { en: 'You can ask: where is it, how big is it, what kind of nodule is it, is it dangerous. You can say: go there, rotate, zoom in, zoom out, reset, play the tour, show menu, stop.', zh: '您可以问：它在哪里，多大，什么性质，危险吗。也可以说：到那里去，旋转，放大，缩小，复位，开始导览，显示菜单，停。' };
@@ -1454,7 +1520,7 @@ function voiceReply(name, zh, x = {}) {
   switch (name) {
     case 'where': return zh
       ? `结节 ${k.id} 在${lobeZh}，${zone.zh}。在这个模型里它画在${segZh}。${EDGE_TEXT.zh(k)}肺叶这一部分里面的具体位置是按规则画的示意。`
-      : `Finding ${k.id} is in the ${lobeEn}, in the ${zone.part} of the lobe. ${zone.more} In this model it is drawn in the ${k.segWord || k.seg} segment. ${EDGE_TEXT.en(k, 'millimetres')} The exact place inside this part of the lobe is an illustration.`;
+      : `Finding ${k.id} is in the ${lobeEn}, in the ${zone.part} of the lung. ${zone.more} In this model it is drawn in the ${k.segWord || k.seg} segment. ${EDGE_TEXT.en(k, 'millimetres')} The exact place inside this part of the lobe is an illustration.`;
     case 'size': return zh
       ? `它的最长径是 ${k.sizeMm} 毫米，也就是 ${fmt(k.sizeMm / 10)} 厘米。${k.sizeMm <= 30 ? '3 厘米以下叫结节，超过 3 厘米叫肿块。' : '超过 3 厘米，所以叫肿块，不叫结节。'}`
       : `Its longest diameter is ${k.sizeMm} millimetres, that is ${fmt(k.sizeMm / 10)} centimetres. ${k.sizeMm <= 30 ? 'Up to 3 centimetres it is called a nodule; above 3 centimetres it is called a mass.' : 'Above 3 centimetres it is called a mass, not a nodule.'}`;
@@ -1462,7 +1528,8 @@ function voiceReply(name, zh, x = {}) {
       ? (spic ? '报告描述它是实性、有毛刺的结节。实性是指整个结节都是致密的组织，没有磨玻璃成分。毛刺是指从结节边缘伸进周围肺组织的细线，像短刺一样，在模型上可以看到。' : `报告描述它是${typeZh}的结节。`)
       : (spic ? 'The report describes a solid, spiculated nodule. Solid means that it is dense tissue all through, with no ground-glass part. Spiculated means that fine lines run from its edge into the lung around it, like short spikes. You can see them in the model.' : `The report describes it as: ${typeEn}. ${LESION_TYPES[k.type].text}`);
     case 'danger': {
-      const whyEn = [spic && 'the spiculated edge', `the size of ${k.sizeMm} millimetres`, upper && 'the place in an upper lobe'].filter(Boolean), whyZh = [spic && '毛刺边缘', `${k.sizeMm} 毫米的大小`, upper && '位于上叶'].filter(Boolean);
+      const sized = k.sizeMm >= 8;   // a size below 8 mm does not raise the probability (Lung-RADS: a solid nodule from 8 mm on is category 4A)
+      const whyEn = [spic && 'the spiculated edge', sized && `the size of ${k.sizeMm} millimetres`, upper && 'the place in an upper lobe'].filter(Boolean), whyZh = [spic && '毛刺边缘', sized && `${k.sizeMm} 毫米的大小`, upper && '位于上叶'].filter(Boolean);
       return zh
         ? `这个结节需要进一步检查，但是只凭 CT 图像不能确诊。${spic ? `${whyZh.join('、')}，这几点都会提高肺癌的可能性。` : ''}${spic && big ? '按照 Lung-RADS 分类，15 毫米以上的实性结节属于 4B 类，恶性概率高于百分之十五，毛刺会让它更可疑。' : ''}通常下一步是 PET-CT 或者取一点组织做活检。取组织的时候位置很重要：它${zone.zh}。${EDGE_TEXT.zh(k)}${k.nearSurface ? RISK_TEXT.zh : ''}具体由您的医生和您一起决定。`
         : `This nodule must be examined further, but the CT picture alone is not a diagnosis. ${spic ? `${whyEn.join(', ').replace(/^./, (c) => c.toUpperCase())}: each of these raises the probability of lung cancer. ` : ''}${spic && big ? 'In the Lung-RADS system, a solid nodule of 15 millimetres or more is category 4B: the probability of cancer is above 15 percent, and spiculation makes it more suspicious. ' : ''}The usual next step is a PET-CT or a tissue sample, called a biopsy. For a biopsy the place matters: the nodule lies in the ${zone.part} of the lobe. ${EDGE_TEXT.en(k, 'millimetres')} ${k.nearSurface ? RISK_TEXT.en + ' ' : ''}Your doctor decides this together with you.`; }
@@ -1472,9 +1539,9 @@ function voiceReply(name, zh, x = {}) {
     case 'zoomout': return zh ? (x.limit ? '已经是最远的视角了。' : '缩小。') : (x.limit ? 'This is the farthest view.' : 'Zooming out.');
     case 'reset': return zh ? '回到整个肺的正面。' : 'Back to the front view of both lungs.';
     case 'tour': return zh
-      ? `开始导览：沿着支气管镜的路线，从气管飞向结节。${k.reachable ? '' : `在这个模型里，${k.scope} 毫米的支气管镜在距离结节大约 ${Math.round(k.stopMm / 5) * 5} 毫米的地方就过不去了，因为气道太细。`}`
-      : `The tour starts: it flies along the bronchoscope route, from the windpipe towards the nodule. ${k.reachable ? '' : `In this model the ${k.scope} millimetre bronchoscope stops about ${Math.round(k.stopMm / 5) * 5} millimetres before the nodule, because the airways become too narrow.`}`;
-    case 'tumour': return x.ok ? (zh ? `现在显示：${lobeZh}，${zone.zh}，${k.sizeMm} 毫米。` : `The model now shows: ${tumourText()}.`) : (zh ? '这个模型没有这个肺叶。可以说：显示右肺下叶，外三分之一，20 毫米。' : 'This model has no such lobe. Say, for example: show the right lower lobe, outer third, 20 millimetres.');
+      ? `开始导览：沿着支气管镜的路线，从气管飞向结节。${k.reachable ? `支气管镜停在结节旁边，然后一根 ${fmt(k.needleMm)} 毫米长的针穿过气道壁到达结节。` : `在这个模型里，${k.scope} 毫米的支气管镜在距离结节大约 ${Math.round(k.stopMm / 5) * 5} 毫米的地方就过不去了，因为气道太细。`}`
+      : `The tour starts: it flies along the bronchoscope route, from the windpipe towards the nodule. ${k.reachable ? `The bronchoscope stops next to the nodule, and a needle goes ${fmt(k.needleMm)} millimetres through the airway wall into it.` : `In this model the ${k.scope} millimetre bronchoscope stops about ${Math.round(k.stopMm / 5) * 5} millimetres before the nodule, because the airways become too narrow.`}`;
+    case 'tumour': return x.ok ? (zh ? `现在显示：${lobeZh}，${zone.zh}，${k.sizeMm} 毫米。${x.cut ? `这个模型最大显示 ${SIZE_MAX} 毫米。` : ''}` : `The model now shows: ${tumourText()}.${x.cut ? ` ${SIZE_MAX} mm is the largest size of this model.` : ''}`) : (zh ? '这个模型没有这个肺叶。可以说：显示右肺下叶，外三分之一，5 毫米。' : 'This model has no such lobe. Say, for example: show the right lower lobe, outer third, 5 millimetres.');
     case 'stop': return zh ? '好的。' : 'OK.';
     case 'help': return VOICE_HELP[zh ? 'zh' : 'en'];
     default: return (zh ? '我没有听懂。' : 'I did not understand that. ') + VOICE_HELP[zh ? 'zh' : 'en'];
@@ -1499,7 +1566,7 @@ function voiceAct(name, dir, instant, tumour) {
     const G = window.__gesture; x.hands = !!(G && G.start);
     if (x.hands) { const st = G.state(), on = st.running || st.loading; if (name === 'handsoff' && on) G.stop(); if (name === 'handson' && !on) Promise.resolve().then(() => G.start()).catch(() => {}); }
   }
-  else if (name === 'tumour') { x.ok = !!tumour && applyTumour(tumour); if (x.ok && !state.focus) setView('front'); }
+  else if (name === 'tumour') { x.ok = !!tumour && applyTumour(tumour); x.cut = x.ok && tumour.sizeMm > SIZE_MAX; if (x.ok && !state.focus) setView('front'); }
   else if (name === 'go' && id) setFocus(id);
   else if (name === 'where') { if (state.focus) setFocus(null); setView('front'); }   // the whole lung from the front shows where the finding lies
   else if (name === 'reset') { setFocus(null); setView('front'); }
@@ -1547,37 +1614,30 @@ async function voiceAsk(text, opts = {}) {
 }
 Object.assign(voice, {
   T(en, zh) { return voice.lang === 'zh' ? zh : en; },
-  /** What a page does by itself when it opens: on a page with hand control the hand control starts (it asks for the camera), and the microphone
-   *  goes on and stays on ("Keep listening"). The browser asks for each permission once. A phone browser may refuse a microphone start that
-   *  no tap came before: the line of Oxia then asks for a tap on the ball. On the page without hand control a first visit gets the "How to" popup. */
+  /** What a page does by itself when it opens: on a page with hand control the hand control starts (it asks for the camera). The microphone stays off:
+   *  the palms brought together, or a tap on the ball of Oxia, turn it on. On the page without hand control a first visit gets the "How to" popup. */
   autoStart() {
     const G = window.__gesture;
     if (G && G.start && !G.state().running) Promise.resolve().then(() => G.start()).catch(() => {});
-    if (voice.SR) { voice.auto = true; voice.setMic('always', 'auto'); }
-    if (!G && howTo.auto) howTo.auto();
+    if (!G && howTo.auto) setTimeout(() => howTo.auto(), Math.max(0, voice.splashUntil - performance.now()));   // the popup of a first visit comes after the opening screen
   },
   /** The one place that turns the microphone on and off. */
   setMic(mode, source = '') {
-    if (!voice.SR) mode = 'off';
-    clearTimeout(voice.onceTimer); voice.mic = mode; voice.source = source; voice.awakeUntil = 0;
+    mode = voice.SR && mode !== 'off' ? 'always' : 'off';
+    voice.mic = mode; voice.source = source; voice.awakeUntil = 0;
     if (mode === 'off') { if (voice.rec) try { voice.rec.abort(); } catch (e) { /* not running */ } }
-    else { voice.lastError = null; voice.listen(); if (mode === 'once') voice.armOnce(); }
+    else { voice.lastError = null; voice.listen(); }
     document.body.dataset.mic = mode; voice.ui();
   },
-  armOnce(ms = VOICE_ONCE_MS) {
-    clearTimeout(voice.onceTimer);
-    voice.onceTimer = setTimeout(() => { if (voice.mic === 'once') voice.setMic('off', 'silence'); }, ms);
-  },
-  /** Listen for one request. Every trigger ends here: the palms brought together, the hand cursor on the line of Oxia or on "Voice", a tap on the ball, the microphone button. */
-  listenOnce(source) {
+  /** Turn the voice control on when it is off, and off when it is on. Every trigger ends here: the palms brought together, the hand cursor on the line of
+   *  Oxia or on "Voice", a tap on the ball, the microphone button. Returns 'on' or 'off', or false in a browser without speech recognition. */
+  toggle(source) {
     if (!voice.SR) { voice.ui(); return false; }
-    if (voice.mic === 'always') return true;
     if (voice.TTS) voice.TTS.cancel(); voice.speaking = false;
+    if (voice.on) { voice.setMic('off', source); return 'off'; }
     voice.auto = source === 'palms' || source === 'dwell';   // no tap came before this start: a phone browser may refuse it (see onerror)
-    voiceChime(CHIME_LISTEN); voice.setMic('once', source); return true;
+    voiceChime(CHIME_LISTEN); voice.setMic('always', source); return 'on';
   },
-  /** The button "Stop listening": the microphone off, and Oxia silent. */
-  stop() { voice.setMic('off', 'button'); if (voice.TTS) voice.TTS.cancel(); voice.speaking = false; voice.ui(); },
   /** What an error of the speech recognition means, with the error code of the browser, and what to do. */
   errText() {
     const e = voice.lastError, T = voice.T, code = ` [${e}]`, tail = T(' You can type the question: "Voice" in the menu opens the text field.', '您也可以打字提问：菜单里的“Voice”会打开输入框。');
@@ -1595,12 +1655,12 @@ Object.assign(voice, {
     if (!voice.SR) { voice.note(voice.T('This browser has no speech recognition. Use Chrome, Edge or Safari, or type the question.', '这个浏览器不支持语音识别。请用 Chrome、Edge 或 Safari，或者直接打字。')); return false; }
     if (!voice.rec) {
       const r = voice.rec = new voice.SR(); r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-      r.onresult = (e) => { voice.lastError = null; let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) voiceHear(t); else interim += t; } if (interim) { voice.box.classList.add('hearing'); clearTimeout(voice.hearTimer); voice.hearTimer = setTimeout(() => voice.box.classList.remove('hearing'), 700); } if (interim) { voice.note(voice.T('Hearing: ', '听到：') + interim); if (voice.mic === 'once') voice.armOnce(); } };
+      r.onresult = (e) => { voice.lastError = null; let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) voiceHear(t); else interim += t; } if (interim) { voice.box.classList.add('hearing'); clearTimeout(voice.hearTimer); voice.hearTimer = setTimeout(() => voice.box.classList.remove('hearing'), 700); } if (interim) voice.note(voice.T('Hearing: ', '听到：') + interim); };
       r.onerror = (e) => {
         if (e.error === 'no-speech' || e.error === 'aborted') return;
         // A start that the page made by itself (no tap before it) may be refused by a phone browser: that is not a blocked microphone. The button asks again.
         if (voice.auto && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) { voice.auto = false; voice.setMic('off', 'refused'); voice.lastError = 'tap-needed'; voice.ui(); return; }
-        voice.lastError = e.error; if (voice.mic === 'once' || ['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(e.error)) voice.setMic('off', 'error'); else voice.ui(); };
+        voice.lastError = e.error; if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(e.error)) voice.setMic('off', 'error'); else voice.ui(); };
       r.onstart = () => { voice.running = true; voice.auto = false; voice.ui(); };
       r.onend = () => { voice.running = false; if (voice.on && !voice.speaking) setTimeout(() => { if (voice.on && !voice.speaking && !voice.running) voice.listen(); }, 250); voice.ui(); };   // the browser ends the recognition after a silence: start it again
     }
@@ -1614,23 +1674,23 @@ Object.assign(voice, {
   /** The texts of the box, in the chosen language. */
   texts() {
     const b = voice.box, T = voice.T; b.querySelector('.vx-title').textContent = T('Voice assistant Oxia', '语音助手 Oxia'); b.querySelector('.vx-close').textContent = T('Close', '关闭');
-    b.querySelector('.vx-speak span').textContent = T('Speak the answers', '朗读回答'); b.querySelector('.vx-keep span').textContent = T('Keep listening', '一直收听'); b.querySelector('.vx-orb').setAttribute('aria-label', T('Oxia: a tap turns the microphone off, the next tap listens for one request', 'Oxia：点一下关闭麦克风，再点一下听一次')); b.querySelector('.vx-ask').textContent = T('Ask', '提问');
+    b.querySelector('.vx-speak span').textContent = T('Speak the answers', '朗读回答'); b.querySelector('.vx-orb').setAttribute('aria-label', T('Oxia: a tap turns the microphone on, the next tap turns it off', 'Oxia：点一下打开麦克风，再点一下关闭')); b.querySelector('.vx-ask').textContent = T('Ask', '提问');
     const inp = b.querySelector('.vx-text'); inp.placeholder = T('Type a question or a command', '输入问题或者指令'); inp.setAttribute('aria-label', inp.placeholder);
-    b.querySelector('.vx-priv').textContent = T('The microphone turns on when the page opens and stays on ("Keep listening"): Oxia reacts to every question and command it hears. Without "Keep listening" the microphone is on only when you ask for it, for one request. The answers are built by fixed rules from the report data in this page. They are an explanation, not medical advice. Speech recognition in Chrome sends the microphone sound to Google to turn it into text.', '页面打开时麦克风就会打开，并且一直开着（“一直收听”）：Oxia 听到问题或指令就会回应。取消“一直收听”后，麦克风只在您要求的时候打开，听一次请求就关闭。回答是按固定规则从本页的报告数据生成的，只是讲解，不是医疗建议。Chrome 的语音识别会把麦克风的声音发送给 Google 转成文字。');
+    b.querySelector('.vx-priv').textContent = T('The microphone is off when the page opens. You turn it on: bring both palms together, or tap the ball of Oxia. Then it stays on and Oxia reacts to every question and command it hears, until the same action turns it off. The answers are built by fixed rules from the report data in this page. They are an explanation, not medical advice. Speech recognition in Chrome sends the microphone sound to Google to turn it into text.', '页面打开时麦克风是关着的。您可以打开它：把两只手掌合在一起，或者点一下 Oxia 的光球。之后它一直开着，Oxia 听到问题或指令就会回应，直到您用同样的动作把它关闭。回答是按固定规则从本页的报告数据生成的，只是讲解，不是医疗建议。Chrome 的语音识别会把麦克风的声音发送给 Google 转成文字。');
     b.querySelector('.vx-src').textContent = VOICE_SOURCES;
   },
   ui() {
-    const b = voice.box; if (!b) return; const m = b.querySelector('.vx-mic'), keep = b.querySelector('.vx-keep input'), T = voice.T, on = voice.on, error = !!voice.lastError && !on;
-    m.textContent = on ? T('Stop listening', '停止收听') : T('Listen once', '听一次'); m.setAttribute('aria-pressed', String(on)); m.disabled = keep.disabled = !voice.SR; keep.checked = voice.mic === 'always';
+    const b = voice.box; if (!b) return; const m = b.querySelector('.vx-mic'), T = voice.T, on = voice.on, error = !!voice.lastError && !on;
+    m.textContent = on ? T('Turn microphone off', '关闭麦克风') : T('Turn microphone on', '打开麦克风'); m.setAttribute('aria-pressed', String(on)); m.disabled = !voice.SR;
     b.classList.toggle('on', on); b.classList.toggle('speaking', voice.speaking); b.classList.toggle('error', error);
     const how = window.__gesture ? T('To talk to me, bring your palms together or tap this ball.', '想和我说话，请把两只手掌合在一起，或者点一下这个光球。') : T('To talk to me, tap this ball.', '想和我说话，请点一下这个光球。');
+    const off = window.__gesture ? T(' Palms together or a tap here: microphone off.', ' 再合掌或点这里：关闭麦克风。') : T(' A tap here: microphone off.', ' 点这里：关闭麦克风。');
     voice.note(!voice.SR ? T('This browser has no speech recognition. Use Chrome, Edge or Safari, or type the question.', '这个浏览器不支持语音识别。请用 Chrome、Edge 或 Safari，或者直接打字。')
       : voice.lastError ? voice.errText()
       : voice.speaking ? T('Speaking …', '正在回答 …')
       : performance.now() < voice.awakeUntil ? T('Yes? I am listening …', '我在，请说 …')
-      : voice.mic === 'once' ? T('Listening … ask one question or give one command.', '正在听 … 请说一个问题或者指令。')
-      : on ? T('Listening … ask a question or give a command.', '正在听 … 请提问或者说指令。')
-      : (voice.source === 'silence' ? T('I heard nothing. ', '我没有听到声音。') : '') + T('The microphone is off. ', '麦克风已关闭。') + how);
+      : on ? T('Listening … ask or give a command.', '正在听 … 请提问或说指令。') + off
+      : T('The microphone is off. ', '麦克风已关闭。') + how);
   },
 });
 {
@@ -1638,9 +1698,8 @@ Object.assign(voice, {
   const lang = el('select', { class: 'vx-lang vx-full', 'aria-label': 'Language of the voice control', onchange: (e) => voice.setLang(e.target.value) }, el('option', { value: 'en', text: 'English' }), el('option', { value: 'zh', text: '中文' })); lang.value = voice.lang;
   const speak = el('input', { type: 'checkbox', onchange: (e) => { voice.speak = e.target.checked; if (!voice.speak && voice.TTS) voice.TTS.cancel(); } }); speak.checked = true;
   voice.box = el('form', { id: 'voiceBox', 'aria-label': 'Voice control', onsubmit: (e) => { e.preventDefault(); const t = text.value; text.value = ''; voiceAsk(t); } },
-    el('div', { class: 'vx-row' }, el('button', { type: 'button', class: 'vx-orb', onclick: () => (voice.on ? voice.setMic('off', 'tap') : voice.listenOnce('tap')) }), el('strong', { class: 'vx-title vx-full' }), lang, el('button', { type: 'button', class: 'vx-close vx-full', onclick: () => voice.open(false) })),
-    el('div', { class: 'vx-row vx-full' }, el('button', { type: 'button', class: 'vx-mic primary', 'aria-pressed': 'false', onclick: () => (voice.on ? voice.stop() : voice.listenOnce('button')) }), el('label', { class: 'vx-speak' }, speak, el('span', {})),
-      el('label', { class: 'vx-speak vx-keep' }, el('input', { type: 'checkbox', onchange: (e) => voice.setMic(e.target.checked ? 'always' : 'off', 'keep') }), el('span', {}))),
+    el('div', { class: 'vx-row' }, el('button', { type: 'button', class: 'vx-orb', onclick: () => voice.toggle('tap') }), el('strong', { class: 'vx-title vx-full' }), lang, el('button', { type: 'button', class: 'vx-close vx-full', onclick: () => voice.open(false) })),
+    el('div', { class: 'vx-row vx-full' }, el('button', { type: 'button', class: 'vx-mic primary', 'aria-pressed': 'false', onclick: () => voice.toggle('button') }), el('label', { class: 'vx-speak' }, speak, el('span', {}))),
     el('div', { class: 'vx-status', role: 'status' }),
     el('div', { class: 'vx-row vx-full' }, text, el('button', { type: 'submit', class: 'vx-ask' })),
     el('div', { class: 'vx-heard' }), el('div', { class: 'vx-answer', role: 'status', 'aria-live': 'polite' }), el('div', { class: 'vx-src small vx-full', hidden: true }), el('div', { class: 'vx-priv small vx-full' }));
@@ -1650,9 +1709,14 @@ Object.assign(voice, {
   const stack = el('div', { id: 'lowStack' }); $('#stage').append(stack); stack.append($('#caption'), voice.box, $('#focusBar'));
   setChrome({}); document.body.dataset.mic = voice.mic; voice.texts(); voice.ui();
   if (voice.TTS) voice.TTS.getVoices();   // Chrome loads the list of voices only after the first request
-  // A page opens ready for use: the hand control (camera) and the microphone start by themselves. Not in an automated browser (tests).
+  // A page opens ready for use: the hand control (camera) starts by itself. Not in an automated browser (tests).
+  // The opening screen: it stands for 5 seconds, then fades away by itself. It asks nothing and waits for nothing; the page loads and the hand control
+  // starts behind it. An automated browser (tests) gets none, unless the address says ?splash=1 (or ?splash=<milliseconds>; ?splash=0 turns it off for everybody).
+  { const sp = $('#splash'), q = /[?&]splash=(\d+)/.exec(location.search), ms = Number.isFinite(window.__splashMs) ? window.__splashMs : q ? (+q[1] === 1 ? 5000 : +q[1]) : navigator.webdriver ? 0 : 5000; /* window.__splashMs: set by a test before the page loads */ const state = { shown: ms > 0, ms, gone: ms === 0, goneAt: null }, t0 = performance.now(); voice.splashUntil = t0 + ms + (ms ? 300 : 0);
+    if (!ms) sp.remove(); else { sp.style.setProperty('--splash-ms', ms + 'ms'); setTimeout(() => { sp.classList.remove('on'); state.gone = true; state.goneAt = Math.round(performance.now() - t0); setTimeout(() => sp.remove(), 700); }, ms); }
+    window.__splash = { state: () => ({ ...state, inPage: !!document.getElementById('splash'), covers: !!document.getElementById('splash') && document.getElementById('splash').classList.contains('on') }) }; }
   if (!navigator.webdriver) { const first = () => setTimeout(() => voice.autoStart(), 300); if (document.readyState === 'complete') first(); else window.addEventListener('load', first); }
-  window.__voice = { supported: { recognition: !!voice.SR, speech: !!voice.TTS }, ask: (t, o = { instant: true }) => voiceAsk(t, o), hear: (t, o = { instant: true }) => voiceHear(t, o), wake: (t) => voiceWake(t), autoStart: () => voice.autoStart(), sleep: () => { voice.awakeUntil = 0; }, intents: (t) => voiceIntents(t), reply: (n, l = 'en', x) => voiceReply(n, l === 'zh', x), facts: () => tumourFacts(), open: (on) => { voice.open(on); return chrome.voicePanel === 'full'; }, setLang: (l) => { lang.value = l; voice.setLang(l); }, listenOnce: (source = 'test') => voice.listenOnce(source), setMic: (mode, source = 'test') => { voice.setMic(mode, source); return voice.mic; },
+  window.__voice = { supported: { recognition: !!voice.SR, speech: !!voice.TTS }, ask: (t, o = { instant: true }) => voiceAsk(t, o), hear: (t, o = { instant: true }) => voiceHear(t, o), wake: (t) => voiceWake(t), autoStart: () => voice.autoStart(), sleep: () => { voice.awakeUntil = 0; }, intents: (t) => voiceIntents(t), reply: (n, l = 'en', x) => voiceReply(n, l === 'zh', x), facts: () => tumourFacts(), open: (on) => { voice.open(on); return chrome.voicePanel === 'full'; }, setLang: (l) => { lang.value = l; voice.setLang(l); }, toggle: (source = 'test') => voice.toggle(source), setMic: (mode, source = 'test') => { voice.setMic(mode, source); return voice.mic; },
     state: () => ({ open: chrome.voicePanel === 'full', mic: voice.mic, source: voice.source, on: voice.on, speaking: voice.speaking, lang: voice.lang, awake: performance.now() < voice.awakeUntil, ignored: voice.ignored, log: voice.log.slice(-5), error: voice.lastError }) };
 }
 
@@ -1682,7 +1746,9 @@ window.__lung = {
   needleTipInside(id) { const r = ROUTES[id], g = lesionInfo[id].group; g.updateMatrixWorld(true); const body = g.children[g.children.length > 1 && state.lesions[id].type === 'spiculated' ? 0 : 0]; const rc = new THREE.Raycaster(); const o = V3(r.target); let hit = 0, n = 0; const prev = body.material.side; body.material.side = THREE.DoubleSide;
     for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1], [-1, -1, -1]]) { rc.set(o, new THREE.Vector3(...d).normalize()); n++; if (rc.intersectObject(body, false).length) hit++; } body.material.side = prev; return { rays: n, hits: hit, inside: hit === n, tipToCentreMm: o.distanceTo(lesionInfo[id].pos) * 1000 }; },
   /** The needle of the tour ending for a finding out of reach: show or hide it (to compare the picture with and without it), and where its tip is. */
-  pointer(show) { if (show !== undefined) { pointerGroup.visible = !!show; this.render(); } const m = pointerGroup.children[0]; if (!m) return null; const tip = new THREE.Vector3(0, m.scale.y, 0).applyQuaternion(m.quaternion).add(m.position), i = lesionInfo[state.route]; return { visible: pointerGroup.visible, lengthMm: m.scale.y * 1000, tipToCentreMm: i ? tip.distanceTo(i.pos) * 1000 : null, radiusMm: i ? i.radius * 1000 : null }; },
+  /** Distances at the end of the tour, in mm: from the camera and from the end of the route (the tip of the bronchoscope) to the centre of the finding. */
+  scopeToFinding(id = 'F1') { const r = ROUTES[id], i = lesionInfo[id], end = V3(r.pts[r.pts.length - 1]); return { reachable: !!r.reachable, needleMm: r.needleMm, cameraMm: camera.position.distanceTo(i.pos) * 1000, tipMm: end.distanceTo(i.pos) * 1000, radiusMm: i.radius * 1000 }; },
+  pointer(show) { if (show !== undefined) { pointerGroup.visible = !!show; this.render(); } const m = pointerGroup.children[0]; if (!m) return null; const out = m.userData.fullLength * m.material.uniforms.uExt.value, tip = m.position.clone().addScaledVector(m.userData.dir, out), i = lesionInfo[state.route]; return { visible: pointerGroup.visible, lengthMm: out * 1000, tipToCentreMm: i ? tip.distanceTo(i.pos) * 1000 : null, radiusMm: i ? i.radius * 1000 : null }; },
   /** Draw and keep the pixels of the drawing buffer under a name; diff() compares two kept pictures (a pixel differs when a channel differs by more than `threshold`). */
   grab(name) { drawFrame(); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); (this._grabs ||= {})[name] = { w, h, px }; return { w, h }; },
   diff(a, b, threshold = 2) { const A = this._grabs[a], B = this._grabs[b]; if (A.w !== B.w || A.h !== B.h) return { sizeDiffers: true }; let n = 0, max = 0; for (let i = 0; i < A.px.length; i += 4) { const d = Math.max(Math.abs(A.px[i] - B.px[i]), Math.abs(A.px[i + 1] - B.px[i + 1]), Math.abs(A.px[i + 2] - B.px[i + 2])); if (d > threshold) n++; if (d > max) max = d; } return { pixels: A.w * A.h, different: n, maxDifference: max }; },
@@ -1830,7 +1896,7 @@ document.documentElement.dataset.ready = '1';
     cursorEdgePx: 34,         // the centre of a cursor stays this far inside the stage, so the whole ring is visible
     menuDwellMs: 700,         // an open hand that stays on the menu handle (top right) for this long opens the menu
     menuSlopPx: 14,           // ... and the handle counts this much larger than it is drawn
-    // ---- palms together = Oxia listens once (see palmsTogether)
+    // ---- palms together = the voice control goes on, and off the next time (see palmsTogether)
     palmsGesture: true,
     palmsNear: 0.9,           // two open hands whose palm centres are this close (hand sizes) are together ...
     palmsLostNear: 1.7,       //   ... or the tracker lost a hand while they were this close (it usually loses one when the palms touch) ...
@@ -2336,7 +2402,7 @@ document.documentElement.dataset.ready = '1';
     H.hist.push(palmsSample(t)); while (t - H.hist[0].t > P.palmsWindowMs + P.palmsSpeedMs) H.hist.shift();
     if (t - H.lastT < P.palmsRefractoryMs || !palmsTogether(H.hist, P)) return;
     H.lastT = t; H.count++; H.hist.length = 0;
-    H.heard = voice.listenOnce('palms'); announce(H.heard ? 'palms' : 'palms-off', t);
+    H.heard = voice.toggle('palms'); announce(H.heard === 'on' ? 'palms' : H.heard === 'off' ? 'palms-stop' : 'palms-off', t);
   }
 
   /** Places where an open hand that rests for menuDwellMs acts like a click (the cursor shows the countdown): the menu handle opens the menu;
@@ -2344,8 +2410,8 @@ document.documentElement.dataset.ready = '1';
    *  A hand over the open menu counts as use of the menu, so the menu stays open. */
   const DWELL = [
     { key: 'menu', el: () => chrome.menu !== 'open' && $('#menuBtn'), fire: () => setChrome({ menu: 'open' }) },
-    { key: 'voice', el: () => chrome.menu === 'open' && voice.mic === 'off' && voice.btn, fire: () => voice.listenOnce('dwell') },
-    { key: 'voice', el: () => chrome.voicePanel === 'compact' && voice.mic === 'off' && voice.box, fire: () => voice.listenOnce('dwell') },
+    { key: 'voice', el: () => chrome.menu === 'open' && voice.mic === 'off' && voice.btn, fire: () => voice.toggle('dwell') },
+    { key: 'voice', el: () => chrome.voicePanel === 'compact' && voice.mic === 'off' && voice.box, fire: () => voice.toggle('dwell') },
   ];
   const MH = { id: 0, key: '', since: 0, progress: 0 };
   function menuStep(t) {
@@ -2689,7 +2755,7 @@ body[data-prompt=large] #gx.on{max-height:calc(50% - 34px)}
     ['Focus on the finding', 'Press "Focus F1" at the view buttons. The view then stays on the finding: every gesture turns the view around it or zooms on it, two hands moved the same way always rotate, and a short pinch selects nothing. "Exit focus" brings back the view from before.'],
     ['Front view (switch below)', 'Show one spread hand: palm to the camera, fingers up, all five fingers straight and wide apart. Hold it still for about 1 second. A second ring closes around the cursor. When it is closed, the view goes back to the front view. To cancel, move the hand or close the fingers. To undo, make a short pinch within 4 seconds, or press "Undo: old view".'],
     ['Select a finding', 'Move the open hand until its ring is on the finding label (F1). Then make a short pinch: close the fingers and open them at once, without moving the hand. The view goes to this finding.'],
-    ['Talk to Oxia', 'Show both open hands, then bring the palms together, like one clap. A chime sounds and the line of Oxia says that it listens: ask one question or give one command. The microphone goes off after the answer, or after 8 seconds without speech. An open hand that rests on the line of Oxia does the same.'],
+    ['Talk to Oxia', 'Show both open hands, then bring the palms together, like one clap. A chime sounds and the line of Oxia says that it listens: the microphone stays on, ask questions and give commands. Bring the palms together again to turn the microphone off. An open hand that rests on the line of Oxia also turns it on.'],
     ['Guided tour', 'While the tour is active, a short pinch pauses or continues it. Hold the pinch and move the hand to the right to go forward, to the left to go back. With the switch "Spread hand" on, the spread hand, held still, ends the tour.'],
   ];
   const startBtn = el('button', { type: 'button', id: 'gxStart', class: 'primary', 'aria-pressed': 'false', onclick: () => toggle() },
@@ -2871,7 +2937,8 @@ body[data-prompt=large] #gx.on{max-height:calc(50% - 34px)}
     seek: 'Tour: move the pinched hand to the right to go forward, to the left to go back.',
     rest: 'Rest your arm. You can rest the elbow on the desk. Small movements are enough.',
     'cam-gone': 'The saved camera was not found. The page uses the default camera.',
-    palms: 'Palms together: Oxia listens. Ask one question or give one command.',
+    palms: 'Palms together: the microphone is on and Oxia listens. Palms together again turns it off.',
+    'palms-stop': 'Palms together: the microphone is off. Palms together again turns it on.',
     'palms-off': 'Palms together seen, but Oxia cannot listen: this browser has no speech recognition.',
   };
   // The short text under the cursor when a pinch does not grab, or a grab does not move the model.
@@ -2880,7 +2947,7 @@ body[data-prompt=large] #gx.on{max-height:calc(50% - 34px)}
   const NOTE_LABEL = { 'menu-hold': 'Hold still: menu', 'voice-hold': 'Hold still: Oxia listens', 'reset-hold': 'Hold still: front view', 'tour-hold': 'Hold still: end the tour', pick: 'Short pinch: select', seek: 'Sideways: forward, back' };
   const noteLabel = (k) => (k.note === 'pick' ? 'Short pinch: ' + k.target : NOTE_LABEL[k.note] || '');
   const cursorLabel = (k) => CURSOR_LABEL[k.block] || noteLabel(k);
-  const TOAST = { rest: () => 'Rest your arm', reset: () => 'Front view', 'reset-undone': () => 'Old view', 'tour-again': () => 'Tour from the start', 'tour-ended': () => 'Tour ended', 'tour-pause': () => 'Tour paused', 'tour-play': () => 'Tour continues', picked: () => 'Finding ' + S.picked, palms: () => 'Oxia listens', 'palms-off': () => 'No speech recognition' };
+  const TOAST = { rest: () => 'Rest your arm', reset: () => 'Front view', 'reset-undone': () => 'Old view', 'tour-again': () => 'Tour from the start', 'tour-ended': () => 'Tour ended', 'tour-pause': () => 'Tour paused', 'tour-play': () => 'Tour continues', picked: () => 'Finding ' + S.picked, palms: () => 'Oxia listens', 'palms-stop': () => 'Microphone off', 'palms-off': () => 'No speech recognition' };
   // The small screen has room for two short lines. The cursor on the model and the badge say the rest.
   const SHORT = {
     'no-hand': 'Show one open hand.', ready: 'Pinch to grab.', rotate: 'Open the hand to let go.', 'zoom-two': 'Apart = in, together = out.', 'zoom-one': 'Up = in, down = out.',
@@ -2888,7 +2955,7 @@ body[data-prompt=large] #gx.on{max-height:calc(50% - 34px)}
     fingers: 'Show the pinch tips.', tighten: 'Pinch is opening.', 'open-first': 'Open the hand first.', edge: 'Hand at the border.',
     'reset-hold': 'Hold still: front view.', 'tour-hold': 'Hold still: end the tour.', reset: 'Front view. Short pinch = undo.', 'reset-undone': 'Old view is back.', 'tour-again': 'Tour from the start.', 'tour-ended': 'Tour ended.', 'tour-pause': 'Tour paused.', 'tour-play': 'Tour continues.', pick: 'Short pinch = select.', picked: 'Finding selected.', seek: 'Right = forward.',
     undone: 'Release undone.', middle: 'Keep the index finger straight.', ring: 'Open ring and little finger.', 'q-dark': 'Too dark. Use more light.', 'q-far': 'Hand too small. Come closer.', 'q-edge': 'Hand near the border.', 'q-unstable': 'Tracking unstable. More light.',
-    rest: 'Rest your arm.', 'cam-gone': 'Saved camera not found.', palms: 'Oxia listens.', 'palms-off': 'No speech recognition.',
+    rest: 'Rest your arm.', 'cam-gone': 'Saved camera not found.', palms: 'Oxia listens.', 'palms-stop': 'Microphone off.', 'palms-off': 'No speech recognition.',
   };
   const QUIET_MODES = ['ready', 'rotate', 'zoom-two', 'zoom-one'];   // the practice text stands in for the status line in these modes
   function messageKey() {
@@ -3647,8 +3714,8 @@ self.onmessage = async (ev) => {
       tracks: S.tracks.map((k) => ({ id: k.id, handedness: k.handedness, grab: k.grab, armed: k.armed, missed: k.missed, loose: k.loose, speed: +(k.speed || 0).toFixed(2), rest: k.rest == null ? null : +k.rest.toFixed(2), palm: k.palm, spread: k.spread == null ? null : +k.spread.toFixed(1), pinchIndex: +k.rI.toFixed(3), pinchMiddle: +k.rM.toFixed(3), reachIndex: +(k.reachI || 0).toFixed(2), reachMiddle: +(k.reachM || 0).toFixed(2), size: +k.size.toFixed(4), x: +k.x.toFixed(4), y: +k.y.toFixed(4) })) };
   }
   setHelp(false); showUi();
-  voice.ui();   // the line of Oxia names the palms only on a page with hand control
 
+  setTimeout(() => voice.ui(), 0);   // the line of Oxia names the palms only on a page with hand control (window.__gesture is set below)
   window.__gesture = {
     variant: VARIANT, ready: true, params: P, mediapipe: MP_VERSION,
     start, stop, state,
@@ -3675,7 +3742,7 @@ self.onmessage = async (ev) => {
           { name: 'rotate (two hands)', does: 'While pan is off: the middle of two pinched hands rotates the model with rotAzDegPerPalm and rotPolDegPerPalm, like one hand. The distance of the hands zooms at the same time, with its full weight. No rotation while the share is below twoRotShareLo (one hand that moves alone is a zoom). A release with moving hands is taken back like every other gesture (rollbackMs).' },
           { name: 'pan (two hands)', does: 'Moves the point the camera looks at: the model moves by panViewPerPicture of the stage height when the hands move by the height of the camera picture (the same at every distance of the hands). Limit: panLimit of the model size away from the centre of the lungs. A pan counts up to the last moment when both hands were at rest (below restSpeedPalmPerS): when the two hand gesture ends while the hands move (fingers open, a hand is lost or leaves the picture, stop), the centre of the view goes back to that moment (endPan; state().pan.undone).', how: 'Pinch with both hands and move both the same way, stop, then open the fingers. Dominance rule: share = speed of the middle of the hands / (that speed + half the speed of the hands against each other). Pan from panShareLo to panShareHi, zoom off from zoomShareLo to zoomShareHi. One hand that moves alone (share 0.5) zooms and does not pan. Setting "pan".' },
           { name: 'reset (front view)', does: 'setView("front"): angles, zoom and the centre of the view. During the guided tour it ends the tour.', how: 'One spread hand (stop sign), alone in the picture: fingers up (resetUprightDeg), palm to the camera (resetFacing), every finger straight (resetStraightDeg) and spread (low-passed angles above resetSpreadDeg and resetGapDeg to enter, above resetSpreadStayDeg and resetGapStayDeg to stay; resetThumbOut), held still (resetStillPalm) for resetWaitMs + resetDwellMs. A ring counts down on the cursor. A move before the ring is shown starts the wait again; a move while the ring is shown cancels (the hand must leave the pose first). Closing the fingers, a grab or a second hand ends it; a hand that is missing for up to cursorKeepMs does not. A pose that begins less than resetAfterGrabMs after a grab does nothing. Not while the practice is open, not when the view already is the front view. Undo: for resetUndoMs a short pinch or the button "Undo: old view" brings the old view back (state().reset.undo). Setting "resetGesture", default off.' },
-          { name: 'palms together', does: 'voice.listenOnce("palms"): Oxia listens to one request. No pinch grabs for palmsQuietMs afterwards.', how: 'Two open hands (ready to grab, about the same size in the picture: palmsSizeRatio) come together: the distance of the palm centres falls by palmsCloseBy hand sizes within palmsWindowMs, with no pinch grab on the way, and ends below palmsNear, or with a hand lost by the tracker while the distance was below palmsLostNear, both palms palmsEdge inside the picture, and still closing with palmsLostSpeed. Not again for palmsRefractoryMs. An open hand that rests for menuDwellMs on the line of Oxia, or on the button "Voice" of the open menu, does the same.' },
+          { name: 'palms together', does: 'voice.toggle("palms"): the microphone goes on and stays on; the next time it goes off. No pinch grabs for palmsQuietMs afterwards.', how: 'Two open hands (ready to grab, about the same size in the picture: palmsSizeRatio) come together: the distance of the palm centres falls by palmsCloseBy hand sizes within palmsWindowMs, with no pinch grab on the way, and ends below palmsNear, or with a hand lost by the tracker while the distance was below palmsLostNear, both palms palmsEdge inside the picture, and still closing with palmsLostSpeed. Not again for palmsRefractoryMs. An open hand that rests for menuDwellMs on the line of Oxia, or on the button "Voice" of the open menu, does the same.' },
           { name: 'tap on a finding', does: 'Selects the finding whose label is under the cursor, like a click on the label: the nearest label within pickRadiusPx, when every other label is at least pickMarginPx farther away. Not while the practice is open.', how: 'Hold the open hand on the label for pickHoverMs (the label is marked), then a short index finger pinch: released within tapMs after the grab, and never outside the touch slop. A tap on nothing does nothing. Setting "tap".' },
           { name: 'tour control', does: 'A tap pauses or continues the guided tour. A pinch that is dragged sideways pauses the tour and seeks: tourSecPerPalm seconds per hand size, to the user\'s right = forward. The reset gesture ends the tour.', how: 'Index finger pinch while the tour is active. Other gestures do nothing during the tour. Setting "tap".' },
           { name: 'flick (glide)', does: 'After a release with a moving hand the view goes on with the speed of the last inertiaWindowMs and stops within inertiaMs (speed falls as (1 - u)^2). Computed on the frame time. Not after a roll-back, not with prefers-reduced-motion, ends at a new grab or any mouse, touch or key input.', how: 'Not offered: there is no switch, and params.inertia stays false. Reason: a real flick (short and fast) is taken back by the roll-back of the lazy release, and the rule cannot yet tell a flick from a hand that drops away. The code path is kept for tests (params.inertia = true).' },
