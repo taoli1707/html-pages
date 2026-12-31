@@ -248,10 +248,15 @@ const CENTRE = BOX.getCenter(new THREE.Vector3()); const SIZE = BOX.getSize(new 
 
 // ---------------------------------------------------------------- looks
 const LOOKS = {
+  // airway, airwayShade: the solid wall (seen from inside, through the glass window). glass, glassRim, glassBody: the airway from outside,
+  // drawn as glass: colour of the body, colour of the outline, opacity of one wall layer.
   // Lobe colours are the same on both sides: upper lobes one colour, lower lobes one colour, the right middle lobe its own.
-  film: { name: 'Film', bg: '#161C2A', lobes: { RUL: '#F3B9C9', RML: '#F6DBA6', RLL: '#B7C9F7', LUL: '#F3B9C9', LLL: '#B7C9F7' }, lobeAlpha: 0.13, lobeRim: 0.5, airway: '#F2E8CC', airwayShade: '#8C7F66', twig: '#C4D2EE', twigMode: 'max', route: '#BFEFC2', lesion: '#FF8E72', node: '#F4DC8C', needle: '#DCE3EA', narrowLens: true },
-  white: { name: 'White', bg: '#EEF1F4', lobes: { RUL: '#AEB7C4', RML: '#B9BFC9', RLL: '#A6B0BF', LUL: '#B3BBC7', LLL: '#A9B2C0' }, lobeAlpha: 0.2, lobeRim: 0.55, airway: '#FAFAF7', airwayShade: '#7C8696', twig: '#66728A', twigMode: 'min', route: '#178A57', lesion: '#E2573B', node: '#C99A1E', needle: '#59636F', narrowLens: false },
-  pink: { name: 'Natural pink', bg: '#1E1A22', lobes: { RUL: '#EBB9BC', RML: '#F0C6C0', RLL: '#E3ADB6', LUL: '#EDBFBD', LLL: '#E5B2B8' }, lobeAlpha: 0.17, lobeRim: 0.5, airway: '#F6E9DD', airwayShade: '#96807A', twig: '#EBCDD0', twigMode: 'max', route: '#BFEFC2', lesion: '#C9553D', node: '#F4DC8C', needle: '#DCE3EA', narrowLens: false },
+  // studio: the airway is solid ivory with cartilage rings (solid: true), the fine twigs are purple (twig at the top, twigLow at the bottom: nearly the same) and end in small balls,
+  // each lung is one faint, colourless glass shell, the background is black. lungGain scales the opacity that the lung level adds.
+  studio: { name: 'Studio', bg: '#000000', lobes: { RUL: '#D2CEC8', RML: '#D2CEC8', RLL: '#D2CEC8', LUL: '#D2CEC8', LLL: '#D2CEC8' }, lobeAlpha: 0.035, lungGain: 0.2, lobeRim: 1.0, rimPow: 1.9, edgeGain: 0.15, backGain: 0.6, lobeSpec: 0.02, lobeMax: 0.6, lobeMid: 0.25, airway: '#EBD9C5', airwayShade: '#6E655A', glass: '#B3C6D3', glassRim: '#FFFFFF', glassBody: 0.22, solid: true, thin: '#EEF1F8', twig: '#9C82C8', twigLow: '#A38ACB', twigBase: 99, balls: true, bunches: 0.5, twigMinPx: 2.1, twigCover: 1, twigLift: 0.22, depthFade: 0.1, twigMode: 'max', route: '#4DA3FF', lesion: '#FF8E72', node: '#F4DC8C', needle: '#DCE3EA', narrowLens: true },
+  film: { name: 'Film', twigBase: 0, bg: '#161C2A', lobes: { RUL: '#F3B9C9', RML: '#F6DBA6', RLL: '#B7C9F7', LUL: '#F3B9C9', LLL: '#B7C9F7' }, lobeAlpha: 0.13, lobeRim: 0.5, airway: '#F2E8CC', airwayShade: '#8C7F66', glass: '#B3C6D3', glassRim: '#FFFFFF', glassBody: 0.22, twig: '#C4D2EE', twigMode: 'max', route: '#4DA3FF', lesion: '#FF8E72', node: '#F4DC8C', needle: '#DCE3EA', narrowLens: true },
+  white: { name: 'White', twigBase: 4, bg: '#EEF1F4', lobes: { RUL: '#AEB7C4', RML: '#B9BFC9', RLL: '#A6B0BF', LUL: '#B3BBC7', LLL: '#A9B2C0' }, lobeAlpha: 0.2, lobeRim: 0.55, airway: '#FAFAF7', airwayShade: '#7C8696', glass: '#8FA0B8', glassRim: '#2F3B50', glassBody: 0.22, twig: '#66728A', twigMode: 'min', route: '#1668D6', lesion: '#E2573B', node: '#C99A1E', needle: '#59636F', narrowLens: false },
+  pink: { name: 'Natural pink', twigBase: 4, bg: '#1E1A22', lobes: { RUL: '#EBB9BC', RML: '#F0C6C0', RLL: '#E3ADB6', LUL: '#EDBFBD', LLL: '#E5B2B8' }, lobeAlpha: 0.17, lobeRim: 0.5, airway: '#F6E9DD', airwayShade: '#96807A', glass: '#E6C6C4', glassRim: '#FFF6F0', glassBody: 0.22, twig: '#EBCDD0', twigMode: 'max', route: '#4DA3FF', lesion: '#C9553D', node: '#F4DC8C', needle: '#DCE3EA', narrowLens: false },
 };
 // How solid the lobes look, chosen by the address parameter ?lung=1|2|3. alpha is added to the lobe opacity of the look, rim multiplies it, back multiplies the opacity of the lobe's back wall;
 // edge adds opacity where a lobe surface turns away from the viewer, which is where two lobes meet (the fissures).
@@ -292,7 +297,7 @@ function setCase(t) { const c = CASES[`${t.lobe}-${t.zone}`]; Object.assign(F, {
 
 // ---------------------------------------------------------------- state (what the address stores)
 const state = {
-  look: 'film',
+  look: 'studio',
   layers: { lobes: true, airway: true, twigs: true, findings: true, names: false, nodes: false },
   focus: null,   // focus mode: the id of the finding the camera stays on (see 55_focus.js), or null
   segment: null, node: null, route: 'F1',
@@ -312,7 +317,7 @@ function readHash() {
 }
 function writeHash() {
   const q = new URLSearchParams();
-  if (state.look !== 'film') q.set('look', state.look);
+  if (state.look !== 'studio') q.set('look', state.look);
   q.set('route', state.route || 'none');
   const def = 'lobes.airway.twigs.findings', now = Object.keys(state.layers).filter((k) => state.layers[k]).join('.'); if (now !== def) q.set('layers', now);
   if (state.segment) q.set('seg', state.segment);
@@ -345,7 +350,7 @@ function resize() {
 // ---------------------------------------------------------------- shared uniforms
 const U = {
   uCam: { value: new THREE.Vector3() }, uBg: { value: new THREE.Vector3() }, uOutside: { value: 1 }, uPixel: { value: 0.001 },
-  uRes: { value: new THREE.Vector2(1, 1) }, uFar: { value: 6 },
+  uRes: { value: new THREE.Vector2(1, 1) }, uFar: { value: 6 }, uGlassOn: { value: 1 },   // uGlassOn: 1 = the airway is glass from outside, 0 = solid (Studio look)
 };
 const NOISE = /* glsl */`
 float hash3(vec3 p){ p = fract(p*vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y)*p.z); }
@@ -355,19 +360,27 @@ float vnoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
 `;
 
 // ---------------------------------------------------------------- airway
-// Front faces show the outside look. Back faces are what a camera inside the airway sees: the mucosa (inner lining).
+// This material is the airway as the camera inside it sees it (uOutside = 0): back faces are the mucosa (inner lining), front faces are the outer
+// wall of other branches, seen dim through the glass window of the tour ending. From outside (uOutside = 1) the airway is drawn as glass: see glassMat.
+// Between the two (the camera enters the trachea) this material fades in and the glass fades out.
 const branchTex = new THREE.DataTexture(new Uint8Array(256 * 4), 256, 1, THREE.RGBAFormat); branchTex.magFilter = branchTex.minFilter = THREE.NearestFilter; branchTex.needsUpdate = true;
 const airwayMat = new THREE.ShaderMaterial({
   side: THREE.DoubleSide,
-  uniforms: { ...U, uBranchTex: { value: branchTex }, uCol: { value: new THREE.Vector3() }, uShade: { value: new THREE.Vector3() }, uHiCol: { value: hex3('#7BE08A') }, uAxMax: { value: GLB.airway.extras.ringPhaseMax }, uRadMax: { value: GLB.airway.extras.radiusMaxM }, uWin: { value: new THREE.Vector4() }, uWinOn: { value: 0 }, uHiOn: { value: 0 }, uOrigin: { value: CENTRE.clone() }, uDbg: { value: 0 } },
+  uniforms: { ...U, uBranchTex: { value: branchTex }, uCol: { value: new THREE.Vector3() }, uShade: { value: new THREE.Vector3() }, uHiCol: { value: hex3('#7BE08A') }, uAxMax: { value: GLB.airway.extras.ringPhaseMax }, uRadMax: { value: GLB.airway.extras.radiusMaxM }, uWin: { value: new THREE.Vector4() }, uWinOn: { value: 0 }, uHiOn: { value: 0 }, uOrigin: { value: CENTRE.clone() }, uDbg: { value: 0 }, uStudio: { value: 0 }, uThin: { value: new THREE.Vector3() }, uTrA: { value: new THREE.Vector3() }, uTrAxis: { value: new THREE.Vector3(0, -1, 0) }, uTrLen: { value: 0.1 } },
   vertexShader: /* glsl */`
     attribute vec4 aBranch; attribute vec4 aAxial; uniform sampler2D uBranchTex;
     varying vec3 vW; varying vec3 vN; varying vec4 vAx; varying float vHi;
-    attribute vec3 aSmooth, aSmoothN; uniform float uOutside;
-    void main(){ vec4 w = modelMatrix*vec4(mix(aSmooth, position, uOutside),1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*mix(aSmoothN, normal, uOutside)); vAx = aAxial;   // inside: the smoothed wall (see smoothWall)
+    attribute vec3 aSmooth, aSmoothN; attribute float aRadS, aDist; varying float vRadS, vDist; uniform float uOutside, uStudio, uRadMax, uTrLen; uniform vec3 uTrA, uTrAxis; varying vec2 vTr;
+    void main(){ float raw = uOutside*(1.0 - uStudio);   // the Studio look uses the smoothed wall from outside too, and draws the rings in the shader
+      vec3 n0 = mix(aSmoothN, normal, raw), p0 = mix(aSmooth, position, raw);
+      // Studio look, from outside: beyond the main bronchi the airway is drawn thinner, up to 34 % from 75 mm past the carina (the wall moves in along its normal), so the tree gets fine quickly
+      float rad = aRadS; vRadS = aRadS; vDist = aDist; p0 -= n0*rad*0.34*smoothstep(0.025, 0.075, aDist)*uOutside*uStudio;   // aRadS: the radius, smoothed over the wall, so nothing jumps where two branches meet
+      // the trachea: ring count along its straight axis (the baked ring phase twists near the open top). vTr.x = 1 in the trachea, vTr.y = ring count
+      vec3 d = p0 - uTrA; float h = dot(d, uTrAxis); vTr = vec2(step(length(d - uTrAxis*h), 0.017)*(1.0 - smoothstep(uTrLen - 0.016, uTrLen - 0.008, h)), h/0.0038);
+      vec4 w = modelMatrix*vec4(p0,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*n0); vAx = aAxial;   // inside: the smoothed wall (see smoothWall)
       vHi = texture2D(uBranchTex, vec2((aBranch.x+0.5)/256.0, 0.5)).r; gl_Position = projectionMatrix*viewMatrix*w; }`,
   fragmentShader: /* glsl */`
-    uniform vec3 uCam, uCol, uShade, uHiCol, uOrigin; uniform float uDbg; uniform float uAxMax, uRadMax, uOutside, uWinOn, uHiOn; uniform vec4 uWin;
+    uniform vec3 uCam, uCol, uShade, uHiCol, uOrigin, uThin; varying vec2 vTr; varying float vRadS, vDist; uniform float uDbg; uniform float uAxMax, uRadMax, uOutside, uWinOn, uHiOn, uStudio, uGlassOn; uniform vec4 uWin;
     varying vec3 vW; varying vec3 vN; varying vec4 vAx; varying float vHi;
     ${NOISE}
     vec3 bump(vec3 N, float h){ vec3 dpx = dFdx(vW), dpy = dFdy(vW); float hx = dFdx(h), hy = dFdy(h);
@@ -375,15 +388,30 @@ const airwayMat = new THREE.ShaderMaterial({
     void main(){
       vec3 V = normalize(uCam - vW);
       if (gl_FrontFacing) {                       // ---- outside look: matte, with a soft dark outline
-        vec3 N = normalize(vN); float ndv = max(dot(N, V), 0.0);
-        vec3 L = normalize(V + vec3(0.25, 0.55, 0.15)); float diff = 0.5 + 0.5*max(dot(N, L), 0.0);
-        vec3 c = mix(uShade, uCol, diff); c = mix(c, uShade*0.75, pow(1.0 - ndv, 2.2)*0.6);
+        vec3 N = normalize(vN); vec3 c;
+        if (uStudio > 0.5) {                       // Studio look: ivory, lit from the upper left, with cartilage rings on the large airways
+          float tr = step(0.5, vTr.x), s = mix(vAx.x*uAxMax, vTr.y, tr), back = vAx.y*2.0 - 1.0, rad = vAx.z*uRadMax;
+          float tri = abs(fract(s) - 0.5)*2.0, ring = smoothstep(0.15, 0.7, tri);
+          float on = (1.0 - smoothstep(0.050, 0.072, vDist))*smoothstep(0.0040, 0.0060, vRadS)*(1.0 - smoothstep(0.35, 0.8, back))*mix(smoothstep(0.05, 0.9, vAx.w), 1.0, tr)*(1.0 - smoothstep(0.10, 0.26, fwidth(s)))*abs(vTr.x*2.0 - 1.0);
+          N = bump(N, ring*on*0.0003*clamp(rad/0.008, 0.45, 1.0));
+          float ndv = max(dot(N, V), 0.0); vec3 L = normalize(V + vec3(-0.55, 0.75, 0.25));
+          float diff = max(dot(N, L), 0.0), wrap = 0.30 + 0.70*diff;
+          // colour: ivory near the carina, cooler white further out along the airway (vDist: metres past the carina) and on thin branches
+          c = mix(uShade, mix(uCol, uThin, max(smoothstep(0.0, 0.13, vDist), 1.0 - smoothstep(0.0012, 0.0024, vRadS))), wrap)*(1.0 - 0.05*(1.0 - ring)*on);                      // grooves between the rings are darker
+          c = mix(c, uShade*0.55, pow(1.0 - ndv, 2.6)*0.75);                             // the tube darkens towards its outline: it reads as round
+          c += vec3(1.0, 0.98, 0.94)*pow(max(dot(N, normalize(L + V)), 0.0), 40.0)*mix(0.07, 0.12, smoothstep(0.03, 0.08, vDist));   // the white bronchi are glossier than the ivory trachea
+        } else {
+          float ndv = max(dot(N, V), 0.0);
+          vec3 L = normalize(V + vec3(0.25, 0.55, 0.15)); float diff = 0.5 + 0.5*max(dot(N, L), 0.0);
+          c = mix(uShade, uCol, diff); c = mix(c, uShade*0.75, pow(1.0 - ndv, 2.2)*0.6);
+        }
         c = mix(c, uHiCol, vHi*uHiOn*0.8);
         c = mix(c*0.30 + vec3(0.07, 0.045, 0.05), c, uOutside);              // seen from inside through the glass window: kept dim
-        gl_FragColor = vec4(c, 1.0); return;
+        gl_FragColor = vec4(c, 1.0 - uOutside*uGlassOn); return;
       }
       // ---- inside look: pink mucosa with pebble grain; cartilage rings on front and side walls;
       //      the back wall (membranous wall, towards the spine) is flat with fine lengthwise folds.
+      if (uStudio*uOutside > 0.5) { gl_FragColor = vec4(mix(uShade, uThin, 0.55), 1.0); return; }   // Studio look, from outside: the inner side of the wall (seen at the open top of the trachea, and in a gap where a generated tube begins) is plain
       vec3 N = -normalize(vN);
       float s = vAx.x*uAxMax, back = vAx.y*2.0 - 1.0, rad = vAx.z*uRadMax;
       float foot = length(dFdx(vW)) + length(dFdy(vW));                    // size of one pixel on the wall
@@ -426,9 +454,12 @@ const airwayMat = new THREE.ShaderMaterial({
       if (uDbg > 1.5 && uDbg < 2.5) c = N*0.5 + 0.5;
       if (uDbg > 2.5 && uDbg < 3.5) c = -normalize(vN)*0.5 + 0.5;
       if (uDbg > 3.5) c = N*0.5 + 0.5;
-      gl_FragColor = vec4(min(c, vec3(1.0)), alpha);
+      gl_FragColor = vec4(min(c, vec3(1.0)), alpha*(1.0 - uOutside*uGlassOn));
     }`,
 });
+{ // axis of the trachea, from its open top to the carina, for the ring count of the Studio look
+  const tr = BR.filter((b) => b.name === 'Trachea'); const top = V3(tr[0].pts[0]), last = tr[tr.length - 1], end = V3(last.pts[last.pts.length - 1]);
+  airwayMat.uniforms.uTrA.value.copy(top); airwayMat.uniforms.uTrLen.value = end.distanceTo(top); airwayMat.uniforms.uTrAxis.value.copy(end.sub(top).normalize()); }
 const sceneOpaque = new THREE.Scene(), sceneTwigs = new THREE.Scene(), sceneOverlay = new THREE.Scene();
 const airwayGeo = new THREE.BufferGeometry();
 airwayGeo.setAttribute('position', new THREE.BufferAttribute(GLB.airway.position, 3)); airwayGeo.setIndex(new THREE.BufferAttribute(GLB.airway.index, 1));
@@ -451,8 +482,56 @@ function smoothWall(pos, index, radius, rounds = 60) {
 }
 { const ax = GLB.airway.attrs._AXIAL.data, radMax = GLB.airway.extras.radiusMaxM; const sm = smoothWall(GLB.airway.position, GLB.airway.index, (i) => ax[i * 4 + 2] / 65535 * radMax);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(sm, 3)); g.setIndex(airwayGeo.getIndex()); g.computeVertexNormals();
+  // the radius of each vertex, averaged 40 times with its neighbours on the wall
+  { const n = ax.length / 4, idx = GLB.airway.index, deg = new Uint16Array(n); let r = new Float32Array(n), q = new Float32Array(n); for (let i = 0; i < n; i++) r[i] = ax[i * 4 + 2] / 65535 * radMax;
+    for (let t = 0; t < idx.length; t++) deg[idx[t]] += 2;
+    for (let k = 0; k < 40; k++) { q.fill(0); for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2]; q[a] += r[b] + r[c]; q[b] += r[a] + r[c]; q[c] += r[a] + r[b]; }
+      for (let i = 0; i < n; i++) q[i] = deg[i] ? 0.5 * r[i] + 0.5 * q[i] / deg[i] : r[i]; [r, q] = [q, r]; }
+    airwayGeo.setAttribute('aRadS', new THREE.BufferAttribute(r, 1));
+    // aDist: how far along the airway a vertex lies past the carina (m; negative in the trachea). It is continuous across every fork, so a colour that
+    // follows it has no step where a thin branch leaves a thick one.
+    const start = new Float32Array(BR.length), lenOf = (b) => { let l = 0; for (let i = 1; i < b.pts.length; i++) l += Math.hypot(b.pts[i][0] - b.pts[i - 1][0], b.pts[i][1] - b.pts[i - 1][1], b.pts[i][2] - b.pts[i - 1][2]); return l; };
+    const byId = new Map(BR.map((b) => [b.id, b])); const startOf = (b) => { if (b._s !== undefined) return b._s; const p = byId.get(b.parent); b._s = p ? startOf(p) + lenOf(p) : 0; return b._s; };
+    let carina = 0; for (const b of BR) if (b.name === 'Trachea') carina = Math.max(carina, startOf(b) + lenOf(b));
+    const br = GLB.airway.attrs._BRANCH.data, pos = GLB.airway.position, dist = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const b = byId.get(br[i * 4]); if (!b) continue; let best = 1e9, at = 0, run = 0; const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+      for (let k = 0; k < b.pts.length; k++) { const q = b.pts[k]; if (k) run += Math.hypot(q[0] - b.pts[k - 1][0], q[1] - b.pts[k - 1][1], q[2] - b.pts[k - 1][2]); const d = (x - q[0]) ** 2 + (y - q[1]) ** 2 + (z - q[2]) ** 2; if (d < best) { best = d; at = run; } }
+      dist[i] = startOf(b) + at - carina; }
+    airwayGeo.setAttribute('aDist', new THREE.BufferAttribute(dist, 1)); }
   airwayGeo.setAttribute('aSmooth', g.getAttribute('position')); airwayGeo.setAttribute('aSmoothN', g.getAttribute('normal')); }
 const airwayMesh = new THREE.Mesh(airwayGeo, airwayMat); airwayMesh.renderOrder = 10; airwayMesh.frustumCulled = false; sceneOpaque.add(airwayMesh);
+// ---------------------------------------------------------------- airway from outside: glass
+// The wall is see-through and gets bright where it turns away from the viewer (a Fresnel rim: the opacity grows with the angle between the surface
+// normal and the line of sight), so every tube has a light body and a bright outline, and the route inside it stays visible.
+// Both sides of the wall are drawn, without writing depth: tubes behind a tube show through. The layers have nearly the same colour, so the order
+// in which they are blended does not matter and they need no sorting.
+const G = { uGlassCol: { value: new THREE.Vector3() }, uGlassRim: { value: new THREE.Vector3() }, uGlassBody: { value: 0.14 } };
+const GLASS_FRAG = /* glsl */`
+  uniform vec3 uCam, uGlassCol, uGlassRim, uHiCol; uniform float uOutside, uGlassBody, uGlassOn; varying vec3 vW; varying vec3 vN; varying float vHi;
+  void main(){ vec3 V = normalize(uCam - vW); float g = 1.0 - abs(dot(normalize(vN), V));
+    float rim = 0.30*g*g + 0.70*smoothstep(0.55, 0.98, g);
+    vec3 c = mix(uGlassCol, uGlassRim, rim); float a = uGlassBody + (1.0 - uGlassBody)*rim*0.9;
+    c = mix(c, uHiCol, vHi*0.85); a = mix(a, max(a, 0.5), vHi);
+    gl_FragColor = vec4(c, a*uOutside*uGlassOn); }`;
+const glassOpts = { side: THREE.DoubleSide, transparent: true, depthWrite: false };
+const glassMat = new THREE.ShaderMaterial({ ...glassOpts,
+  uniforms: { ...U, ...G, uBranchTex: airwayMat.uniforms.uBranchTex, uHiOn: airwayMat.uniforms.uHiOn, uHiCol: airwayMat.uniforms.uHiCol },
+  vertexShader: /* glsl */`
+    attribute vec4 aBranch; uniform sampler2D uBranchTex; uniform float uHiOn; varying vec3 vW; varying vec3 vN; varying float vHi;
+    void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal);
+      vHi = texture2D(uBranchTex, vec2((aBranch.x+0.5)/256.0, 0.5)).r*uHiOn; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: GLASS_FRAG });
+const sceneGlass = new THREE.Scene();
+// The airway mesh ends in flat cuts, each closed by a flat cap. Through glass such a cap shows as a bright ring across the tube, where the generated
+// tube goes on. So the glass has no caps: a triangle is left out when all its corners lie in the plane of one cut (within 0.3 mm).
+const glassGeo = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'aBranch']) glassGeo.setAttribute(k, airwayGeo.getAttribute(k));
+const glassInfo = { capTriangles: 0 };
+{ const pos = GLB.airway.position, src = GLB.airway.index, keep = [], cap = new Int16Array(pos.length / 3).fill(-1);
+  DATA.twigs.ends.forEach((e, j) => { const c = e.centre, d = e.dir, lim = Math.max(...e.radii, e.r) * 1.25;
+    for (let i = 0; i < cap.length; i++) { const x = pos[i * 3] - c[0], y = pos[i * 3 + 1] - c[1], z = pos[i * 3 + 2] - c[2], h = x * d[0] + y * d[1] + z * d[2]; if (Math.abs(h) < 0.0003 && x * x + y * y + z * z - h * h < lim * lim) cap[i] = j; } });
+  for (let t = 0; t < src.length; t += 3) { const j = cap[src[t]]; if (j >= 0 && cap[src[t + 1]] === j && cap[src[t + 2]] === j) glassInfo.capTriangles++; else keep.push(src[t], src[t + 1], src[t + 2]); }
+  glassGeo.setIndex(new THREE.BufferAttribute(new Uint32Array(keep), 1)); }
+const glassMesh = new THREE.Mesh(glassGeo, glassMat); glassMesh.frustumCulled = false; sceneGlass.add(glassMesh);
 function setBranchHighlight(ids) { const d = branchTex.image.data; d.fill(0); for (const id of ids) d[id * 4] = 255; branchTex.needsUpdate = true; airwayMat.uniforms.uHiOn.value = ids.length ? 1 : 0; }
 
 // ---------------------------------------------------------------- lobes: see-through, ordered per pixel
@@ -467,24 +546,25 @@ const lobeMats = {}; const lungScenes = { R: new THREE.Scene(), L: new THREE.Sce
 for (const k of LOBE_KEYS) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(GLB['lobe_' + k].position, 3)); g.setIndex(new THREE.BufferAttribute(GLB['lobe_' + k].index, 1)); g.computeVertexNormals();
   const m = new THREE.ShaderMaterial({ side: THREE.FrontSide, transparent: true, depthWrite: false,
-    uniforms: { ...U, uCol: { value: new THREE.Vector3() }, uAlpha: { value: 0.15 }, uRim: { value: 0.5 }, uEdge: { value: 0 }, uBack: { value: 1 }, uMode: { value: 0 }, tNear: { value: rtNear.texture }, tFar: { value: rtFar.texture }, uDim: { value: 1 } },
+    uniforms: { ...U, uCol: { value: new THREE.Vector3() }, uAlpha: { value: 0.15 }, uRim: { value: 0.5 }, uEdge: { value: 0 }, uBack: { value: 1 }, uSpec: { value: 0.16 }, uRimPow: { value: 2.6 }, uAMax: { value: 0.92 }, uMid: { value: 1 }, uMode: { value: 0 }, tNear: { value: rtNear.texture }, tFar: { value: rtFar.texture }, uDim: { value: 1 } },
     vertexShader: `varying vec3 vW; varying vec3 vN; varying float vZ; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); vec4 mv = viewMatrix*w; vZ = -mv.z; gl_Position = projectionMatrix*mv; }`,
     fragmentShader: /* glsl */`#include <packing>
-      uniform vec3 uCam, uCol; uniform float uAlpha, uRim, uEdge, uBack, uFar, uOutside, uDim; uniform int uMode; uniform vec2 uRes; uniform sampler2D tNear, tFar;
+      uniform vec3 uCam, uCol; uniform float uAlpha, uRim, uEdge, uBack, uFar, uOutside, uDim, uSpec, uRimPow, uAMax, uMid; uniform int uMode; uniform vec2 uRes; uniform sampler2D tNear, tFar;
       varying vec3 vW; varying vec3 vN; varying float vZ;
       void main(){
         vec2 uv = gl_FragCoord.xy/uRes; float d = vZ/uFar; float dn = unpackRGBAToDepth(texture2D(tNear, uv)), df = unpackRGBAToDepth(texture2D(tFar, uv));
         float eps = 0.00025/uFar; int layer = d <= dn + eps ? 2 : (d >= df - eps ? 0 : 1);
         if (layer != uMode) discard;
         vec3 N = normalize(vN), V = normalize(uCam - vW); float ndv = abs(dot(N, V));
-        float rim = pow(1.0 - ndv, 2.6);                                   // soft outline where the surface turns away
+        float rim = pow(1.0 - ndv, uRimPow);                               // soft outline where the surface turns away
         vec3 L = normalize(V + vec3(0.2, 0.7, 0.1)); float diff = 0.72 + 0.28*max(dot(N, L), 0.0);
-        float spec = uMode == 2 ? 0.16*pow(max(dot(N, L), 0.0), 28.0) : 0.0;
+        float spec = uMode == 2 ? uSpec*pow(max(dot(N, L), 0.0), 28.0) : 0.0;
         vec3 c = uCol*diff + rim*0.12 + spec;
         // The back wall of a lobe is drawn denser than its front: it gives the lobe a body and an edge, and the airways and the tumour in front of it stay clear.
         float wall = uMode == 0 ? uBack : 1.0;
         float a = (uAlpha*wall + uRim*rim + uEdge*smoothstep(0.55, 0.9, 1.0 - ndv))*uOutside*uDim + spec;
-        gl_FragColor = vec4(c, clamp(a, 0.0, 0.92));
+        if (uMode == 1) a *= uMid;   // the walls between the nearest and the farthest one (the fissures): fainter in the Studio look, where they stacked up to a milky patch
+        gl_FragColor = vec4(c, clamp(a, 0.0, uAMax));
       }` });
   lobeMats[k] = m; const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; lobeMeshes[k] = mesh; lungScenes[k[0]].add(mesh);
 }
@@ -503,21 +583,26 @@ const twigBase = new THREE.BufferGeometry();
 twigBase.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); twigBase.setIndex([0, 1, 2, 0, 2, 3]);
 function twigMaterial() {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-    uniforms: { ...U, uCol: { value: new THREE.Vector3() }, uHiCol: { value: hex3('#7BE08A') }, uLevel: { value: 0 }, uSeg: { value: -1 }, uFocus: { value: new THREE.Vector4(0, 0, 0, 0) }, uOn: { value: 1 }, uStrength: { value: 1 }, uTube: { value: -1 } },
+    uniforms: { ...U, uCol: { value: new THREE.Vector3() }, uColLow: { value: new THREE.Vector3() }, uYRange: { value: new THREE.Vector2(BOX.min.y, BOX.max.y) }, uHiCol: { value: hex3('#7BE08A') }, uLevel: { value: 0 }, uSeg: { value: -1 }, uFocus: { value: new THREE.Vector4(0, 0, 0, 0) }, uOn: { value: 1 }, uStrength: { value: 1 }, uTube: { value: -1 }, uMinPx: { value: 0.75 }, uCover: { value: 0.25 }, uKeep: { value: 2 }, uDepthFade: { value: 0 }, uCentre: { value: CENTRE.clone() }, uLift: { value: 0 } },
     vertexShader: /* glsl */`
-      attribute vec3 iA; attribute vec3 iB; attribute vec4 iP; uniform vec3 uCam; uniform float uPixel, uLevel, uSeg, uOn, uTube; uniform vec4 uFocus;
-      varying float vSide; varying float vAlpha; varying float vHi;
-      void main(){ vec3 p = mix(iA, iB, position.x); vec3 dir = normalize(iB - iA); vec3 side = normalize(cross(dir, normalize(uCam - p)));
-        float px = uPixel*distance(uCam, p); float minW = px*0.75; float w = max(iP.x, minW); float cover = clamp(iP.x/minW, 0.25, 1.0);
-        float vis = clamp(uLevel - iP.y + 1.0, 0.0, 1.0);
+      attribute vec3 iA; attribute vec3 iB; attribute vec4 iP; attribute float iK; uniform float uMinPx, uCover, uKeep, uDepthFade; uniform vec3 uCam, uCentre; uniform float uPixel, uLevel, uSeg, uOn, uTube; uniform vec4 uFocus;
+      varying float vSide; varying float vAlpha; varying float vHi; varying float vT; uniform vec2 uYRange;
+      // vT: height in the lungs, with some scatter; the colour goes from uColLow (bottom) to uCol (top)
+      void main(){ vec3 p = mix(iA, iB, position.x);
+        vT = clamp(smoothstep(uYRange.x, uYRange.y, p.y)*1.25 - 0.2 + 0.35*(fract(sin(dot(iA, vec3(127.1, 311.7, 74.7)))*43758.5453) - 0.5), 0.0, 1.0);
+        vec3 dir = normalize(iB - iA); vec3 side = normalize(cross(dir, normalize(uCam - p)));
+        float px = uPixel*distance(uCam, p); float minW = px*uMinPx; float w = max(iP.x, minW); float cover = clamp(iP.x/minW, uCover, 1.0);
+        float vis = clamp(uLevel - iP.y + 1.0, 0.0, 1.0)*step(iK, uKeep);   // iK: number of the bunch this twig belongs to (0 to 1); bunches above uKeep are not drawn
         vHi = (uSeg >= 0.0 && abs(iP.z - uSeg) < 0.5) ? 1.0 : 0.0; vis = max(vis, vHi);
         float f = uFocus.w > 0.0 ? 1.0 - smoothstep(uFocus.w*0.55, uFocus.w, distance(p, uFocus.xyz)) : 0.0; vis = max(vis, f);
-        vAlpha = vis*cover*uOn*mix(0.62, 1.0, max(f, vHi))*step(uTube + 0.5, iP.y); vSide = position.y;
+        vAlpha = vis*cover*uOn*mix(0.62, 1.0, max(max(f, vHi), smoothstep(0.5, 1.0, uCover)))*step(uTube + 0.5, iP.y); vSide = position.y;
+        vAlpha *= 1.0 - uDepthFade*smoothstep(-0.06, 0.08, distance(uCam, p) - distance(uCam, uCentre));   // Studio look: twigs at the back are fainter, so the front reads clearly
         p += side*position.y*w; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.0); }`,
     fragmentShader: /* glsl */`
-      uniform vec3 uCol, uHiCol, uBg; uniform float uOutside, uStrength; varying float vSide; varying float vAlpha; varying float vHi;
-      void main(){ float e = 1.0 - vSide*vSide; float a = vAlpha*e*uStrength; if (a < 0.004) discard; gl_FragColor = vec4(mix(uBg, mix(uCol, uHiCol, vHi), a), 1.0); }` });
+      uniform vec3 uCol, uColLow, uHiCol, uBg; uniform float uOutside, uStrength, uLift; varying float vSide; varying float vAlpha; varying float vHi; varying float vT;
+      void main(){ float e = 1.0 - vSide*vSide; float a = vAlpha*e*uStrength; if (a < 0.004) discard; gl_FragColor = vec4(mix(uBg, mix(mix(mix(uColLow, uCol, vT), vec3(1.0), uLift), uHiCol, vHi), a), 1.0); }` });   // uLift: the stalks are lighter than the balls they carry
 }
+const BUNCH_LEVEL = 6; let twigBunch = null;
 const twigMat = twigMaterial(); let twigPos = null;   // decoded twigs, kept for the fine structure around a lesion
 {
   const raw = await b64bytes(DATA.twigs.data); const dv = new DataView(raw.buffer); const n = DATA.twigs.count; const mn = DATA.twigs.min, mx = DATA.twigs.max;
@@ -526,10 +611,48 @@ const twigMat = twigMaterial(); let twigPos = null;   // decoded twigs, kept for
     Pq[i * 4] = raw[i * 16 + 12] * DATA.twigs.radiusUnitM; Pq[i * 4 + 1] = raw[i * 16 + 13]; Pq[i * 4 + 2] = raw[i * 16 + 14]; Pq[i * 4 + 3] = raw[i * 16 + 15]; }
   const g = new THREE.InstancedBufferGeometry(); g.index = twigBase.index; g.setAttribute('position', twigBase.getAttribute('position'));
   g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 3)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(Bq, 3)); g.setAttribute('iP', new THREE.InstancedBufferAttribute(Pq, 4)); g.instanceCount = n;
+  // Bunches: all twigs after one twig of level BUNCH_LEVEL form a bunch, and each bunch gets a random number (0 to 1). The Studio look draws only a part
+  // of the bunches, so the fine twigs stand in groups with gaps between them. Twigs up to that level have the number 0 and are always drawn.
+  const keyOf = (arr, i) => arr[i * 3] + ',' + arr[i * 3 + 1] + ',' + arr[i * 3 + 2]; const endAt = new Map(); for (let i = 0; i < n; i++) endAt.set(keyOf(Bq, i), i);
+  const K = new Float32Array(n).fill(-1); const bunchOf = (i) => { if (K[i] >= 0) return K[i]; const d = Pq[i * 4 + 1]; let v = 0;
+    if (d === BUNCH_LEVEL) { const h = Math.sin(A[i * 3] * 12989.8 + A[i * 3 + 1] * 78233.1 + A[i * 3 + 2] * 37719.3) * 43758.5453; v = 0.02 + 0.98 * (h - Math.floor(h)); }
+    else if (d > BUNCH_LEVEL) { const p = endAt.get(keyOf(A, i)); v = p === undefined ? 0 : bunchOf(p); }
+    K[i] = v; return v; };
+  const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => Pq[a * 4 + 1] - Pq[b * 4 + 1]); for (const i of order) bunchOf(i);   // parents first: no deep recursion
+  g.setAttribute('iK', new THREE.InstancedBufferAttribute(K, 1)); twigBunch = K;
   const mesh = new THREE.Mesh(g, twigMat); mesh.frustumCulled = false; sceneTwigs.add(mesh); twigPos = { A, B: Bq, P: Pq, n };
   DATA.twigs.data = null;
 }
 const TWIG_MAX_DEPTH = DATA.twigs.summary.maxDepth;
+
+// ---------------------------------------------------------------- balls at the ends of the twigs (Studio look)
+// Every twig that has no twig after it ends in a small ball, as anatomy pictures draw the clusters of alveoli (air sacs) at the ends of the
+// airways. Each ball is a square that faces the camera, shaded as a sphere and cut round in the fragment shader. Computer-generated, like the twigs.
+const BALL_R = 0.0007;
+const ballMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide,
+  uniforms: { ...U, uCol: { value: new THREE.Vector3() }, uColLow: { value: new THREE.Vector3() }, uYRange: { value: new THREE.Vector2(BOX.min.y, BOX.max.y) }, uR: { value: BALL_R }, uKeep: { value: 2 }, uDepthFade: { value: 0 }, uCentre: { value: CENTRE.clone() } },
+  vertexShader: /* glsl */`
+    attribute vec3 iC; attribute float iK; uniform vec3 uCam, uCentre; uniform float uPixel, uR, uKeep, uDepthFade; varying float vDim; uniform vec2 uYRange; varying vec2 vUv; varying float vT; varying float vK;
+    void main(){ float h = fract(sin(dot(iC, vec3(127.1, 311.7, 74.7)))*43758.5453); vK = h;
+      vT = clamp(smoothstep(uYRange.x, uYRange.y, iC.y)*1.25 - 0.2 + 0.4*(h - 0.5), 0.0, 1.0);
+      float low = 1.0 - smoothstep(uYRange.x, mix(uYRange.x, uYRange.y, 0.4), iC.y);   // the lowest part of the lungs: larger balls
+      float r = max(uR*(0.7 + 0.6*h)*(1.0 + 0.4*low), uPixel*distance(uCam, iC)*2.2)*step(iK, uKeep); vUv = position.xy;
+      vDim = 1.0 - uDepthFade*smoothstep(-0.06, 0.08, distance(uCam, iC) - distance(uCam, uCentre));
+      vec4 mv = viewMatrix*vec4(iC, 1.0); mv.xy += position.xy*r; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 uCol, uColLow; varying vec2 vUv; varying float vT; varying float vK; varying float vDim;
+    void main(){ float d2 = dot(vUv, vUv); if (d2 > 1.0) discard; vec3 n = vec3(vUv, sqrt(1.0 - d2));
+      float diff = max(dot(n, normalize(vec3(-0.45, 0.6, 0.66))), 0.0); vec3 col = mix(uColLow, uCol, vT)*(0.9 + 0.2*vK); float k2 = fract(vK*7.31);
+      col = mix(col, k2 < 0.5 ? vec3(0.86, 0.72, 0.80) : vec3(0.93, 0.92, 0.96), 0.12*abs(k2*2.0 - 1.0));   // a little variety: some balls lean to pink-mauve, some to white
+      vec3 c = col*(0.34 + 0.66*diff) + vec3(1.0)*pow(max(dot(n, normalize(vec3(-0.3, 0.45, 0.84))), 0.0), 16.0)*0.14;
+      gl_FragColor = vec4(c*vDim, 1.0); }` });
+let ballMesh = null; const ballInfo = { balls: 0 };
+{ const { A, B: Bq, n } = twigPos; const key = (arr, i) => arr[i * 3] + ',' + arr[i * 3 + 1] + ',' + arr[i * 3 + 2];
+  const starts = new Set(); for (let i = 0; i < n; i++) starts.add(key(A, i));
+  const c = [], ck = []; for (let i = 0; i < n; i++) if (!starts.has(key(Bq, i))) { c.push(Bq[i * 3], Bq[i * 3 + 1], Bq[i * 3 + 2]); ck.push(twigBunch[i]); }
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.setAttribute('iC', new THREE.InstancedBufferAttribute(new Float32Array(c), 3)); g.setAttribute('iK', new THREE.InstancedBufferAttribute(new Float32Array(ck), 1)); g.instanceCount = c.length / 3; ballInfo.balls = c.length / 3;
+  ballMesh = new THREE.Mesh(g, ballMat); ballMesh.frustumCulled = false; ballMesh.renderOrder = 12; }
 
 // ---------------------------------------------------------------- first levels of the generated twigs, drawn as tubes
 // The airway mesh ends in blunt stubs of 2 to 4 mm. A real bronchial tree gets thinner step by step. So the first
@@ -538,21 +661,29 @@ const TWIG_MAX_DEPTH = DATA.twigs.summary.maxDepth;
 // The deeper levels stay thin ribbons. All of this is computer-generated, like the ribbons.
 const TUBE_LEVELS = 5;
 const tubeMat = new THREE.ShaderMaterial({ side: THREE.FrontSide,
-  uniforms: { ...U, uCol: airwayMat.uniforms.uCol, uShade: airwayMat.uniforms.uShade, uHiCol: { value: hex3('#7BE08A') }, uSeg: twigMat.uniforms.uSeg },
+  uniforms: { ...U, uCol: airwayMat.uniforms.uCol, uShade: airwayMat.uniforms.uShade, uHiCol: { value: hex3('#7BE08A') }, uSeg: twigMat.uniforms.uSeg, uThin: airwayMat.uniforms.uThin, uStudio: airwayMat.uniforms.uStudio, uTw: twigMat.uniforms.uCol, uTwLow: twigMat.uniforms.uColLow, uYRange: twigMat.uniforms.uYRange },
   vertexShader: /* glsl */`
     attribute vec3 aN; attribute float aR; attribute float aSeg; uniform vec3 uCam; uniform float uPixel, uSeg;
-    varying vec3 vW; varying vec3 vN; varying float vHi;
-    void main(){ float r = max(aR, uPixel*distance(uCam, position)*0.55);       // never thinner than about one pixel
-      vW = position + aN*r; vN = aN; vHi = (uSeg >= 0.0 && abs(aSeg - uSeg) < 0.5) ? 1.0 : 0.0; gl_Position = projectionMatrix*viewMatrix*vec4(vW, 1.0); }`,
+    varying vec3 vW; varying vec3 vN; varying float vHi; varying float vR;
+    uniform float uStudio, uOutside;
+    void main(){ float thin = mix(1.0, 0.6, uStudio*uOutside);   // Studio look: as thin as the bronchi of the mesh
+      float r = max(aR*thin, uPixel*distance(uCam, position)*0.55);       // never thinner than about one pixel
+      vR = aR; vW = position + aN*r; vN = aN; vHi = (uSeg >= 0.0 && abs(aSeg - uSeg) < 0.5) ? 1.0 : 0.0; gl_Position = projectionMatrix*viewMatrix*vec4(vW, 1.0); }`,
   fragmentShader: /* glsl */`
-    uniform vec3 uCam, uCol, uShade, uHiCol; uniform float uOutside; varying vec3 vW; varying vec3 vN; varying float vHi;
-    void main(){ vec3 V = normalize(uCam - vW); vec3 N = normalize(vN); float ndv = max(dot(N, V), 0.0);   // same light as the outside of the airway
-      vec3 L = normalize(V + vec3(0.25, 0.55, 0.15)); float diff = 0.5 + 0.5*max(dot(N, L), 0.0);
-      vec3 c = mix(uShade, uCol, diff); c = mix(c, uShade*0.75, pow(1.0 - ndv, 2.2)*0.6);
+    uniform vec3 uCam, uCol, uShade, uHiCol, uThin, uTw, uTwLow; uniform vec2 uYRange; uniform float uOutside, uStudio, uGlassOn; varying vec3 vW; varying vec3 vN; varying float vHi; varying float vR;
+    void main(){ vec3 V = normalize(uCam - vW); vec3 N = normalize(vN); float ndv = max(dot(N, V), 0.0); vec3 c;   // same light as the outside of the airway
+      if (uStudio > 0.5) { vec3 L = normalize(V + vec3(-0.55, 0.75, 0.25)); float wrap = 0.30 + 0.70*max(dot(N, L), 0.0);
+        vec3 col = mix(uThin, mix(uTwLow, uTw, smoothstep(uYRange.x, uYRange.y, vW.y)), 0.5*(1.0 - smoothstep(0.0005, 0.0016, vR)))*mix(0.78, 1.0, smoothstep(0.0005, 0.0016, vR));   // the thinnest tubes take some of the colour of the twigs
+        //                                                                // the generated tubes continue the far ends of the airway: cooler white
+        c = mix(uShade, col, wrap); c = mix(c, uShade*0.55, pow(1.0 - ndv, 2.6)*0.75*smoothstep(0.0004, 0.0012, vR));
+        c += vec3(1.0, 0.98, 0.94)*pow(max(dot(N, normalize(L + V)), 0.0), 40.0)*0.12*smoothstep(0.0004, 0.0012, vR);
+      } else { vec3 L = normalize(V + vec3(0.25, 0.55, 0.15)); float diff = 0.5 + 0.5*max(dot(N, L), 0.0);
+        c = mix(uShade, uCol, diff); c = mix(c, uShade*0.75, pow(1.0 - ndv, 2.2)*0.6); }
       c = mix(c, uHiCol, vHi*0.8); c = mix(c*0.30 + vec3(0.07, 0.045, 0.05), c, uOutside);
-      gl_FragColor = vec4(c, 1.0); }`,
+      gl_FragColor = vec4(c, 1.0 - uOutside*uGlassOn); }`,
 });
-let tubeMesh = null; const tubeInfo = { pieces: 0, endCaps: 0, triangles: 0 };
+const sceneBalls = new THREE.Scene(); sceneBalls.add(ballMesh);
+let tubeMesh = null, glassTubeMesh = null; const tubeInfo = { pieces: 0, endCaps: 0, triangles: 0 };
 {
   const { A, B: Bq, P, n } = twigPos; const v3 = (arr, i) => new THREE.Vector3(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]);
   const key = (arr, i) => arr[i * 3] + ',' + arr[i * 3 + 1] + ',' + arr[i * 3 + 2];
@@ -575,17 +706,24 @@ let tubeMesh = null; const tubeInfo = { pieces: 0, endCaps: 0, triangles: 0 };
     const m0 = t0.clone().multiplyScalar(len * 0.9), m1 = dir.clone().multiplyScalar(len * 0.9);
     const rings = shape ? 10 : (len > 0.004 ? 8 : 5), sides = shape ? 16 : (Math.max(r0, r1) > 0.0009 ? 12 : (r1 > 0.0004 ? 8 : 6)), base = pos.length / 3; let count = 0;
     if (shape) N0.copy(shape.u); else { N0.set(1, 0, 0); if (Math.abs(t0.x) > 0.8) N0.set(0, 1, 0); }
-    const ringAt = (c, tan, rr, own = 0) => { N0.addScaledVector(tan, -N0.dot(tan)).normalize(); Bn.crossVectors(tan, N0);
-      for (let s = 0; s < sides; s++) { const an = s / sides * Math.PI * 2; tmp.copy(N0).multiplyScalar(Math.cos(an)).addScaledVector(Bn, Math.sin(an)); pos.push(c.x, c.y, c.z); nor.push(tmp.x, tmp.y, tmp.z);
-        rad.push(own > 0 ? mixn(rr, shape.radii[s] * 1.03, own) : rr); seg.push(sg); } count++; };
+    const radiusAt = (t) => (t < 0.5 ? mixn(r0, r1, sstep(0, 0.5, t)) : mixn(r1, r2, sstep(0.5, 1, t))) * (last ? Math.sqrt(1 - 0.88 * Math.pow(clamp((t - 0.55) / 0.45, 0, 1), 2)) : 1);   // a closed end gets thinner like the end of an ellipsoid
+    const tiltAt = (t) => { const h = 0.005, t1 = Math.min(1, t + h); return last && t > 0.55 ? clamp(-(radiusAt(t1) - radiusAt(t - h)) / ((t1 - t + h) * len), 0, 2) : 0; };
+    // tilt: the tangent of the angle by which the surface leans forward where the tube gets thinner (0 on a straight tube). The shader moves a vertex along its
+    // normal by its radius, so a leaning normal is stored with a longer radius and a centre moved back; the vertex stays at the same place and the light is right.
+    const ringAt = (c, tan, rr, own = 0, tilt = 0) => { N0.addScaledVector(tan, -N0.dot(tan)).normalize(); Bn.crossVectors(tan, N0); const k = 1 / Math.sqrt(1 + tilt * tilt), cx = c.x - tan.x * rr * tilt, cy = c.y - tan.y * rr * tilt, cz = c.z - tan.z * rr * tilt;
+      for (let s = 0; s < sides; s++) { const an = s / sides * Math.PI * 2; tmp.copy(N0).multiplyScalar(Math.cos(an)).addScaledVector(Bn, Math.sin(an)).addScaledVector(tan, tilt).multiplyScalar(k); pos.push(cx, cy, cz); nor.push(tmp.x, tmp.y, tmp.z);
+        rad.push((own > 0 ? mixn(rr, shape.radii[s] * 1.03, own) : rr) / k); seg.push(sg); } count++; };
     if (back > 0) ringAt(Q.copy(a).addScaledVector(t0, -back), t0, r0 * 0.92);
     for (let k = 0; k < rings; k++) { const t = k / (rings - 1), t2 = t * t, t3 = t2 * t;
       Q.copy(a).multiplyScalar(2 * t3 - 3 * t2 + 1).addScaledVector(m0, t3 - 2 * t2 + t).addScaledVector(b, -2 * t3 + 3 * t2).addScaledVector(m1, t3 - t2);
       T.copy(a).multiplyScalar(6 * t2 - 6 * t).addScaledVector(m0, 3 * t2 - 4 * t + 1).addScaledVector(b, -6 * t2 + 6 * t).addScaledVector(m1, 3 * t2 - 2 * t).normalize();
-      let rr = t < 0.5 ? mixn(r0, r1, sstep(0, 0.5, t)) : mixn(r1, r2, sstep(0.5, 1, t)); if (last) rr *= Math.sqrt(Math.max(0.12, 1 - Math.pow(sstep(0.55, 1, t), 2) * 0.88));   // rounded, not pointed
-      ringAt(Q, T, rr, shape ? 1 - sstep(0.05, 0.5, t) : 0); }
+      ringAt(Q, T, radiusAt(t), shape ? 1 - sstep(0.05, 0.5, t) : 0, tiltAt(t)); }
+    // A closed end finishes with a round cap (two more rings and the tip) that continues the surface without an edge, and its normals turn from sideways to
+    // forward. A pointed cap with sideways normals was dark with a bright dot when seen from the front, and looked like a hole.
+    const f0 = Math.atan(tiltAt(1)), capR = radiusAt(1) / Math.cos(f0), capLen = capR * (1 - Math.sin(f0));
+    if (last) for (const j of [1, 2]) { const f = f0 + (Math.PI / 2 - f0) * j / 3; ringAt(Q.copy(b).addScaledVector(dir, capR * (Math.sin(f) - Math.sin(f0))), dir, capR * Math.cos(f), 0, Math.tan(f)); }
     for (let k = 0; k < count - 1; k++) for (let s = 0; s < sides; s++) { const p0 = base + k * sides + s, p1 = base + k * sides + (s + 1) % sides, q0 = p0 + sides, q1 = p1 + sides; idx.push(p0, p1, q0, p1, q1, q0); }
-    if (last) { const tipI = pos.length / 3, e = r2 * 0.2; pos.push(b.x + dir.x * e, b.y + dir.y * e, b.z + dir.z * e); nor.push(dir.x, dir.y, dir.z); rad.push(0); seg.push(sg);
+    if (last) { const tipI = pos.length / 3, e = capLen; pos.push(b.x + dir.x * e, b.y + dir.y * e, b.z + dir.z * e); nor.push(dir.x, dir.y, dir.z); rad.push(0); seg.push(sg);
       const ring = base + (count - 1) * sides; for (let s = 0; s < sides; s++) idx.push(ring + s, ring + (s + 1) % sides, tipI); }
   }
   for (const i of use) {
@@ -601,6 +739,9 @@ let tubeMesh = null; const tubeInfo = { pieces: 0, endCaps: 0, triangles: 0 };
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('aN', new THREE.BufferAttribute(new Float32Array(nor), 3));
   g.setAttribute('aR', new THREE.BufferAttribute(new Float32Array(rad), 1)); g.setAttribute('aSeg', new THREE.BufferAttribute(new Float32Array(seg), 1)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
   tubeMesh = new THREE.Mesh(g, tubeMat); tubeMesh.renderOrder = 11; tubeMesh.frustumCulled = false; sceneOpaque.add(tubeMesh); tubeInfo.triangles = idx.length / 3;
+  // The same tubes as glass, for the view from outside.
+  glassTubeMesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...glassOpts, uniforms: { ...U, ...G, uHiCol: tubeMat.uniforms.uHiCol, uSeg: twigMat.uniforms.uSeg }, vertexShader: tubeMat.vertexShader, fragmentShader: GLASS_FRAG }));
+  glassTubeMesh.frustumCulled = false; sceneGlass.add(glassTubeMesh);
   twigMat.uniforms.uTube.value = TUBE_LEVELS;
 }
 
@@ -648,8 +789,22 @@ function drawFrame() {
   let q = null; if (timerExt && !pendingQuery) { q = gl.createQuery(); gl.beginQuery(timerExt.TIME_ELAPSED_EXT, q); }
   const t0 = performance.now();
   renderer.setRenderTarget(null); renderer.setClearColor(new THREE.Color().setRGB(bg.x, bg.y, bg.z, THREE.SRGBColorSpace), 1); renderer.clear(true, true, true);
+  // Outside (out = 1) the airway is glass; inside (out = 0) it is the solid wall; between the two both are drawn and cross-fade.
+  const glassy = out * U.uGlassOn.value;   // how much of the airway is glass: 0 inside the airway, and always 0 in the Studio look
+  const showAirway = airwayMesh.visible, showTubes = tubeMesh.visible, fading = glassy > 0 && glassy < 1;
+  // Studio look, from outside: the fine twigs and their balls are drawn first and the depth is cleared, so the bronchi and the finding always stand in front of them.
+  const treeFirst = !!look.balls && out >= 1, twigsOn = twigMat.uniforms.uOn.value > 0 || strandsVisible();
+  if (treeFirst) { if (twigsOn) renderer.render(sceneTwigs, camera); if (state.layers.twigs) renderer.render(sceneBalls, camera); renderer.clearDepth(); }
+  const blend = fading || airwayMat.uniforms.uWinOn.value > 0; if (airwayMat.transparent !== blend) { airwayMat.transparent = blend; airwayMat.needsUpdate = true; }
+  if (tubeMat.transparent !== fading) { tubeMat.transparent = fading; tubeMat.needsUpdate = true; }
+  if (glassy >= 1) airwayMesh.visible = tubeMesh.visible = false;
   renderer.render(sceneOpaque, camera);
-  if (twigMat.uniforms.uOn.value > 0 || strandsVisible()) renderer.render(sceneTwigs, camera);
+  airwayMesh.visible = showAirway; tubeMesh.visible = showTubes;
+  if (twigsOn && !treeFirst) renderer.render(sceneTwigs, camera);
+  if (glassy > 0 && (showAirway || showTubes)) {   // while the two cross-fade, the glass ignores depth: the solid wall would hide the tubes behind it at once
+    glassMesh.visible = showAirway; glassTubeMesh.visible = showTubes; glassMat.depthTest = glassTubeMesh.material.depthTest = !fading;
+    renderer.render(sceneGlass, camera);
+  }
   if (state.layers.lobes && out > 0.01) { const first = camera.position.x > 0 ? 'R' : 'L'; renderLung(first); renderLung(first === 'R' ? 'L' : 'R'); }
   renderer.render(sceneOverlay, camera);
   timing.cpuMs = performance.now() - t0;
@@ -685,7 +840,7 @@ function applyCamera() {
   camera.position.set(orbit.target.x + dist * Math.sin(p) * Math.sin(a), orbit.target.y + dist * Math.cos(p), orbit.target.z + dist * Math.sin(p) * Math.cos(a));
   camera.lookAt(orbit.target); U.uOutside.value = 1;
   // Fine twigs: hidden in the overview of the Film look, more levels appear while zooming in.
-  const z = zoomFactor(); const base = state.look === 'film' ? 0 : 4;
+  const z = zoomFactor(); const base = Math.min(LOOKS[state.look].twigBase, TWIG_MAX_DEPTH + 1);
   twigMat.uniforms.uLevel.value = mixn(base, TWIG_MAX_DEPTH + 1, sstep(1.15, 2.7, z));
   $('#sideTag').style.display = $('#sideTag2').style.display = ''; const flip = Math.cos(a) < 0;
   $('#sideTag').textContent = flip ? "Patient's left" : "Patient's right"; $('#sideTag2').textContent = flip ? "Patient's right" : "Patient's left";
@@ -729,9 +884,13 @@ function focusOn(pos, zoom = 3.2) { orbit.target.copy(pos); orbit.dist35 = fitDi
 function applyLook() {
   const L = LOOKS[state.look];
   airwayMat.uniforms.uCol.value.copy(hex3(L.airway)); airwayMat.uniforms.uShade.value.copy(hex3(L.airwayShade));
-  const lung = LUNG_LEVELS[LUNG_LEVEL]; for (const k of LOBE_KEYS) { const u = lobeMats[k].uniforms; u.uCol.value.copy(hex3(L.lobes[k])); u.uAlpha.value = L.lobeAlpha + lung.alpha; u.uRim.value = L.lobeRim * lung.rim; u.uEdge.value = lung.edge; u.uBack.value = lung.back; }
-  for (const m of [twigMat, strandMat]) { m.uniforms.uCol.value.copy(hex3(L.twig)); m.blendEquation = L.twigMode === 'max' ? THREE.MaxEquation : THREE.MinEquation; m.needsUpdate = true; }
-  strandMat.uniforms.uCol.value.copy(hex3(L.twigMode === 'max' ? '#F1F5FF' : '#3D4658'));
+  U.uGlassOn.value = L.solid ? 0 : 1; airwayMat.uniforms.uStudio.value = L.solid ? 1 : 0; tubeMat.uniforms.uThin.value.copy(hex3(L.thin || L.airway));
+  twigMat.uniforms.uKeep.value = ballMat.uniforms.uKeep.value = L.bunches ?? 2; twigMat.uniforms.uDepthFade.value = ballMat.uniforms.uDepthFade.value = L.depthFade ?? 0;
+  G.uGlassCol.value.copy(hex3(L.glass)); G.uGlassRim.value.copy(hex3(L.glassRim)); G.uGlassBody.value = L.glassBody;
+  const lung = LUNG_LEVELS[LUNG_LEVEL]; for (const k of LOBE_KEYS) { const u = lobeMats[k].uniforms; u.uCol.value.copy(hex3(L.lobes[k])); u.uAlpha.value = L.lobeAlpha + lung.alpha * (L.lungGain ?? 1); u.uRim.value = L.lobeRim * lung.rim; u.uEdge.value = lung.edge * (L.edgeGain ?? 1); u.uSpec.value = L.lobeSpec ?? 0.16; u.uBack.value = lung.back * (L.backGain ?? 1); u.uRimPow.value = L.rimPow ?? 2.6; u.uAMax.value = L.lobeMax ?? 0.92; u.uMid.value = L.lobeMid ?? 1; }
+  ballMat.uniforms.uCol.value.copy(hex3(L.twig)); ballMat.uniforms.uColLow.value.copy(hex3(L.twigLow || L.twig));
+  for (const m of [twigMat, strandMat]) { m.uniforms.uCol.value.copy(hex3(L.twig)); m.uniforms.uColLow.value.copy(hex3(L.twigLow || L.twig)); m.uniforms.uMinPx.value = L.twigMinPx ?? 0.75; m.uniforms.uCover.value = L.twigCover ?? 0.25; m.uniforms.uLift.value = L.twigLift ?? 0; m.blendEquation = L.twigMode === 'max' ? THREE.MaxEquation : THREE.MinEquation; m.needsUpdate = true; }
+  strandMat.uniforms.uCol.value.copy(hex3(L.twigMode === 'max' ? '#F1F5FF' : '#3D4658')); strandMat.uniforms.uColLow.value.copy(strandMat.uniforms.uCol.value);
   routeMat.color.set(L.route); nodeMat.uniforms.uCol.value.copy(hex3(L.node)); needleMat.uniforms.uCol.value.copy(hex3(L.needle));
   document.documentElement.style.setProperty('--bg', L.bg); stage.style.background = L.bg;
   const dark = L.twigMode === 'max'; for (const id of ['sideTag', 'sideTag2']) { $('#' + id).style.color = dark ? '' : '#3B4558'; $('#' + id).style.background = dark ? '' : 'rgba(255,255,255,.6)'; }
@@ -848,11 +1007,12 @@ const nodeMesh = new THREE.Group(); sceneOpaque.add(nodeMesh);
 for (const b of BR) { if (!/^(Trachea|RMB|LMB|BI|[RL][UML]L bronchus)$/.test(b.name) || (b.name === 'BI' && BR[b.parent].name === 'BI')) continue; const p = b.pts[Math.floor(b.pts.length / 2)]; addLabel(b.long.split(' (')[0], V3(p), 'name').offset = 0; }
 
 // ---------------------------------------------------------------- route, needle
-const routeMat = new THREE.MeshBasicMaterial({ color: '#BFEFC2', depthTest: false, depthWrite: false, transparent: true, opacity: 0.95 });
+const routeMat = new THREE.MeshBasicMaterial({ color: '#4DA3FF', depthTest: false, depthWrite: false, transparent: true, opacity: 0.95 });
 const needleMat = litMaterial({ color: '#DCE3EA', glow: 0.15 });
-// ---- The needle: drawn like a real aspiration needle for bronchoscopy (as used for EBUS-TBNA): a polished steel tube with a slanted, sharp tip (the bevel;
-// the dark oval on it is the opening of the tube), rings of dimples behind the tip (on a real needle these small pits reflect ultrasound, so the needle shows
-// in the ultrasound picture: "echogenic"), and a light blue sheath (the plastic catheter that guides the needle out of the bronchoscope).
+// ---- The needle: drawn like a real aspiration needle for bronchoscopy (as used for EBUS-TBNA): a polished steel tube with a slanted, sharp tip (the bevel,
+// drawn as one ground steel face), a smooth shaft, and a light blue sheath (the plastic catheter that guides the needle out of the bronchoscope).
+// Two details of a real needle are left out, because from the near camera of the tour they looked like holes: the opening of the tube on the bevel, and the small
+// pits behind the tip that reflect ultrasound.
 // Local frame: the needle runs along +y, from the place where it leaves the bronchoscope (y = 0) to the tip (y = length). uExt (0 to 1) pushes it out of the sheath.
 const NEEDLE_R = 0.00045, NEEDLE_BEVEL = 0.0042;
 function needleGeometry(len) {
@@ -861,27 +1021,22 @@ function needleGeometry(len) {
   for (let k = 0; k < N; k++) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const fn = new THREE.Vector3(-NEEDLE_BEVEL, 2 * NEEDLE_R, 0).normalize(), c0 = pos.length / 3; pos.push(0, len - NEEDLE_BEVEL / 2, 0); nor.push(fn.x, fn.y, fn.z); part.push(1, 0);   // the flat face of the bevel
   for (let k = 0; k <= N; k++) { const t = k / N * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); pos.push(NEEDLE_R * c, yb(c), NEEDLE_R * s); nor.push(fn.x, fn.y, fn.z); part.push(1, 1); }
-  for (let k = 0; k < N; k++) idx.push(c0, c0 + 1 + k, c0 + 2 + k);
+  for (let k = 0; k < N; k++) idx.push(c0, c0 + 2 + k, c0 + 1 + k);   // wound so that the face looks out of the tip
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 2)); g.setIndex(idx); return g;
 }
 /** How far the sheath reaches out of the airway (m): 4 mm, less for a short needle, so that steel stays visible between the sheath and the finding. */
 const sheathOut = (len) => clamp(len * 0.22, 0.0012, 0.004);
 function needleMaterial(len, ghost = false) {
-  return new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: ghost, depthTest: !ghost, depthWrite: !ghost, uniforms: { ...U, uExt: { value: 1 }, uLen: { value: len }, uOpacity: { value: ghost ? 0.5 : 1 }, uSheath: { value: sheathOut(len) + 0.0005 } },
+  return new THREE.ShaderMaterial({ side: ghost ? THREE.FrontSide : THREE.DoubleSide, transparent: ghost, depthTest: !ghost, depthWrite: !ghost, uniforms: { ...U, uExt: { value: 1 }, uLen: { value: len }, uOpacity: { value: ghost ? 0.5 : 1 }, uSheath: { value: sheathOut(len) + 0.0005 } },
     vertexShader: `attribute vec2 aPart; uniform float uExt, uLen; varying vec3 vW, vN, vL; varying vec2 vPart; void main(){ vec3 p = position; vL = p; p.y -= (1.0 - uExt)*uLen; vL.z = p.y; vL.x = atan(position.z, position.x); vL.y = position.y; vPart = aPart; vec4 w = modelMatrix*vec4(p,1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`,
     fragmentShader: /* glsl */`
       uniform vec3 uCam; uniform float uLen, uOpacity, uSheath; varying vec3 vW, vN, vL; varying vec2 vPart;
       void main(){ if (vL.z < (uOpacity < 1.0 ? uSheath : 0.0)) discard;                                    // the part that is still inside the sheath
         vec3 V = normalize(uCam - vW), N = normalize(vN); if (dot(N, V) < 0.0) N = -N;
-        // dimples: a staggered pattern of small round pits, from 1 mm behind the bevel over 16 mm
-        float back = uLen - ${NEEDLE_BEVEL.toFixed(5)} - vL.y, zone = step(0.001, back)*step(back, 0.017)*(1.0 - vPart.x);
-        float row = floor(back/0.0008), along = fract(back/0.0008) - 0.5, col = vL.x/6.28318*6.0 + 0.5*mod(row, 2.0), around = fract(col) - 0.5;
-        float d = length(vec2(along*0.0008, around*${(2 * Math.PI * NEEDLE_R / 6).toFixed(6)})), pit = (1.0 - smoothstep(0.00014, 0.00018, d))*zone, rim = (1.0 - smoothstep(0.00002, 0.00005, abs(d - 0.00017)))*zone*(0.5 + 0.5*along*2.0);
         // polished steel: it mirrors a dark room with one long light, so it is dark with a bright streak, and bright at grazing angles
         vec3 L = normalize(V + vec3(0.3, 0.6, 0.2)), R = reflect(-V, N); float streak = pow(max(dot(N, normalize(L + V)), 0.0), 60.0), sky = smoothstep(-0.2, 0.75, dot(R, L)), fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
         vec3 c = mix(vec3(0.20, 0.22, 0.25), vec3(0.86, 0.89, 0.93), sky) + streak*0.8 + fres*vec3(0.35, 0.38, 0.42);
-        c = mix(c, c*0.45, pit*0.8) + rim*vec3(0.45, 0.48, 0.52);
-        if (vPart.x > 0.5) { c = mix(vec3(0.03, 0.03, 0.04), vec3(0.72, 0.76, 0.8)*(0.6 + 0.4*sky) + streak*0.5, smoothstep(0.55, 0.66, vPart.y)); }   // bevel: ground steel face around the dark opening of the tube
+        if (vPart.x > 0.5) { c = vec3(0.72, 0.76, 0.8)*(0.6 + 0.4*sky) + streak*0.5; }   // bevel: one ground steel face (the opening of the tube is not drawn: on the tumour it looked like a hole)
         gl_FragColor = vec4(c, uOpacity); }` });
 }
 const sheathMat = litMaterial({ color: '#AFC6DE', glow: 0.1 });
@@ -889,7 +1044,7 @@ const sheathMat = litMaterial({ color: '#AFC6DE', glow: 0.1 });
 function addNeedle(group, a, dir, len) {
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   const m = new THREE.Mesh(needleGeometry(len), needleMaterial(len)); m.position.copy(a); m.quaternion.copy(q); m.frustumCulled = false; Object.assign(m.userData, { fullLength: len, isNeedle: true, dir: dir.clone(), ownMaterial: true }); group.add(m);
-  // a faint second drawing on top of everything: the tip stays visible inside the tumour (as if the tumour were a little transparent)
+  // a faint second drawing on top of everything: the tip stays visible inside the tumour (as if the tumour were a little transparent); only its outer faces are drawn, so it reads as a solid rod and not as a hollow glass tube
   const gm = new THREE.Mesh(m.geometry.clone(), needleMaterial(len, true)); gm.position.copy(a); gm.quaternion.copy(q); gm.frustumCulled = false; gm.renderOrder = 50; Object.assign(gm.userData, { isNeedle: true, ownMaterial: true }); group.add(gm);
   const so = sheathOut(len); const sg = withShade(new THREE.CylinderGeometry(0.00085, 0.00095, 0.002 + so, 20)); sg.translate(0, (so - 0.002) / 2, 0); const sh = new THREE.Mesh(sg, sheathMat); sh.position.copy(a); sh.quaternion.copy(q); group.add(sh);
   const cap = withShade(new THREE.RingGeometry(NEEDLE_R * 1.05, 0.00085, 20)); cap.rotateX(-Math.PI / 2); cap.translate(0, so, 0); const cm = new THREE.Mesh(cap, sheathMat); cm.position.copy(a); cm.quaternion.copy(q); group.add(cm);
@@ -958,7 +1113,7 @@ const tour = {
       if (isFinding) {
         const info = lesionInfo[r.id]; const asp = Math.min(1, view.w / view.h); const need = Math.max(0.012, 1.9 * info.radius / Math.pow(asp, 0.8));
         let i = Math.floor(Math.min(sFly, L - 0.008) / ds); while (i > 4 && P[i].distanceTo(info.pos) < need) i--;
-        { const last = Math.floor(sFly / ds); while (i < last && P[i].distanceTo(info.pos) > TOUR_MAX_TO_FINDING) i++; }   // the camera stops close to the finding: at most 20 mm from its centre
+        { const last = Math.floor(Math.min(sFly, L - 0.004) / ds); while (i < last && P[i].distanceTo(info.pos) > TOUR_MAX_TO_FINDING) i++; }   // not nearer than 4 mm to the end of the route: from the very end the camera would look into the sheath   // the camera stops close to the finding: at most 20 mm from its centre
         sStop = i * ds; dStop = P[i].distanceTo(info.pos); fovEnd = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(1.5 * info.radius / (dStop * asp))), 22, 100);
       }
       const axis = P[6].clone().sub(P[0]).normalize(); const entry = P[0].clone().addScaledVector(axis, -0.06);
@@ -986,7 +1141,7 @@ const tour = {
     const orbitPose = (u) => { const dist = fitDistance() * tanHalf(FOV_NORMAL) / tanHalf(out.fov); const a = THREE.MathUtils.degToRad(mixn(-40, 40, sstep(0, 1, u))), p = THREE.MathUtils.degToRad(84); const pos = new THREE.Vector3(CENTRE.x + dist * Math.sin(p) * Math.sin(a), CENTRE.y + dist * Math.cos(p), CENTRE.z + dist * Math.sin(p) * Math.cos(a)); return { pos, quat: look(pos, CENTRE, new THREE.Vector3(0, 1, 0)), dist }; };
     if (t <= T_ORBIT || !plan.hasFlight) {
       const o = orbitPose(Math.min(1, t / T_ORBIT)); out.pos.copy(o.pos); out.quat.copy(o.quat); out.near = o.dist * 0.1; out.far = o.dist + 1.5;
-      out.caption = r ? (r.kind === 'finding' ? `The lungs from outside. The green line is the route of the bronchoscope to finding ${r.id}.` : `The lungs from outside. The green line is the route of the bronchoscope to segment ${r.id}.`) : 'The lungs from outside. Choose a route to fly through the airway.';
+      out.caption = r ? (r.kind === 'finding' ? `The lungs from outside. The blue line is the route of the bronchoscope to finding ${r.id}.` : `The lungs from outside. The blue line is the route of the bronchoscope to segment ${r.id}.`) : 'The lungs from outside. Choose a route to fly through the airway.';
       return out;
     }
     const start = this.sample(plan, 0); const fwd0 = plan.axis; const inQuat = (pos, dir, up) => look(pos, pos.clone().add(dir), up);
@@ -1049,13 +1204,13 @@ const tour = {
   apply(p) {
     camera.position.copy(p.pos); camera.quaternion.copy(p.quat); camera.fov = p.fov; camera.near = p.near; camera.far = p.far; U.uOutside.value = p.outside;
     const r = this.plan.route, info = r && lesionInfo[r.id];
-    airwayMat.uniforms.uWinOn.value = p.win; if (airwayMat.transparent !== p.win > 0) { airwayMat.transparent = p.win > 0; airwayMat.needsUpdate = true; }
+    airwayMat.uniforms.uWinOn.value = p.win;
     if (info) airwayMat.uniforms.uWin.value.set(info.pos.x, info.pos.y, info.pos.z, info.radius * 1.08 + 0.003);
     for (const m of lesionMats) m.uniforms.uFade.value = p.lesionFade;
     extendNeedles(needleGroup, p.needle); needleGroup.visible = p.needle > 0.001;
     extendNeedles(pointerGroup, p.pointer || 0); pointerGroup.visible = (p.pointer || 0) > 0.001;
     routeGroup.visible = p.routeVisible; nodeMesh.visible = state.layers.nodes && p.outside > 0.5;
-    twigMat.uniforms.uLevel.value = p.outside > 0.5 && state.look !== 'film' ? 4 : 0;   // inside: only the fine structure around the finding twigMat.uniforms.uStrength.value = mixn(0.55, 1, p.outside); strandMat.uniforms.uStrength.value = 0.95 * Math.max(p.outside, p.lesionFade);
+    twigMat.uniforms.uLevel.value = p.outside > 0.5 ? Math.min(LOOKS[state.look].twigBase, TWIG_MAX_DEPTH + 1) : 0;   // inside: only the fine structure around the finding twigMat.uniforms.uStrength.value = mixn(0.55, 1, p.outside); strandMat.uniforms.uStrength.value = 0.95 * Math.max(p.outside, p.lesionFade);
     for (const l of labels) if (l.e.classList.contains('find')) l.visible = state.layers.findings && p.lesionFade > 0.5 && p.outside > 0.5;
     $('#caption').textContent = p.caption; $('#sideTag').style.display = $('#sideTag2').style.display = 'none';
     invalidate();
@@ -1080,7 +1235,7 @@ const tour = {
   end() {
     this.playing = false; if (!tourActive) { this.t = 0; this.ui(); return; }
     tourActive = false; this.t = 0;
-    airwayMat.uniforms.uWinOn.value = 0; if (airwayMat.transparent) { airwayMat.transparent = false; airwayMat.needsUpdate = true; }
+    airwayMat.uniforms.uWinOn.value = 0;
     for (const m of lesionMats) m.uniforms.uFade.value = 1; extendNeedles(needleGroup, 1); needleGroup.visible = true; routeGroup.visible = true; pointerGroup.visible = false;
     twigMat.uniforms.uStrength.value = 1; strandMat.uniforms.uStrength.value = 0.95; $('#caption').textContent = '';
     if (this.saved) { orbit.az = this.saved.az; orbit.pol = this.saved.pol; orbit.dist35 = this.saved.dist35; orbit.target.copy(this.saved.target); this.saved = null; }
@@ -1763,7 +1918,7 @@ window.__lung = {
     for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1], [-1, -1, -1]]) { rc.set(o, new THREE.Vector3(...d).normalize()); n++; if (rc.intersectObject(body, false).length) hit++; } body.material.side = prev; return { rays: n, hits: hit, inside: hit === n, tipToCentreMm: o.distanceTo(lesionInfo[id].pos) * 1000 }; },
   /** The needle of the tour ending for a finding out of reach: show or hide it (to compare the picture with and without it), and where its tip is. */
   /** Distances at the end of the tour, in mm: from the camera and from the end of the route (the tip of the bronchoscope) to the centre of the finding. */
-  scopeToFinding(id = 'F1') { const r = ROUTES[id], i = lesionInfo[id], end = V3(r.pts[r.pts.length - 1]); return { reachable: !!r.reachable, needleMm: r.needleMm, cameraMm: camera.position.distanceTo(i.pos) * 1000, tipMm: end.distanceTo(i.pos) * 1000, radiusMm: i.radius * 1000 }; },
+  scopeToFinding(id = 'F1') { const r = ROUTES[id], i = lesionInfo[id], end = V3(r.pts[r.pts.length - 1]); return { reachable: !!r.reachable, needleMm: r.needleMm, cameraMm: camera.position.distanceTo(i.pos) * 1000, tipMm: end.distanceTo(i.pos) * 1000, cameraToTipMm: camera.position.distanceTo(end) * 1000, radiusMm: i.radius * 1000 }; },
   pointer(show) { if (show !== undefined) { pointerGroup.visible = !!show; this.render(); } const m = pointerGroup.children[0]; if (!m) return null; const out = m.userData.fullLength * m.material.uniforms.uExt.value, tip = m.position.clone().addScaledVector(m.userData.dir, out), i = lesionInfo[state.route]; return { visible: pointerGroup.visible, lengthMm: out * 1000, tipToCentreMm: i ? tip.distanceTo(i.pos) * 1000 : null, radiusMm: i ? i.radius * 1000 : null }; },
   /** Draw and keep the pixels of the drawing buffer under a name; diff() compares two kept pictures (a pixel differs when a channel differs by more than `threshold`). */
   grab(name) { drawFrame(); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); (this._grabs ||= {})[name] = { w, h, px }; return { w, h }; },
@@ -1799,7 +1954,7 @@ window.__lung = {
   grabPng(name) { const { w, h, px } = this._grabs[name]; const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); const img = x.createImageData(w, h); for (let y = 0; y < h; y++) img.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255; x.putImageData(img, 0, 0); return c.toDataURL('image/png'); },
   /** Draw and wait until the graphics card has finished the picture (reading one pixel forces this). Used before screenshots. */
   sync() { drawFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); },
-  frames: () => frameCount, tubes: () => ({ ...tubeInfo }), debugShader(v) { airwayMat.uniforms.uDbg.value = v; this.render(); },
+  frames: () => frameCount, tubes: () => ({ ...tubeInfo }), glass: () => ({ ...glassInfo }), balls: () => ({ ...ballInfo }), debugShader(v) { airwayMat.uniforms.uDbg.value = v; this.render(); },
 };
 document.documentElement.dataset.ready = '1';
 
